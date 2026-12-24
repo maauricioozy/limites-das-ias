@@ -1,0 +1,257 @@
+/* A pílula na borda da tela, o cartão que abre com o ponteiro e o menu do botão direito.
+   O Maré e o Luar são desenhados aqui; os outros visuais acrescentam as próprias regras em temas.css. */
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;height:100%;background:transparent;overflow:hidden;user-select:none}
+body{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:#15171c}
+#root{position:relative;width:100%;height:100%}
+html{
+  --g-ink:#15171c;--g-ink-2:#3d424d;--g-ink-3:#4b515c;--g-line:#1014201c;--g-track:#10142021;
+  --ok:#138452;--wait:#a86b08;--done:#1f78b8;--low:#e0452c;
+}
+
+/* ---- Onde a pílula encosta ---- */
+#pill{
+  position:absolute;right:8px;top:50%;transform:translateY(-50%);z-index:3;
+  display:flex;flex-direction:column;cursor:pointer;touch-action:none;
+}
+html.edge-left #pill{right:auto;left:8px}
+html:is(.edge-top,.edge-bottom) #pill{flex-direction:row;right:auto;left:50%;transform:translateX(-50%)}
+html.edge-top #pill{top:8px}
+html.edge-bottom #pill{top:auto;bottom:8px}
+.cell{display:flex;flex-direction:column;align-items:center}
+
+/* ---- Cartão e menu ---- */
+#card{
+  position:absolute;top:0;left:6px;width:246px;margin-left:auto;z-index:2;max-height:calc(100% - 16px);overflow:hidden;overflow-wrap:anywhere;
+  padding:14px 16px 12px;border-radius:20px;border:1px solid #ffffffcf;color:var(--g-ink);font-size:12px;
+  background:rgb(255 255 255 / .96);box-shadow:0 2px 5px #1b243317,0 13px 26px -6px #232f4629,0 24px 55px -19px #0a142e44;
+  visibility:hidden;opacity:0;pointer-events:none;transform:translateX(8px) scale(.98);transform-origin:100% 50%;
+  transition:opacity .11s ease-in,transform .11s ease-in,visibility 0s linear .11s;
+}
+html.edge-left #card{right:6px;margin-left:0;margin-right:auto;transform:translateX(-8px) scale(.98);transform-origin:0 50%}
+html.edge-top #card{margin:0;transform:translateY(-6px) scale(.98);transform-origin:50% 0}
+html.edge-bottom #card{margin:0;transform:translateY(6px) scale(.98);transform-origin:50% 100%}
+html.painel #card.show{
+  visibility:visible;opacity:1;pointer-events:auto;transform:none;
+  transition:opacity .17s ease-out,transform .22s cubic-bezier(.2,.7,.2,1);
+}
+.c-head{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.c-title{font:650 15px/1.2 "Segoe UI Variable Display","Segoe UI",sans-serif}
+.c-link{
+  display:flex;align-items:center;gap:4px;margin:-4px -6px -4px 0;padding:4px 7px;border:0;border-radius:8px;cursor:pointer;
+  background:none;color:#0f7b6c;font:600 12px/1.2 "Segoe UI Variable Text","Segoe UI",sans-serif;
+}
+.c-link:is(:hover,:focus-visible){background:#0f7b6c17;outline:none}
+.c-link svg{width:13px;height:13px}
+.li-themes button{
+  color:var(--g-ink-2);background:#79819a15;border:1px solid var(--g-line);cursor:pointer;
+  font:600 12.25px/1.3 "Segoe UI Variable Text","Segoe UI",sans-serif;
+}
+.li-themes button[aria-pressed=true]{background:#141416;color:#fff;border-color:#141416}
+.li-themes button:is(:hover,:focus-visible){outline:2px solid #0f7b6c;outline-offset:1px}
+.li-size-label{display:block;font-size:12px;font-weight:600;color:var(--g-ink-2)}
+.c-scale{display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--g-ink-3)}
+.c-scale input{appearance:none;flex:1;min-width:0;height:3px;margin:0;border-radius:2px;background:var(--g-track);outline:none}
+.c-scale input::-webkit-slider-thumb{
+  appearance:none;width:12px;height:12px;border-radius:50%;background:#fff;cursor:pointer;
+  box-shadow:0 0 0 .5px #1014204d,0 1px 3px #10142040;
+}
+.c-scale input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ok)}
+.c-scale output{font-size:10.5px;min-width:32px;text-align:right;font-variant-numeric:tabular-nums}
+
+/* ---- Sessões do Claude Code e do Codex no cartão ---- */
+.c-sessions{margin-top:11px;border-top:1px solid var(--g-line);padding-top:9px;display:flex;flex-direction:column;gap:4px}
+.s-row{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--g-ink-2);min-width:0}
+.s-dot{width:6px;height:6px;border-radius:50%;flex:none}
+.s-dot.running{background:var(--ok)}
+.s-dot.attention{background:var(--wait)}
+.s-dot.done{background:var(--done)}
+.s-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+.s-row em{font-style:normal;color:var(--g-ink-3);flex:0 1 auto;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s-more{font-size:11.5px;color:var(--g-ink-3)}
+
+/* ---- Aviso curto, como falha ao salvar ---- */
+#notice{
+  position:absolute;left:8px;right:90px;bottom:8px;padding:8px 11px;border-radius:11px;display:none;z-index:4;
+  font-size:12px;line-height:1.35;color:#6d2a10;background:#fff4e6;border:1px solid #f0c9a0;box-shadow:0 8px 20px -8px #2a14084d;
+}
+#notice.show{display:block}
+
+/* ---- Saldo acabando: selo na divisa da pílula com a tela ---- */
+#low{position:absolute;inset:0;z-index:4;pointer-events:none}
+#low i{
+  position:absolute;border-radius:50%;background:var(--low);color:#fff;font-style:normal;font-weight:800;text-align:center;
+  box-shadow:0 0 0 1.75px #fff,0 2px 5px #0007;
+}
+
+/* ---- Indicadores ---- */
+html.painel.claro #pill,html.claro #card.li-detail{
+  --li-ink:#141f2c;--li-body:#3f5063;--li-muted:#546477;--li-line:#23385524;
+  --li-rail:#15284619;--li-warn:#9b500b;--li-brand:#55536c;--li-deep:#45415b;--li-digits:#211d36;
+  font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+  color:var(--li-ink);font-variant-numeric:tabular-nums;
+  background:rgb(255 255 255 / .93);border:1px solid #ffffffcf;
+  box-shadow:0 2px 5px #1b243317,0 13px 26px -6px #232f4629,0 24px 55px -19px #0a142e44;
+}
+html.painel.claro #pill{
+  width:70px;gap:4px;padding:4px;justify-content:center;align-items:center;border-radius:24px;
+  border-color:#fff;background:linear-gradient(160deg,#fff,#fffffff0);
+}
+html.claro:is(.edge-top,.edge-bottom) #pill{width:auto}
+.claro #pill .li-unit[data-p=claude],html.claro #card.li-detail[data-p=claude]{--li-brand:#c55a10;--li-deep:#98430d;--li-digits:#52260a}
+.claro #pill .li-unit[data-p=codex],html.claro #card.li-detail[data-p=codex]{--li-brand:#276fcd;--li-deep:#114da6;--li-digits:#102f60}
+.claro #pill .li-unit[data-p=antigravity],html.claro #card.li-detail[data-p=antigravity]{--li-brand:#00897c;--li-deep:#006357;--li-digits:#073f39}
+html.claro #pill .li-unit{
+  position:relative;flex:none;justify-content:center;gap:5px;width:60px;height:66px;
+  isolation:isolate;overflow:hidden;padding:0;border:none;border-radius:13px;line-height:normal;
+  background:linear-gradient(160deg,#fff,#f5f8fb);box-shadow:inset 0 1px 2px #233e5810;transition:box-shadow .16s ease-out;
+}
+html.claro #pill .li-unit:first-child{border-radius:19px 19px 13px 13px}
+html.claro #pill .li-unit:last-child{border-radius:13px 13px 19px 19px}
+html.claro #pill .li-unit:only-child{border-radius:19px}
+html.claro:is(.edge-top,.edge-bottom) #pill .li-unit:first-child{border-radius:19px 13px 13px 19px}
+html.claro:is(.edge-top,.edge-bottom) #pill .li-unit:last-child{border-radius:13px 19px 19px 13px}
+.li-unit::after,.li-tank::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 0 0 0 .8px color-mix(in srgb,var(--li-brand) 21%,transparent),inset 0 1.5px 1px #ffffff9e;
+}
+.li-unit.sobre::after{box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--li-brand) 75%,transparent),inset 0 0 0 2px #fff9}
+html.claro #pill .li-unit.sobre{box-shadow:0 1px 4px color-mix(in srgb,var(--li-brand) 22%,transparent)}
+.li-water{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+.li-top{width:43px;display:flex;align-items:center;justify-content:space-between}
+.li-top .li-brand{color:var(--li-deep);filter:drop-shadow(0 0 .9px #fffd)}
+.li-brand{display:block;width:17px;height:17px;color:var(--li-brand);font-size:12px;font-weight:650}
+.li-brand :is(.mark,svg){display:block;width:100%;height:100%;fill:currentColor;pointer-events:none}
+.li-days{font-size:11.5px;font-weight:595;letter-spacing:-.22px;line-height:15px;color:var(--li-digits);white-space:nowrap}
+.li-value{display:flex;align-items:baseline;justify-content:center;font-size:24px;font-weight:670;letter-spacing:-1.25px;line-height:1;color:var(--li-digits)}
+.li-value,.li-days{text-shadow:0 .5px .5px #ffffff65}
+.li-value small{font-size:52%;font-weight:620;letter-spacing:-.45px;line-height:1;margin-left:1px}
+.li-value.long{font-size:18px;letter-spacing:-.7px}
+html.claro #pill .li-unit.warn{background:#fff3dc;color:var(--li-warn);--li-brand:var(--li-warn)}
+.li-unit.warn .li-brand{color:inherit;width:21px;height:21px}
+.li-tank{
+  position:relative;display:grid;justify-items:start;align-content:center;isolation:isolate;
+  overflow:hidden;border-radius:16px;height:74px;padding-left:12px;background:linear-gradient(135deg,#f6f9fb,#ebf0f6);
+}
+.li-tank .li-value{font-size:29px;font-weight:680;letter-spacing:-1.4px;margin-bottom:3px}
+.li-tank .li-label{font-size:12px;font-weight:565;line-height:16px;letter-spacing:-.15px;color:var(--li-digits);text-shadow:0 0 1.25px #fffe}
+.li-detail .li-line{margin:9px 11px 0}
+.li-detail .li-track{display:block;width:100%;height:5px;margin-top:5px;background:var(--li-rail);border-radius:8px;overflow:hidden}
+.li-detail .li-track i{display:block;height:100%;background:var(--li-brand);border-radius:inherit}
+.li-action{display:flex;align-items:center;gap:3px;font-weight:650;font-size:12px;line-height:18px}
+.li-action svg{width:12px;height:12px}
+html.claro #card.li-detail{width:246px;max-width:calc(100% - 110px);padding:5px 5px 13px;border-radius:22px;line-height:normal}
+.li-detail header{display:flex;align-items:center;gap:7px;line-height:21px;margin:8px 10px 11px}
+.li-detail .li-brand{width:21px;height:21px}
+.li-detail strong{font-weight:650;font-size:16px;letter-spacing:-.4px}
+.li-flag{display:flex;align-items:center;gap:5px;margin-left:auto;font-size:11px;font-weight:550;color:var(--li-body);letter-spacing:-.12px}
+.li-flag::before{content:"";width:6px;height:6px;border-radius:100%;background:#078467}
+.li-flag.warn{color:var(--li-warn)}
+.li-flag.warn::before{background:currentColor}
+.li-metric{display:flex;justify-content:space-between;align-items:baseline;gap:5px;font-size:12.5px;letter-spacing:-.08px;color:var(--li-body);font-weight:550}
+.li-metric small{margin-left:2px;font-size:11px;font-weight:450;color:var(--li-muted)}
+.li-line.low b{color:var(--li-warn)}
+.li-detail .li-line.low .li-track i{background:var(--li-warn)}
+.li-metric b{font-size:14px;color:var(--li-ink);font-weight:650}
+.li-detail dl{border-top:1px solid var(--li-line);margin:10px 11px 0;padding-top:10px;color:var(--li-body);font-size:11.5px;letter-spacing:-.16px}
+.li-detail dl div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.li-detail dl div+div{margin-top:6px}
+.li-detail dt{display:flex;align-items:center;gap:5px;color:var(--li-muted)}
+.li-detail dt svg{width:13px;height:13px}
+.li-detail dd{margin:0;font-weight:600;color:var(--li-ink)}
+.li-detail :is(.li-alert,.li-help,.c-sessions){margin-left:11px;margin-right:11px}
+.li-alert{display:flex;align-items:center;gap:7px;color:var(--li-warn);font-size:14px;font-weight:650;letter-spacing:-.27px}
+.li-alert svg{width:16px;height:16px}
+.li-help{margin:6px 0 0;font-size:13px;line-height:1.45;color:var(--li-body);letter-spacing:-.15px}
+.li-help+dl{margin-top:12px}
+@media(prefers-reduced-motion:reduce){html.claro #pill .li-unit{transition:none}}
+/* Luar. A área iluminada corresponde à fração disponível da janela. */
+html.painel.claro.luar #pill{
+  width:76px;gap:5px;padding:5px;border:0;background:transparent;box-shadow:none;
+  filter:drop-shadow(0 1px 1px #06060e59) drop-shadow(0 9px 12px #06060e56);
+  isolation:isolate;overflow:visible;
+}
+html.painel.claro.luar:is(.edge-top,.edge-bottom) #pill{width:auto;height:76px}
+.li-moon-case{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+html.painel.claro.luar #pill .li-unit{
+  width:66px;height:66px;min-width:66px;line-height:1;border-radius:50%;overflow:visible;
+  background:transparent;box-shadow:none;transition:transform .22s cubic-bezier(.2,.8,.3,1);
+}
+html.claro.luar #pill .li-unit::after{display:none}
+html.claro.luar #pill .li-unit.sobre{transform:scale(1.035)}
+.luar :is(.li-unit,#card.li-detail){
+  --day:radial-gradient(circle at 30% 24%,#f1edff,#b9aaee 52%,#9481da);
+  --night:radial-gradient(circle at 68% 76%,#40365e,#201b32 68%);--bright:#e3daff;--dark:#261744;
+}
+.luar :is(.li-unit,#card.li-detail)[data-p=claude]{
+  --day:radial-gradient(circle at 30% 24%,#ffe2b4,#ffab58 52%,#f07f2a);
+  --night:radial-gradient(circle at 68% 76%,#49301f,#241a1b 68%);--bright:#ffdcb8;--dark:#2a0f00;
+}
+.luar :is(.li-unit,#card.li-detail)[data-p=codex]{
+  --day:radial-gradient(circle at 30% 24%,#e6efff,#9cc0ff 52%,#6497f7);
+  --night:radial-gradient(circle at 68% 76%,#25365f,#171b2e 68%);--bright:#d5e4ff;--dark:#05123a;
+}
+.luar :is(.li-unit,#card.li-detail)[data-p=antigravity]{
+  --day:radial-gradient(circle at 30% 24%,#dcfff1,#74e5c0 52%,#33c197);
+  --night:radial-gradient(circle at 68% 76%,#17493d,#132422 68%);--bright:#c4f7e5;--dark:#00251b;
+}
+.li-moon-face{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding-top:10px;border-radius:50%;background:var(--night);color:var(--bright);pointer-events:none;
+}
+.li-moon-face.lit{background:var(--day);color:var(--dark)}
+.li-moon-face .li-top{width:auto;justify-content:center;gap:4px;height:15px;transform:translateX(var(--top-dx))}
+.li-moon-face .li-top .li-brand{width:15px;height:15px;color:inherit;filter:none}
+.li-moon-face .li-days{font-size:11px;font-weight:650;color:inherit;letter-spacing:0;text-shadow:none}
+.li-moon-face .li-value{
+  transform:translateX(var(--num-dx));font-size:26.5px;font-weight:700;letter-spacing:-1.2px;
+  color:inherit;text-shadow:none;margin-top:1px;white-space:nowrap;
+}
+.li-moon-face .li-value small{font-size:11.8px;font-weight:700;letter-spacing:0;margin-left:1px}
+.li-moon-face .li-value.three{font-size:23px}
+.li-moon-face .li-value.long{font-size:17.5px;line-height:1.38;letter-spacing:-.6px;transform:none}
+html.claro.luar #pill .li-unit.warn{background:var(--night);color:#ffda98}
+.luar .li-unit.warn .li-action{font-size:11px;gap:2px}
+.luar .li-unit.warn .li-brand{width:18px;height:18px}
+html.claro.luar #card.li-detail{
+  --li-ink:#fbfbff;--li-body:#e0e0ed;--li-muted:#bbbcca;--li-line:#ffffff24;
+  --li-rail:#ffffff25;--li-warn:#ffd294;--li-brand:var(--bright);
+  --g-ink:#f3f3fb;--g-ink-2:#ddddeb;--g-ink-3:#bcbdd1;--g-line:#ffffff24;
+  background:linear-gradient(125deg,#28283a,#141522 88%);border-color:#ffffff27;
+  box-shadow:0 3px 6px #0c0c2133,0 12px 32px -8px #05051961;
+}
+.luar .li-detail .li-flag:not(.warn)::before{background:#61d9ac}
+.luar .li-detail .li-tank{
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+  background:var(--night);padding-right:64px;
+}
+.luar .li-tank :is(.li-value,.li-label){color:var(--bright);text-shadow:none}
+.luar .li-tank .li-label{line-height:1.15}
+.li-moon-sample{position:absolute;right:13px;width:48px;height:48px;top:13px;
+  border-radius:50%;background:#08091680;box-shadow:0 0 0 1px #ffffff20}
+.li-moon-sample i{display:block;position:absolute;inset:0;border-radius:50%;background:var(--day)}
+.li-size-label{display:block;font-size:12px;font-weight:600;color:var(--g-ink-2)}
+@media(prefers-reduced-motion:reduce){html.claro.luar #pill .li-unit.sobre{transform:none}}
+/* O consumo em créditos não tem denominador nem barra de porcentagem. */
+.li-cr-face,.li-cr-panel{
+  isolation:isolate;overflow:hidden;position:relative;
+  color:#fff;text-shadow:none;font-variant-numeric:tabular-nums;
+  background:radial-gradient(ellipse at 95% 0%,#437ecc 0,transparent 68%),linear-gradient(145deg,#163666,#101d39);
+  box-shadow:inset 0 1px 2px #ffffff47,inset 0 0 0 1px #bacfff52;
+}
+.li-cr-face{
+  position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font:600 11px/1.12 "Segoe UI Variable","Segoe UI",sans-serif;letter-spacing:0;
+}
+.li-cr-face>span{display:flex;gap:5px;align-items:center;color:#ffdc8d;line-height:14px}
+html #pill .li-cr-face .li-brand{color:white;width:14px;height:14px;filter:none}
+.li-cr-face b{line-height:1.06;font-weight:700;letter-spacing:-.6px}
+.li-cr-face small{color:#e0edff;font-size:10px;font-weight:550;line-height:11px}
+.li-cr-panel{margin:0 4px;border-radius:15px;padding:11px 13px;line-height:1.25}
+.li-cr-panel>span{font-size:12px;font-weight:550;color:#d5e8ff}
+.li-cr-panel b{display:block;color:white;margin:3px 0 4px;font-size:26px;font-weight:670;letter-spacing:-.9px;line-height:1.05}
+.li-cr-panel b small{color:#ffdc8d;font-size:14px;font-weight:600;letter-spacing:0}
+.li-cr-panel em{font:500 11px/1.3 "Segoe UI Variable","Segoe UI",sans-serif;color:#e0edff}
+.li-cr-panel>svg{position:absolute;top:11px;right:12px;width:26px;height:26px;color:#ffda87}
+.li-cr-note{margin:8px 11px 0;font-size:11px;line-height:1.35;color:var(--li-muted)}

@@ -1,0 +1,499 @@
+/* Os 26 visuais. As classes "painel claro" ficam sempre no html e só dão peso às regras. */
+/* Grade de escolha no menu da pílula e nos ajustes. */
+.li-themes,#theme-modes{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
+}
+.li-themes{margin:6px 0 9px;gap:3px 6px}
+.li-themes button,#theme-modes .mode{
+  display:flex;align-items:center;text-align:left;justify-content:flex-start;
+  min-width:0;border-radius:10px;gap:7px;
+}
+.li-themes button{height:24px;padding:2px 6px;gap:7px;border-radius:8px;white-space:nowrap;font-size:12.25px;letter-spacing:-.14px}
+/* Com 26 temas, as linhas ficam mais baixas. Em cima e embaixo, o menu ganha a terceira coluna. */
+html:is(.edge-top,.edge-bottom) #card:has(>.li-themes){width:372px;max-width:372px}
+html:is(.edge-top,.edge-bottom) .li-themes{grid-template-columns:repeat(3,minmax(0,1fr))}
+.li-swatch{
+  flex:none;display:block;width:19px;height:21px;border-radius:6px;
+  box-shadow:inset 0 0 0 1px #17223722,0 1px 2px #0615351c;
+}
+.li-themes .li-swatch{width:17px;height:18px;border-radius:5px}
+[data-theme="mare"]>.li-swatch{background:radial-gradient(ellipse at 15% 25%,#eaf4ff 34%,transparent 36%),linear-gradient(160deg,#eff5ff 45%,#68a8fc 46%,#3282df)}
+[data-theme="luar"]>.li-swatch{border-radius:50%;background:radial-gradient(ellipse at 76% 28%,#191a31 43%,transparent 45%),linear-gradient(150deg,#f9efff,#a799f9)}
+[data-theme="aquario"]>.li-swatch{background:radial-gradient(ellipse 21% 10% at 61% 68%,#ff8232 85%,white 95%,transparent),linear-gradient(170deg,#f4fcff 26%,#8ce1ff 29%,#1e81c4 85%,#165bb5)}
+[data-theme="ima"]>.li-swatch{background:repeating-linear-gradient(161deg,#111326,#161928 20%,#5062d5 22%,#95b2ff 25%,#101122 28%)}
+[data-theme="duna"]>.li-swatch{border-radius:8px 3px;background:radial-gradient(ellipse 95% 59% at 93% 119%,#a85625 99%,transparent),radial-gradient(ellipse 90% 55% at 10% 102%,#ed9849 99%,transparent),linear-gradient(158deg,#fff1ca 40%,#f8c476 42%)}
+[data-theme="aurora"]>.li-swatch{border-radius:50%;background:linear-gradient(165deg,#090a2c 15%,#49338e 47%,#f488cf 63%,#82f1ef 66%,#13406b 72%,#0d1333 90%)}
+[data-theme="soda"]>.li-swatch{border-radius:8px;background:radial-gradient(circle at 27% 58%,#fff8 6%,#008884 7%,transparent 11%),radial-gradient(circle at 71% 79%,#fff9 9%,#0c9186 10%,transparent 14%),radial-gradient(circle at 68% 33%,white 5%,transparent 9%),linear-gradient(#defff3,#34d9b9)}
+[data-theme="emblema"]>.li-swatch{background:radial-gradient(circle at 50% 44%,#fff 29%,#6a5cf0 31%,transparent 35%),linear-gradient(174deg,#eceaff 47%,#a3a0ff 49%,#6a5cf0)}
+
+/* As miniaturas usam uma amostra dos desenhos originais e ficam em cache. */
+.li-swatch img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.li-themes button:is(:hover,:focus-visible){background-color:#0f7b6c14}
+.li-themes button[aria-pressed=true]:is(:hover,:focus-visible){background-color:#1f1f22}
+:is([data-theme=giro],[data-theme=vinil],[data-theme=enfeite],[data-theme=quasar],[data-theme=donut])>.li-swatch{border-radius:50%;width:18px;height:18px}
+[data-theme=holograma]>.li-swatch{border-radius:0;box-shadow:none;clip-path:polygon(23% 0,100% 0,100% 77%,77% 100%,0 100%,0 23%)}
+[data-theme=chip]>.li-swatch{border-radius:3px}
+[data-theme=escudo]>.li-swatch{width:20px;height:auto;margin:0 -1px;aspect-ratio:78/68;border-radius:0;box-shadow:none;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+[data-theme=jardim]>.li-swatch{border-radius:10px 10px 5px 5px}
+[data-theme=arcade]>.li-swatch{border-radius:3px}
+[data-theme=origami]>.li-swatch{border-radius:3px 9px 3px 3px}
+
+/* Geometria da galeria. As células mantêm o tamanho nas quatro bordas. */
+html.painel.claro[data-art] #pill{
+  width:max-content;height:max-content;border:0;overflow:visible;
+  box-shadow:none;isolation:isolate;align-items:center;justify-content:center;
+}
+html.claro[data-art] #pill .li-unit{
+  min-width:0;padding:0;line-height:1;transition:transform .18s ease-out;
+  box-shadow:none;border-radius:14px;background:transparent;text-shadow:none;
+}
+html.claro[data-art] #pill .li-unit::after{box-shadow:none}
+html.claro[data-art] #pill .li-unit.sobre{transform:scale(1.025);z-index:1}
+html.claro[data-art] .li-unit .li-top{height:auto}
+html.claro[data-art] .li-unit .li-brand{filter:none}
+html.claro[data-art] #pill .li-value{font-weight:700}
+html.claro[data-art] .li-unit :is(.li-days,.li-value,.li-brand){color:inherit;text-shadow:inherit}
+html.claro[data-art] .li-unit .li-value small{font-size:11.8px;letter-spacing:-.3px;font-weight:650}
+html.claro[data-art] #pill .li-unit{color:var(--li-digits);--tint:#ded6ff}
+html.claro[data-art] .li-unit[data-p=claude]{--tint:#ffdda9}
+html.claro[data-art] .li-unit[data-p=codex]{--tint:#bcd9ff}
+html.claro[data-art] .li-unit[data-p=antigravity]{--tint:#92f8dd}
+html.claro[data-art] .li-unit .li-days{font-weight:620}
+/* Aquário. Vidro azulado, aletas internas e reflexo na borda do tanque. */
+html.painel.claro[data-art=aquario] #pill{
+  border-radius:31px;gap:3px;padding:4px;
+  background:linear-gradient(110deg,#eaf9ff,#fff 34%,#deedf6 70%,#fff);
+  box-shadow:0 0 0 .6px #37688133,inset 0 0 0 1.25px #ffffffdc,0 2px 4px #1848622a,0 14px 24px -6px #18385449;
+}
+html.painel.claro[data-art=aquario] #pill .li-unit{border-radius:12px;width:64px;height:69px;gap:3px;padding-bottom:7px}
+html.painel.claro[data-art=aquario] #pill .li-unit:first-child{border-radius:27px 27px 12px 12px;padding-bottom:4px}
+html.painel.claro[data-art=aquario] #pill .li-unit:last-child{border-radius:12px 12px 27px 27px}
+html.painel.claro[data-art=aquario] #pill .li-unit::after{
+  box-shadow:inset 0 0 0 .8px #194d6330,inset 1px 2px 1px #fff9,inset 0 -3px 4px #08466b22;
+  background:linear-gradient(108deg,transparent 7%,#fff4 9.5%,#fff1 12%,transparent 16%,transparent 77%,#fff3 83%,transparent 85%);
+}
+html.painel.claro[data-art=aquario] #pill .li-top{width:40px}
+html.painel.claro[data-art=aquario] #pill .li-unit .li-brand{width:15px;height:15px}
+html.painel.claro[data-art=aquario] #pill .li-value{font-size:23px;letter-spacing:-1.2px;text-shadow:0 1px 1.5px #fff5}
+html.painel.claro[data-art=aquario] #pill .li-value.three{font-size:20px}
+/* Ímã. Porta-amostras de grafite com filetes metálicos. */
+html.painel.claro[data-art=ima] #pill{
+  border-radius:20px;padding:5px;gap:4px;background:linear-gradient(117deg,#505460,#20222a 12%,#090a12 44%,#353840 94%,#181a21);
+  box-shadow:inset 0 0 0 .85px #ffffff52,inset 0 0 0 2px #0b0d16cc,0 1px 2px #0009,0 14px 24px -4px #0b0d2447;
+}
+html.painel.claro[data-art=ima] #pill .li-unit,html.painel.claro[data-art=soda] #pill .li-unit{width:62px;height:66px}
+html.painel.claro[data-art=ima] #pill .li-unit{
+  gap:5px;border-radius:14px;color:#fff;
+  box-shadow:0 1px .55px #fff2,0 -1px .4px #0008;
+  text-shadow:0 1px 3px #05060cd1,0 0 5px #0208169e
+}
+html.painel.claro[data-art=ima] #pill .li-unit::after{box-shadow:inset 0 0 0 1px #ffffff1e,inset 0 1px 2px #0005}
+html.painel.claro[data-art=ima] #pill .li-top{width:43px;color:var(--tint);text-shadow:0 1px 2px #08050aff,0 0 4px #08050a99}
+html.painel.claro[data-art=ima] #pill .li-unit .li-brand{filter:drop-shadow(0 1px 2px #0506168c);width:16px;height:16px}
+html.painel.claro[data-art=ima] #pill .li-value{font-size:25px;letter-spacing:-1.1px;font-weight:680}
+html.painel.claro[data-art=ima] #pill .li-value.three{font-size:22px}
+html.painel.claro[data-art=ima] #pill .li-value small{font-size:12px}
+/* Duna. Uma coluna de paisagens cortada em três janelas. */
+html.painel.claro[data-art=duna] #pill{
+  border-radius:23px 9px 23px 9px;gap:2px;padding:3px;background:#fffaf0;
+  box-shadow:0 0 0 .6px #705d482d,inset 0 0 0 1px #fff,0 2px 3px #74421e26,0 14px 23px -6px #583b2342;
+}
+html.painel.claro[data-art=duna] #pill .li-unit{width:66px;height:69px;align-items:flex-start;border-radius:4px;gap:4px;padding:0 10px 4px}
+html.painel.claro[data-art=duna] #pill .li-unit:first-child{border-radius:20px 6px 4px 4px}
+html.painel.claro[data-art=duna] #pill .li-unit:last-child{border-radius:4px 4px 20px 6px}
+html.painel.claro[data-art=duna] #pill .li-unit::after{box-shadow:inset 0 0 0 .75px #44331112}
+html.painel.claro[data-art=duna] #pill .li-top{width:100%}
+html.painel.claro[data-art=duna] #pill .li-unit .li-brand{width:16px;height:16px}
+html.painel.claro[data-art=duna] #pill .li-value{font:700 26px/.95 Cambria,Georgia,serif;letter-spacing:-1.5px;margin-left:-1px}
+html.painel.claro[data-art=duna] #pill .li-value.three{font-size:21px}
+html.painel.claro[data-art=duna] #pill .li-value small{font:650 11px "Segoe UI",sans-serif;margin-left:2px}
+html.painel.claro[data-art=duna] #pill .li-days{font-size:11px}
+html.painel.claro[data-art=duna] #pill [data-p=claude]{color:#552912}
+html.painel.claro[data-art=duna] #pill [data-p=codex]{color:#192b55}
+html.painel.claro[data-art=duna] #pill [data-p=antigravity]{color:#143e33}
+/* Aurora. Três lentes circulares soltas com luz polar. */
+html.painel.claro[data-art=aurora] #pill{padding:0;gap:3px;filter:drop-shadow(0 2px 2px #07071a38) drop-shadow(0 11px 10px #0c0a2a42)}
+html.painel.claro[data-art=aurora] #pill .li-unit{
+  width:71px;height:71px;border-radius:50%;color:#fff;gap:3px;padding-bottom:3px;
+  box-shadow:inset 0 0 0 2px #fff4,0 0 0 .7px #17172e;
+  text-shadow:0 1px 3px #030416df,0 0 8px #050921a6;
+}
+html.painel.claro[data-art=aurora] #pill .li-unit::after{
+  box-shadow:inset 0 0 0 2px #060415a6,inset 0 0 0 2.5px #ffffff3b,inset 0 -4px 6px #0d062155;
+  background:radial-gradient(ellipse 48% 26% at 40% 12%,#fff2,transparent)
+}
+html.painel.claro[data-art=aurora] #pill .li-top{gap:4px;justify-content:center}
+html.painel.claro[data-art=aurora] #pill .li-unit .li-brand{width:15px;height:15px;filter:drop-shadow(0 0 1.5px #15122988)}
+html.painel.claro[data-art=aurora] #pill .li-days{font-size:11px}
+html.painel.claro[data-art=aurora] #pill .li-value{font-size:26px;font-weight:645;letter-spacing:-1.3px}
+html.painel.claro[data-art=aurora] #pill .li-value.three{font-size:22px}
+html.painel.claro[data-art=aurora] #pill .li-value small{font-size:12px}
+/* Soda. Cápsulas com bordas de vidro espesso. */
+html.painel.claro[data-art=soda] #pill{
+  gap:5px;padding:5px;border-radius:26px;
+  background:linear-gradient(145deg,#fff9,#f4fdff55 54%,#fff9);
+  box-shadow:inset 0 0 0 1px #fff,0 0 0 .7px #1f384214,0 3px 5px #15343c21,0 15px 20px -7px #163f4540
+}
+html.painel.claro[data-art=soda] #pill .li-unit{border-radius:21px;gap:4px;box-shadow:0 1px 1px #0001}
+html.painel.claro[data-art=soda] #pill [data-p=claude]{color:#431800}
+html.painel.claro[data-art=soda] #pill [data-p=codex]{color:#06214d}
+html.painel.claro[data-art=soda] #pill [data-p=antigravity]{color:#00362f}
+html.painel.claro[data-art=soda] #pill .li-unit::after{box-shadow:inset 0 0 0 .8px #2733401a,inset 0 2px 1px #fff9}
+html.painel.claro[data-art=soda] #pill .li-top{width:42px}
+html.painel.claro[data-art=soda] #pill .li-unit .li-brand{width:17px;height:17px}
+html.painel.claro[data-art=soda] #pill .li-value{font-weight:720;letter-spacing:-1.4px}
+html.painel.claro[data-art=soda] #pill .li-value small{letter-spacing:-.3px}
+/* Emblema. A plaqueta branca carrega o símbolo da ferramenta e balança com a água. */
+html.painel.claro[data-art=emblema] #pill{
+  gap:5px;padding:3px;border-radius:23px;
+  background:linear-gradient(152deg,#faffff,#e6ecf5 40%,#fcfcff 68%,#e0eee9);
+  box-shadow:0 0 0 .7px #536b803b,inset 0 0 0 1.35px #fff,0 3px 5px -1px #24315433,0 14px 22px -6px #27325754
+}
+html.painel.claro[data-art=emblema] #pill .li-unit{
+  width:60px;height:66px;gap:3px;border-radius:14px;background:#fff;
+  color:var(--number);text-shadow:0 .6px 1.2px #fff7;
+  box-shadow:0 1px 1.3px #13264724,inset 0 0 0 .6px #34436526;
+}
+html.painel.claro[data-art=emblema] #pill .li-unit:first-child{border-radius:20px 20px 14px 14px}
+html.painel.claro[data-art=emblema] #pill .li-unit[data-p=codex]:not(.warn){--number:#20175d;background:#f4f4ff}
+html.painel.claro[data-art=emblema] #pill .li-unit:last-child{border-radius:14px 14px 20px 20px}
+html.painel.claro[data-art=emblema] #pill .li-unit::after{
+  background:linear-gradient(119deg,#fff4,transparent 23%,transparent 84%,#fff3);
+  box-shadow:inset 0 0 0 .55px #19285829,inset 0 1.5px .7px #fff9,inset 0 -1px .7px #ffffff6e
+}
+html.painel.claro[data-art=emblema] #pill .li-top{width:48px;position:relative;z-index:1}
+html.painel.claro[data-art=emblema] #pill .li-plate{
+  width:26px;height:26px;display:grid;place-items:center;background:white;border-radius:8px;
+  box-shadow:0 .4px .7px #0b144626,0 2px 3px #142d5d28,0 0 0 .45px #2843751a
+}
+
+html.painel.claro[data-art=emblema] #pill .li-days{padding-right:1px}
+html.painel.claro[data-art=emblema] #pill .li-value{font-weight:720;letter-spacing:-1.4px}
+html.painel.claro[data-art=emblema] #pill .li-value small{letter-spacing:-.4px}
+html.painel.claro[data-art=emblema] #pill .li-value.three{font-size:21px}
+/* Ajustes das pontas quando o painel fica acima, abaixo ou com um só indicador. */
+html.claro[data-art=aquario] #pill .li-unit:only-child{border-radius:27px}
+html.claro[data-art=aquario]:is(.edge-top,.edge-bottom) #pill .li-unit:first-child:not(:only-child){border-radius:27px 12px 12px 27px}
+html.claro[data-art=aquario]:is(.edge-top,.edge-bottom) #pill .li-unit:last-child:not(:only-child){border-radius:12px 27px 27px 12px}
+html.claro[data-art=duna] #pill .li-unit:only-child{border-radius:20px 6px}
+html.claro[data-art=duna]:is(.edge-top,.edge-bottom) #pill .li-unit:first-child:not(:only-child){border-radius:20px 4px 4px 6px}
+html.claro[data-art=duna]:is(.edge-top,.edge-bottom) #pill .li-unit:last-child:not(:only-child){border-radius:4px 6px 20px 4px}
+html.claro[data-art=aurora] #pill{background:transparent}
+html.claro[data-art=emblema] #pill .li-unit:only-child{border-radius:20px}
+html.claro[data-art=emblema]:is(.edge-top,.edge-bottom) #pill .li-unit:first-child:not(:only-child){border-radius:20px 14px 14px 20px}
+html.claro[data-art=emblema]:is(.edge-top,.edge-bottom) #pill .li-unit:last-child:not(:only-child){border-radius:14px 20px 20px 14px}
+html.claro[data-art=emblema] #pill .li-unit{--number:#112947}
+html.claro[data-art=emblema] #pill [data-p=antigravity]:not(.warn){background:#f9fbff}
+html.claro[data-art=emblema] #pill [data-p=claude]:not(.warn){--number:#09382f;background:#f1fcf8}
+html.claro[data-art=emblema] #pill [data-p=claude] .li-plate .li-brand{color:#c95f37}
+html.claro[data-art=emblema] #pill .li-plate .li-brand{width:18px;height:18px}
+html.claro[data-art=emblema] #pill [data-p=codex] .li-plate .li-brand{color:#4a43c9}
+html.claro[data-art=emblema] #pill [data-p=antigravity] .li-plate .li-brand{color:#1c74d8}
+html.claro[data-art] #pill .li-unit .li-value.three{font-size:21px}
+html.claro[data-art] #pill .li-unit .li-value.long{font-size:16.5px;letter-spacing:-.7px}
+html.claro[data-art] #pill .li-unit.warn{
+  align-items:center;justify-content:center;gap:4px;background:#fff4d9;color:#813e0a;
+  padding:0;text-shadow:none;
+}
+html.claro #pill .li-unit.warn .li-action{font-size:11px;letter-spacing:-.15px;gap:2px}
+html.claro[data-art] #pill .li-unit.warn .li-brand{width:19px;height:19px}
+html.claro[data-art] .li-unit .li-top,html.claro[data-art] .li-unit .li-value{pointer-events:none}
+html.claro[data-art] #pill .li-unit .li-days:empty{display:none}
+html.claro[data-art] #pill .li-top:has(.li-days:empty){justify-content:center}
+html.claro[data-art=duna] .li-tank .li-value{font-family:Cambria,Georgia,serif;font-size:31px}
+html.claro[data-art=duna] #card.li-detail{background:#fffdf8}
+html.claro[data-art=emblema] #card.li-detail .li-tank{--li-digits:#112947}
+html.claro[data-art=emblema] #card.li-detail[data-p=codex] .li-tank{--li-digits:#20175d}
+html.claro[data-art=emblema] #card.li-detail[data-p=claude] .li-tank{--li-digits:#09382f}
+html.claro:is([data-art=ima],[data-art=aurora]) #card.li-detail{
+  --li-body:#dddfee;--li-muted:#babad3;--li-line:#ffffff24;--li-rail:#ffffff25;
+  --li-ink:#f4f5ff;--li-warn:#ffd294;--li-brand:#b9caff;
+  --g-ink:#f3f3fb;--g-ink-2:#ddddeb;--g-ink-3:#bcbdd1;--g-line:#ffffff24;
+  background:linear-gradient(140deg,#28283a,#121322 90%);border-color:#ffffff26;
+}
+html.claro:is([data-art=ima],[data-art=aurora]) .li-tank :is(.li-value,.li-label){
+  color:white;text-shadow:0 1px 3px #030421,0 0 6px #010118da;
+}
+html.claro:is([data-art=ima],[data-art=aurora]) .li-flag:not(.warn)::before{background:#62dda8}
+@media(prefers-reduced-motion:reduce){
+  html.claro[data-art] #pill .li-unit.sobre{transform:none}
+  html.claro[data-art] #pill .li-unit{transition:none}
+}
+
+/* Medidas comuns aos temas seguintes, com os mesmos dados e a mesma área de toque. */
+html.claro:is([data-art=origami],[data-art=giro],[data-art=jardim],[data-art=vitral],[data-art=neve],[data-art=vinil],[data-art=lava],[data-art=pisca],[data-art=enfeite],[data-art=quasar],[data-art=foguete],[data-art=donut],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon],[data-art=prisma]) #pill .li-top{min-width:max-content;column-gap:3px}
+html.claro[data-art]:is([data-art=origami],[data-art=giro],[data-art=jardim],[data-art=arcade],[data-art=vitral],[data-art=neve],[data-art=vinil],[data-art=lava],[data-art=pisca],[data-art=enfeite],[data-art=quasar],[data-art=foguete],[data-art=donut],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon],[data-art=prisma]) #pill .li-unit{
+  width:var(--art-w,64px);height:var(--art-h,68px);
+  gap:var(--art-gap,4px);padding:0 0 var(--art-offset,4px);border-radius:var(--art-radius,14px);
+}
+html.claro[data-art]:is([data-art=giro],[data-art=arcade],[data-art=neve],[data-art=vinil],[data-art=lava],[data-art=pisca],[data-art=enfeite],[data-art=quasar],[data-art=foguete],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon]) #pill .li-unit:not(.warn){
+  color:#fff;text-shadow:0 1px 2.3px #040614,0 0 4px #040819dd;
+}
+html.claro:is([data-art=giro],[data-art=arcade],[data-art=neve],[data-art=vinil],[data-art=lava],[data-art=pisca],[data-art=enfeite],[data-art=quasar],[data-art=foguete],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon]) #card.li-detail{
+  --li-body:#d7e2ee;--li-muted:#b9c8d9;--li-line:#a6bad531;--li-rail:#b7d0ee38;
+  --li-ink:#ffffff;--li-warn:#ffd294;--li-brand:#c0d3ff;--g-ink:#f3f3fb;
+  --g-ink-2:#ddddeb;--g-ink-3:#bcbdd1;--g-line:#ffffff24;
+  background:var(--art-card,linear-gradient(142deg,#212638,#0e111a 94%));border-color:#ffffff25;
+}
+html.claro:is([data-art=giro],[data-art=arcade],[data-art=neve],[data-art=vinil],[data-art=lava],[data-art=pisca],[data-art=enfeite],[data-art=quasar],[data-art=foguete],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon]) .li-tank :is(.li-value,.li-label){
+  color:#fff;text-shadow:0 1px 3px #06091a,0 0 5px #040719f0;
+}
+html.claro:is([data-art=giro],[data-art=arcade],[data-art=neve],[data-art=vinil],[data-art=lava],[data-art=pisca],[data-art=enfeite],[data-art=quasar],[data-art=foguete],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon]) .li-flag:not(.warn)::before{background:#63f1b8}
+
+/* Origami. Estojo de papel cru, com uma ponta dobrada em cada folha. */
+html.painel.claro[data-art=origami] #pill{
+  --art-radius:7px 17px 7px 7px;--art-gap:2px;--art-offset:12px;
+  padding:4px;gap:3px;border-radius:11px 21px 11px 11px;
+  background:linear-gradient(128deg,#fffef7,#efddc2 71%,#fffdf9);
+  box-shadow:inset 0 0 0 1px #fffcf3,0 0 0 .7px #49373026,0 2px 3px #46250523,0 12px 22px -6px #41342850;
+}
+html.claro[data-art=origami] #pill .li-unit::after{
+  background:linear-gradient(41deg,transparent 47%,#fff3 47.7%,transparent 48%);
+  box-shadow:inset 0 0 0 .65px #65351921,inset 0 1px 0 #ffffff9c;
+}
+html.claro[data-art=origami] #pill .li-top{width:40px;margin-right:8px}
+html.claro[data-art=origami] #pill .li-top .li-brand{width:15px;height:15px}
+html.claro[data-art=origami] #pill .li-value{
+  font-family:Cambria,Georgia,serif;font-size:25px;letter-spacing:-1.25px;text-shadow:0 1px 2px #fff9;
+}
+html.claro[data-art=origami] #card.li-detail{background:#fffdf5}
+html.claro[data-art=origami] .li-tank .li-value{font-family:Cambria,Georgia,serif}
+html.claro:is([data-art=origami],[data-art=vitral],[data-art=jardim],[data-art=donut],[data-art=prisma]) .li-tank :is(.li-value,.li-label){
+  text-shadow:0 0 2px #fff,0 1px 3px #fff9;
+}
+
+/* Giro. Instrumentos independentes em uma caixa de aço escovado. */
+html.painel.claro[data-art=giro] #pill{
+  --art-radius:50%;--art-w:72px;--art-h:72px;--art-offset:1px;--art-gap:3px;
+  padding:2px;gap:2px;border-radius:38px;
+  background:linear-gradient(113deg,#7d8795,#1b1e29 18%,#070c13 61%,#444850 86%,#12191f);
+  box-shadow:0 0 0 .55px #060910bb,inset 0 0 0 1px #ffffff35,0 4px 5px #07081040,0 13px 22px -5px #13182558;
+}
+html.claro:is([data-art=giro],[data-art=vinil],[data-art=enfeite],[data-art=quasar],[data-art=donut]) #pill .li-top{width:37px}
+html.claro:is([data-art=giro],[data-art=vinil],[data-art=enfeite],[data-art=quasar],[data-art=donut]) #pill .li-brand{width:14px;height:14px}
+html.claro:is([data-art=giro],[data-art=vinil],[data-art=enfeite],[data-art=quasar],[data-art=donut]) #pill .li-days{font-size:10.7px;line-height:13px}
+html.claro[data-art=giro] #pill .li-unit .li-value{
+  font:700 22px/1 "Bahnschrift","Segoe UI",sans-serif;letter-spacing:-1px;
+}
+html.claro[data-art=giro] #pill .li-unit .li-value.three{font-size:19px}
+html.claro[data-art=giro] #pill .li-unit .li-value.long{font-size:15.2px}
+html.claro[data-art=giro] #pill .li-unit:not(.warn) .li-top{color:var(--tint)}
+html.claro:is([data-art=giro],[data-art=vinil],[data-art=enfeite],[data-art=quasar],[data-art=donut]) #pill .li-unit::after{box-shadow:none}
+
+/* Jardim. Moldura de louça clara com topos em arco. */
+html.painel.claro[data-art=jardim] #pill{
+  --art-radius:28px 28px 13px 13px;--art-h:69px;--art-offset:8px;--art-gap:2px;
+  padding:4px;gap:3px;border-radius:31px 31px 17px 17px;
+  background:linear-gradient(116deg,#f7fff3,#fffdf5 50%,#ebf4e8);
+  box-shadow:0 0 0 .6px #43745639,inset 0 0 0 1px #fff,0 2px 3px #13492536,0 13px 20px -5px #17361d4a;
+}
+html.claro[data-art=jardim] #pill .li-unit::after{box-shadow:inset 0 0 0 .8px #0b5c4227,inset 0 2px 1px #fffd}
+html.claro[data-art=jardim] #pill .li-top{width:36px}
+html.claro[data-art=jardim] #pill .li-brand{width:15px;height:15px}
+html.claro[data-art=jardim] #pill .li-unit .li-value{font-size:23px;font-weight:730}
+html.claro[data-art=jardim] #card.li-detail{background:#fcfff8}
+
+/* Arcade. Frente de console, brilho de fósforo e tipografia monoespaçada. */
+html.claro[data-art=arcade]{--art-card:linear-gradient(132deg,#282346,#100e23)}
+html.painel.claro[data-art=arcade] #pill{
+  --art-radius:6px;--art-gap:2px;--art-offset:12px;
+  gap:4px;padding:5px;border-radius:10px;
+  background:linear-gradient(135deg,#544e77,#2c2346 19%,#151128 72%,#544b72);
+  box-shadow:inset 0 0 0 1px #ac9edb59,inset 0 0 0 2px #08051f8f,0 1px 4px #16102c66,0 15px 25px -7px #24163563;
+}
+html.claro[data-art=arcade] #pill .li-unit::after{box-shadow:inset 0 0 0 .8px #000719ab,0 0 0 1px #a094d33b}
+html.claro[data-art=arcade] #pill .li-brand{width:14px;height:14px}
+html.claro[data-art=arcade] #pill .li-top{width:43px;height:14px;color:var(--tint)}
+html.claro[data-art=arcade] #pill .li-days{font-family:Consolas,monospace;font-size:11.6px}
+html.claro[data-art=arcade] #pill .li-unit .li-value,html.claro[data-art=arcade] #card .li-tank .li-value{
+  font:700 24px/.98 Consolas,monospace;letter-spacing:-1.5px;text-shadow:0 2px #161138,1px 0 #140c32;
+}
+html.claro[data-art=arcade] #pill .li-unit .li-value.three{font-size:20px}
+html.claro[data-art=arcade] #pill .li-unit .li-value.long{font-size:16px}
+html.claro[data-art=arcade] #pill .li-unit .li-value small{font-size:13px}
+html.claro[data-art=arcade] #card .li-tank .li-value{font-size:29px}
+
+/* Vitral, Neve, Vinil e Lava. */
+html.painel.claro[data-art=vitral] #pill{
+  --art-radius:16px;--art-gap:3px;--art-offset:2px;
+  padding:4px;gap:3px;border-radius:20px;
+  background:linear-gradient(130deg,#f7eecb,#8b774d 46%,#e8dab2 70%,#544635);
+  box-shadow:0 0 0 .8px #4c40265c,inset 0 0 0 .9px #fff9,0 3px 6px #27170242,0 12px 25px -7px #48250f50;
+}
+html.claro[data-art=vitral] #pill .li-top{width:36px}
+html.claro[data-art=vitral] #pill .li-brand{width:13.5px;height:13.5px}
+html.claro[data-art=vitral] #pill .li-unit::after{box-shadow:inset 0 0 0 1px #4737199c,inset 0 1px 2px white}
+html.claro[data-art=vitral] #pill .li-unit .li-value{font:700 23px/1 Cambria,Georgia,serif;letter-spacing:-1px;text-shadow:0 0 2px #fff}
+html.claro[data-art=vitral] #pill .li-unit .li-value.three{font-size:20px}
+html.claro[data-art=vitral] #pill .li-unit .li-value.long{font-size:16px}
+html.claro[data-art=vitral] #card.li-detail{background:#fffdf5}
+html.painel.claro[data-art=neve] #pill{
+  --art-radius:22px;--art-offset:11px;--art-gap:2px;
+  padding:4px;gap:3px;border-radius:26px;
+  background:linear-gradient(145deg,#dcedff,#fff8 33%,#dae5edcf 78%,#fff);
+  box-shadow:inset 0 0 0 1px white,0 0 0 .6px #6485ac44,0 4px 9px #2041632d,0 15px 24px -6px #234f704a;
+}
+html.claro[data-art=neve] #pill .li-unit::after{
+  background:linear-gradient(118deg,#fff3,transparent 28%,transparent 71%,#fff2);
+  box-shadow:inset 0 0 0 .75px #13263993,inset 0 2px 1px #fffb;
+}
+html.claro[data-art=neve] #pill .li-top{width:38px}
+html.claro[data-art=neve] #pill .li-brand{width:15px;height:15px}
+html.claro[data-art=vinil]{--art-card:linear-gradient(136deg,#2a242f,#111017)}
+html.painel.claro[data-art=vinil] #pill{
+  --art-radius:50%;--art-w:72px;--art-h:72px;--art-gap:2px;--art-offset:0px;
+  padding:0;gap:3px;border-radius:0;background:transparent;
+  filter:drop-shadow(0 2px 2px #100b1e48) drop-shadow(0 10px 10px #100a214d);
+}
+html.claro[data-art=vinil] #pill .li-value{font-size:23px}
+html.claro[data-art=lava]{--art-card:linear-gradient(142deg,#302139,#130d1d)}
+html.painel.claro[data-art=lava] #pill{
+  --art-radius:20px;--art-gap:3px;
+  padding:4px;gap:4px;border-radius:24px;
+  background:linear-gradient(118deg,#59515b,#252037 24%,#171123 62%,#3e3748);
+  box-shadow:0 0 0 .7px #29223f,inset 0 0 0 1px #ffffff24,0 3px 5px #26042c47,0 14px 25px -7px #29183b64;
+}
+html.claro[data-art=lava] #pill .li-unit::after{
+  background:linear-gradient(112deg,#ffffff24,transparent 21%,transparent 73%,#ffffff17);
+  box-shadow:inset 0 0 0 .65px #1a0d1470,inset 0 1px 2px #fdf1ff80,inset 0 -1.3px 2px #060414bb;
+}
+/* Pisca-pisca. Moldura listrada de bengala doce em volta do festão. */
+html.claro[data-art=pisca]{--art-card:linear-gradient(142deg,#3b1722,#150b14)}
+html.painel.claro[data-art=pisca] #pill{
+  --art-w:70px;--art-h:72px;--art-radius:20px;--art-offset:2px;--art-gap:1px;
+  padding:5px;gap:4px;border-radius:25px;
+  background:linear-gradient(100deg,#fff6,transparent 30%,transparent 72%,#5b06122e),repeating-linear-gradient(-45deg,#d3222f 0 5.5px,#fffaf5 5.5px 11px);
+  box-shadow:0 0 0 .7px #5d0a1666,inset 0 0 0 .9px #ffffff8c,0 3px 5px #31060f3d,0 14px 24px -6px #3b0c1a66;
+}
+html.claro[data-art=pisca] #pill .li-unit{box-shadow:0 0 0 .8px #4a0813a6,0 1px 2.5px #2a040a80}
+html.claro[data-art=pisca] #pill .li-unit::after{box-shadow:inset 0 0 0 .7px #ffffff2e,inset 0 0 5px #05020699}
+html.claro[data-art=pisca] #pill .li-top{width:35px}
+html.claro[data-art=pisca] #pill .li-brand{width:13.5px;height:13.5px}
+html.claro[data-art=pisca] #pill .li-days{font-size:10.7px;line-height:13px}
+html.claro[data-art=pisca] #pill .li-unit .li-value{font-size:22.5px}
+html.claro[data-art=pisca] #pill .li-unit .li-value.three{font-size:18.5px}
+html.claro[data-art=pisca] #pill .li-unit .li-value.long{font-size:15px}
+html.claro[data-art=pisca] #pill .li-unit .li-value small{font-size:11px}
+/* Enfeite. As bolas ficam soltas sobre a tela, cada uma com a própria sombra. */
+html.claro[data-art=enfeite]{--art-card:linear-gradient(142deg,#17332b,#0a1614)}
+html.painel.claro[data-art=enfeite] #pill{
+  --art-w:72px;--art-h:80px;--art-radius:0px;--art-offset:0px;--art-gap:2px;
+  padding:0;gap:1px;border-radius:0;background:transparent;
+  filter:drop-shadow(0 2px 2px #120b1c40) drop-shadow(0 9px 9px #100a2147);
+}
+html.claro[data-art=enfeite] #pill .li-unit:not(.warn){padding:11px 0 0}
+html.claro[data-art=enfeite] #pill .li-value{font-size:23px}
+/* Quasar. Três lentes de espaço profundo. */
+html.claro[data-art=quasar]{--art-card:linear-gradient(142deg,#231d30,#08070f)}
+html.painel.claro[data-art=quasar] #pill{
+  --art-w:74px;--art-h:74px;--art-radius:50%;--art-offset:1px;--art-gap:2px;
+  padding:0;gap:3px;border-radius:0;background:transparent;
+  filter:drop-shadow(0 2px 2px #0b081852) drop-shadow(0 10px 10px #0a07215c);
+}
+html.claro[data-art=quasar] #pill .li-top{width:35px}
+html.claro[data-art=quasar] #pill .li-brand{width:13px;height:13px}
+html.claro[data-art=quasar] #pill .li-value{font-size:22px}
+html.claro[data-art=quasar] #pill .li-unit .li-value.three{font-size:18px}
+html.claro[data-art=quasar] #pill .li-unit .li-value.long{font-size:15px}
+html.claro[data-art=quasar] #pill .li-unit .li-value small{font-size:11px}
+/* Foguete. Janela de cápsula sobre o céu do lançamento. */
+html.claro[data-art=foguete]{--art-card:linear-gradient(142deg,#252a45,#0c0e1d)}
+html.painel.claro[data-art=foguete] #pill{
+  --art-w:68px;--art-h:72px;--art-radius:19px;--art-offset:0px;--art-gap:3px;
+  padding:4px;gap:4px;border-radius:23px;
+  background:linear-gradient(124deg,#f7f9fd,#b9c1cf 22%,#e9edf4 49%,#98a2b4 78%,#dfe5ee);
+  box-shadow:0 0 0 .7px #2a314588,inset 0 0 0 1px #ffffffb8,0 3px 5px #141a3036,0 14px 24px -6px #1a214452;
+}
+html.claro[data-art=foguete] #pill .li-unit{box-shadow:0 0 0 .9px #1b2136b3,0 1px 1px 1px #ffffff8a}
+html.claro[data-art=foguete] #pill .li-unit::after{box-shadow:inset 0 0 0 .8px #ffffff24,inset 0 2px 4px #03051499}
+html.claro[data-art=foguete] #pill .li-top{width:38px}
+html.claro[data-art=foguete] #pill .li-brand{width:14px;height:14px}
+html.claro[data-art=foguete] #pill .li-days{font-size:10.8px;line-height:13px}
+html.claro[data-art=foguete] #pill .li-value{font-size:23.5px}
+html.claro[data-art=foguete] #pill .li-unit .li-value.three{font-size:18.5px}
+/* Donut. Caixa clara de confeitaria, com o texto no miolo. */
+html.painel.claro[data-art=donut] #pill{
+  --art-w:74px;--art-h:74px;--art-radius:50%;--art-offset:1px;--art-gap:1px;
+  padding:3px;gap:1px;border-radius:40px;
+  background:linear-gradient(118deg,#fffdf9,#fff3ea 46%,#ffeef0 78%,#fffaf5);
+  box-shadow:0 0 0 .7px #7a3f3530,inset 0 0 0 1.2px #fff,0 3px 5px #5a241c26,0 14px 23px -6px #5e2c3a4a;
+}
+html.claro[data-art=donut] #pill .li-top{width:32.5px}
+html.claro[data-art=donut] #pill .li-brand{width:12px;height:12px}
+html.claro[data-art=donut] #pill .li-days{font-size:10px;line-height:12px}
+html.claro[data-art=donut] #pill .li-value{font-size:20.5px;font-weight:740}
+html.claro[data-art=donut] #pill .li-unit .li-value.three{font-size:16.5px}
+html.claro[data-art=donut] #pill .li-unit .li-value.long{font-size:13.5px}
+html.claro[data-art=donut] #pill .li-unit .li-value small{font-size:9.5px}
+html.claro[data-art=donut] #card.li-detail{background:#fffaf4}
+/* Holograma. Três projeções soltas, com cantos chanfrados. */
+html.claro[data-art=holograma]{--art-card:linear-gradient(142deg,#172034,#070a13)}
+html.painel.claro[data-art=holograma] #pill{
+  --art-w:74px;--art-h:76px;--art-radius:0px;--art-offset:0px;--art-gap:2px;
+  padding:0;gap:4px;border-radius:0;background:transparent;
+  filter:drop-shadow(0 2px 2px #050a1a57) drop-shadow(0 10px 10px #060b2157);
+}
+html.claro[data-art=holograma] #pill .li-unit{clip-path:polygon(13px 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%,0 13px)}
+html.claro[data-art=holograma] #pill .li-top{width:36px}
+html.claro[data-art=holograma] #pill .li-brand{width:13.5px;height:13.5px}
+html.claro[data-art=holograma] #pill .li-days{font-size:10.7px;line-height:13px}
+html.claro[data-art=holograma] #pill .li-value{font-size:23px}
+html.claro[data-art=holograma] #pill .li-unit .li-value.three{font-size:19px}
+html.claro[data-art=holograma] #pill .li-unit .li-value.long{font-size:15.5px}
+/* Chip. Uma placa escura com três processadores. */
+html.claro[data-art=chip]{--art-card:linear-gradient(142deg,#1c2430,#090c12)}
+html.painel.claro[data-art=chip] #pill{
+  --art-w:72px;--art-h:72px;--art-radius:7px;--art-offset:1px;--art-gap:2px;
+  padding:3px;gap:0;border-radius:11px;background:#0b0f16;
+  box-shadow:0 0 0 .7px #05070c,inset 0 0 0 1px #c9a15a99,inset 0 0 0 2px #05070ccc,0 3px 5px #05081240,0 14px 24px -6px #060a1a66;
+}
+html.claro[data-art=chip] #pill .li-top{width:35px}
+html.claro[data-art=chip] #pill .li-brand{width:13.5px;height:13.5px}
+html.claro[data-art=chip] #pill .li-days{font-size:10.7px;line-height:13px}
+html.claro[data-art=chip] #pill .li-value{font-size:22.5px}
+html.claro[data-art=chip] #pill .li-unit .li-value.three{font-size:18.5px}
+html.claro[data-art=chip] #pill .li-unit .li-value.long{font-size:14.5px}
+html.claro[data-art=chip] #pill .li-unit .li-value small{font-size:11px}
+/* Escudo. Três hexágonos de energia, encaixados em coluna. */
+html.claro[data-art=escudo]{--art-card:linear-gradient(142deg,#1d2238,#080a14)}
+html.painel.claro[data-art=escudo] #pill{
+  --art-w:78px;--art-h:68px;--art-radius:0px;--art-offset:0px;--art-gap:1px;
+  padding:0;gap:3px;border-radius:0;background:transparent;
+  filter:drop-shadow(0 2px 2px #060a1a5c) drop-shadow(0 9px 9px #060a2152);
+}
+html.claro[data-art=escudo] #pill .li-top{width:35px}
+html.claro[data-art=escudo] #pill .li-brand{width:13px;height:13px}
+html.claro[data-art=escudo] #pill .li-days{font-size:10.7px;line-height:13px}
+html.claro[data-art=escudo] #pill .li-value{font-size:23px}
+html.claro[data-art=escudo] #pill .li-unit .li-value.three{font-size:19px}
+html.claro[data-art=escudo] #pill .li-unit .li-value.long{font-size:15.5px}
+/* Neon. Janela para a cidade, com moldura de luz. */
+html.claro[data-art=neon]{--art-card:linear-gradient(142deg,#24163a,#0a0716)}
+html.painel.claro[data-art=neon] #pill{
+  --art-w:70px;--art-h:74px;--art-radius:15px;--art-offset:0px;--art-gap:2px;
+  padding:4px;gap:4px;border-radius:19px;
+  background:linear-gradient(160deg,#ff4fb0,#8d4bff 38%,#25c9ff 78%,#4fffd0);
+  box-shadow:0 0 0 .7px #160a2c,inset 0 0 0 1px #ffffff66,0 3px 5px #12062a40,0 14px 24px -6px #2a0f5266;
+}
+html.claro[data-art=neon] #pill .li-top{width:36px}
+html.claro[data-art=neon] #pill .li-brand{width:13.5px;height:13.5px}
+html.claro[data-art=neon] #pill .li-value{font-size:23px}
+html.claro[data-art=neon] #pill .li-unit .li-value.three{font-size:19px}
+html.claro[data-art=neon] #pill .li-unit .li-value.long{font-size:15.5px}
+/* Prisma. Vidro canelado claro sobre luz colorida. */
+html.painel.claro[data-art=prisma] #pill{
+  --art-w:70px;--art-h:72px;--art-radius:21px;--art-offset:1px;--art-gap:3px;
+  padding:5px;gap:4px;border-radius:26px;
+  background:linear-gradient(118deg,#ffffffe8,#f3f6ffd9 46%,#fff 78%,#eef2fbe0);
+  box-shadow:0 0 0 .7px #2c365524,inset 0 0 0 1.2px #fff,0 3px 5px #1f2a4a1f,0 14px 23px -6px #26305a42;
+}
+html.claro[data-art=prisma] #pill .li-top{width:38px}
+html.claro[data-art=prisma] #pill .li-brand{width:14px;height:14px}
+html.claro[data-art=prisma] #pill .li-value{font-size:24px}
+html.claro[data-art] #pill .li-unit.warn{--art-offset:0px;--art-gap:4px}
+html.claro:is([data-art=giro],[data-art=vinil],[data-art=enfeite],[data-art=quasar],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon]) #pill .li-unit.warn{background:#29222b;color:#ffe5ad}
+/* Aviso e créditos seguem o contorno da bola, que não ocupa a célula inteira. */
+html.claro[data-art=enfeite] #pill .li-unit.warn{height:72px;border-radius:50%;margin:4px 0}
+html.claro[data-art=enfeite] #pill .li-cr-face{inset:12px 2px 0;border-radius:50%}
+/* O hexágono recorta também o aviso e os créditos. */
+html.claro[data-art=escudo] #pill :is(.li-unit.warn,.li-cr-face){clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}

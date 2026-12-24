@@ -1,0 +1,29 @@
+name: Algo não funcionou
+description: Conte o que aconteceu. Não precisa entender de programação.
+labels: [defeito]
+body:
+  - type: textarea
+    id: aconteceu
+    attributes:
+      label: O que aconteceu?
+      description: O que você fez, o que esperava e o que apareceu. Um print ajuda muito. Cubra nomes e dados pessoais.
+    validations:
+      required: true
+  - type: dropdown
+    id: onde
+    attributes:
+      label: Onde foi?
+      options: [Na instalação, No número do Claude, No número do Codex, No número do Antigravity, No visual ou nos ajustes, Em outro lugar]
+    validations:
+      required: true
+  - type: input
+    id: versao
+    attributes:
+      label: Versão do painel
+      description: Botão direito no ícone perto do relógio, Ajustes, aba Sobre.
+  - type: textarea
+    id: registro
+    attributes:
+      label: O que diz o registro?
+      description: Em Ajustes, aba Privacidade, clique em Abrir a pasta. As últimas linhas de registro.txt ajudam a achar a causa.
+      render: text

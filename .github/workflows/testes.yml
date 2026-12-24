@@ -1,0 +1,58 @@
+name: Testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  programa:
+    name: Programa no Python ${{ matrix.python }}
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12', '3.13', '3.14']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      # Com -v, o registro diz por que um teste foi pulado, como em um Windows sem o WebView2
+      - run: python -X utf8 -m unittest discover -s testes -v
+
+  telas:
+    name: Telas no Edge
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+      - run: node --test testes/interface.mjs
+
+  instalador:
+    # O caminho de quem baixa: os dois arquivos da pasta principal, em um usuário inventado
+    name: Instalar, abrir, atualizar e remover
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: python -X utf8 -m unittest discover -s testes -p test_instalador.py -v
+        env:
+          LIMITES_TESTE_INSTALADOR: '1'
