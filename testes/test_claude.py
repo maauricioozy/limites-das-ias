@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 from apoio import CasaFalsa, janela
 
-from limites import providers
+from limites import processo, providers
 from limites.config_store import FRESH_MS, left_pct
 from limites.providers import ClaudeProvider, claude_due, parse_claude_time
 
@@ -31,7 +31,9 @@ segredo do cliente"""
 # Anota como foi chamado e responde com o que estiver em resposta.json: [saída, texto, relatório em campos].
 PROGRAMA = """
 nome = "login" if sys.argv[1] == "auth" else "antiga" if "--strict-mcp-config" in sys.argv else "chamada"
+import ctypes
 chamada = {"args": sys.argv[1:], "pasta": os.getcwd(), "entrada": sys.stdin.read(),
+           "prioridade": ctypes.windll.kernel32.GetPriorityClass(ctypes.c_void_p(-1)),
            "ambiente": sorted(k for k in os.environ if k.startswith(("CLAUDE", "ANTHROPIC")))}
 (aqui / nome).write_text(json.dumps(chamada), "utf-8")
 r = json.loads((aqui / "resposta.json").read_text("utf-8"))
@@ -73,6 +75,7 @@ class Pergunta(CasaFalsa):
         self.assertEqual(chamada["args"], ["-p", "/usage", "--output-format", "stream-json", "--verbose",
                                            "--no-session-persistence", "--safe-mode", "--tools", ""])
         self.assertEqual(chamada["ambiente"], ["CLAUDE_CODE_GIT_BASH_PATH", "CLAUDE_CONFIG_DIR"])
+        self.assertEqual(chamada["prioridade"], processo.BELOW_NORMAL_PRIORITY)
         self.assertEqual((Path(chamada["pasta"]), chamada["entrada"]), (self.dados, ""))
         self.assertEqual([(w["id"], w["model"], w["used"]) for w in leitura["windows"]],
                          [("session", "", .42), ("weekly_all", "", .31), ("weekly_scoped", "Fable", .01)])
@@ -237,6 +240,28 @@ class Ritmo(CasaFalsa):
             with patch.object(providers, "run_hidden_job", side_effect=erro):
                 leitor._ask(Path("claude.exe"))
             self.assertEqual((leitor.get()["status"], leitor.get()["note"]), ("error", motivo))
+
+    def test_erro_inesperado_vai_para_o_registro_e_a_leitura_recomeca(self):
+        for leitor, pergunta in (
+            (ClaudeProvider(lambda *_: None), "_turn"), (providers.CodexProvider(lambda *_: None), "read_once"),
+            (providers.AntigravityProvider(lambda *_: None), "read_cli_once"),
+        ):
+            tentou, para = threading.Event(), threading.Event()
+
+            def quebra(tentou=tentou):
+                tentou.set()
+                raise RuntimeError("segredo do cliente")
+
+            with self.subTest(leitor.event), patch.object(leitor, pergunta, side_effect=quebra):
+                leitor.start(para)
+                self.assertTrue(tentou.wait(5))
+                tentou.clear()
+                leitor.request_refresh()  # Atualizar agora não espera a pausa
+                self.assertTrue(tentou.wait(5))
+                para.set()
+                leitor.request_refresh()
+                self.assertIn(f"{leitor.event}: erro inesperado (RuntimeError em quebra, linha ", self.gravado())
+        self.assertNotIn("segredo do cliente", self.gravado())
 
 
 if __name__ == "__main__":

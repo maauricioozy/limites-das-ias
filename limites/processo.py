@@ -1,7 +1,8 @@
 """Programas chamados sem janela, com fim garantido.
 
 O painel pergunta o saldo aos programas oficiais. Cada um roda dentro de um grupo do Windows ("job")
-que se fecha junto com ele: se o programa travar, some com tudo que tiver aberto.
+que se fecha junto com ele: se o programa travar, some com tudo que tiver aberto. Todos rodam com
+prioridade abaixo do normal, para a pergunta ceder a vez ao jogo ou ao programa que estiver em uso.
 """
 
 from __future__ import annotations
@@ -49,6 +50,7 @@ _kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
 _kernel32.CloseHandle.restype = wintypes.BOOL
 
 CREATE_NO_WINDOW = 0x0800_0000
+BELOW_NORMAL_PRIORITY = 0x0000_4000  # o que o programa abrir herda a mesma prioridade
 _KILL_ON_JOB_CLOSE = 0x0000_2000
 _EXTENDED_LIMIT_CLASS = 9
 
@@ -77,7 +79,8 @@ class HiddenProcess:
             # O caminho vai sempre entre aspas: sem elas, um .cmd em uma pasta com "&" no nome se perde.
             line = f'"{args[0]}" {subprocess.list2cmdline(args[1:])}'
             self.popen = subprocess.Popen(
-                line, env=env, cwd=cwd, creationflags=CREATE_NO_WINDOW, stdout=subprocess.PIPE,
+                line, env=env, cwd=cwd, creationflags=CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY,
+                stdout=subprocess.PIPE,
                 stdin=subprocess.PIPE if talk else subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL if talk else subprocess.PIPE,
             )

@@ -27,6 +27,7 @@ import re
 import subprocess
 import threading
 import time
+import traceback
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
@@ -44,6 +45,7 @@ PROGRAM_CHECK_SECS = 30  # sem o programa, de quanto em quanto tempo conferir se
 CLI_POLL_SECS = 240
 CLI_FRESH_MS = 300_000
 AG_USAGE_TIMEOUT_SECS = 150.0
+UNEXPECTED_PAUSE_SECS = 300
 
 Emit = Callable[[str, Any], None]
 
@@ -173,8 +175,19 @@ class _Provider:
     def _loop(self, stop: threading.Event) -> None:
         raise NotImplementedError
 
+    def _run(self, stop: threading.Event) -> None:
+        """Um erro que ninguém previu vai para o registro e a leitura recomeça, em vez de parar calada."""
+        while not stop.is_set():
+            try:
+                self._loop(stop)
+            except Exception as exc:
+                # Só o tipo e o lugar: a mensagem do erro pode trazer um pedaço da resposta.
+                place = traceback.extract_tb(exc.__traceback__)[-1]
+                applog(f"{self.event}: erro inesperado ({type(exc).__name__} em {place.name}, linha {place.lineno})")
+                self._sleep(UNEXPECTED_PAUSE_SECS)
+
     def start(self, stop: threading.Event) -> None:
-        threading.Thread(target=self._loop, args=(stop,), daemon=True, name=self.event).start()
+        threading.Thread(target=self._run, args=(stop,), daemon=True, name=self.event).start()
 
 
 # ---------------- Programas instalados ----------------

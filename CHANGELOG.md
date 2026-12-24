@@ -2,6 +2,11 @@
 
 As versões seguem o formato `maior.menor.correção`.
 
+## 1.0.1
+
+- As perguntas ao Claude Code, ao Codex e ao Antigravity rodam com prioridade abaixo do normal. Com um jogo ou um programa pesado aberto, o painel cede a vez.
+- Um erro inesperado em uma leitura não deixa mais aquele número parado até o painel ser aberto de novo. O erro vai para o registro, sem dados da conta, e a leitura recomeça sozinha em até 5 minutos.
+
 ## 1.0.0
 
 Primeira versão pública.
