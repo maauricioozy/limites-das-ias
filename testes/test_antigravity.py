@@ -4,6 +4,7 @@ import ctypes
 import json
 import subprocess
 import sys
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -12,7 +13,7 @@ from unittest.mock import patch
 from apoio import CasaFalsa, janela
 
 from limites import processo, providers
-from limites.config_store import left_pct
+from limites.config_store import FRESH_MS, left_pct
 from limites.processo import HiddenProcess, run_hidden_job
 
 AGORA = 1_800_000_000_000
@@ -101,6 +102,8 @@ class Antigravity(CasaFalsa):
             self.assertEqual(leitura["status"], estado)
         self.leitor.snapshot = leitura
         programa.side_effect = subprocess.TimeoutExpired(["agy"], 150)
+        self.assertEqual(self.leitor.read_cli_once(), leitura)  # o número recente continua na tela
+        leitura["fetched_at"] -= FRESH_MS
         velha = self.leitor.read_cli_once()
         self.assertEqual((velha["status"], velha["note"], velha["fetched_at"]), ("stale", "timeout", leitura["fetched_at"]))
         self.assertIsNone(left_pct(velha, "antigravity", "automatic", "gemini"))
@@ -109,6 +112,22 @@ class Antigravity(CasaFalsa):
         self.assertEqual(self.leitor.read_cli_once()["status"], "ok")
         programa.return_value = (1, "", "authentication required")
         self.assertEqual(self.leitor.read_cli_once()["status"], "needsAuth")
+
+    def test_falha_com_numero_recente_tenta_de_novo_mais_cedo(self):
+        programa = self.com_programa(side_effect=subprocess.TimeoutExpired(["agy"], 240))
+        self.leitor.snapshot = providers.reading("ok", [janela("gemini-weekly", .1)], providers.now_ms() - providers.CLI_FRESH_MS)
+        fim, relogio = threading.Event(), [1000.0]
+
+        def passa_um_minuto(segundos):
+            relogio[0] += segundos + 1
+            if relogio[0] > 1200:
+                fim.set()
+
+        with patch.object(self.leitor, "_sleep", passa_um_minuto), \
+                patch.object(providers.time, "monotonic", lambda: relogio[0]):
+            self.leitor._loop(fim)
+        self.assertEqual(programa.call_count, 3)  # logo, depois de 1 minuto e depois de mais 2
+        self.assertEqual(self.leitor.get()["status"], "ok")
 
     def test_programa_antigo_sem_o_comando_usa_o_texto(self):
         programa = self.com_programa(side_effect=[

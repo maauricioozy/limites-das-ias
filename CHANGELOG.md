@@ -6,6 +6,7 @@ As versões seguem o formato `maior.menor.correção`.
 
 - Com o processador do computador no limite, o painel mostrava "Atraso" ou "Falha" no lugar do número, porque o Claude Code, o Codex e o Antigravity quase não recebiam a vez para responder. Agora a pergunta cede a vez só nos primeiros 10 segundos e depois segue com prioridade normal.
 - O painel espera mais pela resposta do Claude Code e do Antigravity: até 4 minutos. Antes eram 2 minutos no Claude Code e 2 minutos e meio no Antigravity.
+- Uma consulta do Antigravity que falha não tira mais o número da tela na hora. Ele continua valendo por até 15 minutos, como já era no Claude Code.
 
 ## 1.0.1
 

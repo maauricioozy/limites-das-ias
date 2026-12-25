@@ -1129,10 +1129,7 @@ class AntigravityProvider(_Provider):
         except OSError:
             note = "cli"
         applog(f"antigravity: sem leitura ({note})")
-        last = self.get()
-        if last["windows"]:
-            return reading("stale", last["windows"], last["fetched_at"], note)
-        return reading("error", note=note)
+        return self._after_failure(note)
 
     def _loop(self, stop: threading.Event) -> None:
         self._emit(self.event, self.get())
@@ -1146,7 +1143,7 @@ class AntigravityProvider(_Provider):
             if forced or (not fresh and time.monotonic() >= next_attempt):
                 result = self.read_cli_once()
                 self._publish(result)
-                if result["status"] == "ok":
+                if result["fetched_at"] > snap["fetched_at"]:  # depois de uma falha, o número que volta é o mesmo de antes
                     failures, wait = 0, CLI_POLL_SECS
                 else:
                     failures = min(failures + 1, 3)
