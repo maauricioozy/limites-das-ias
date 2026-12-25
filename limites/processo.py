@@ -142,13 +142,13 @@ class HiddenProcess:
 
 
 def run_hidden_job(
-    args: list[str], timeout_s: float, env: Optional[dict[str, str]] = None, cwd: Optional[str] = None
+    args: list[str], timeout_s: float, env: Optional[dict[str, str]] = None, cwd: Optional[str] = None, say: bytes = b""
 ) -> tuple[int, str, str]:
-    """Roda até o fim, sem entrada. Se passar do tempo, encerra o programa e tudo que ele abriu."""
-    program = HiddenProcess(args, env, cwd)
+    """Diz o que houver para dizer e roda até o fim. Se passar do tempo, encerra o programa e tudo que ele abriu."""
+    program = HiddenProcess(args, env, cwd, talk=bool(say))
     try:
-        out, err = program.popen.communicate(timeout=timeout_s)
-        return program.popen.returncode or 0, out.decode("utf-8", "replace"), err.decode("utf-8", "replace")
+        out, err = program.popen.communicate(say or None, timeout=timeout_s)
+        return program.popen.returncode or 0, out.decode("utf-8", "replace"), (err or b"").decode("utf-8", "replace")
     except subprocess.TimeoutExpired as exc:
         program.end()
         try:

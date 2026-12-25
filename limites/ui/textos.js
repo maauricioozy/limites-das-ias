@@ -56,7 +56,7 @@ const liTexts={
     'tray.off':'Símbolo', 'tray.off-why':'Sem números', 'tray.tools':'Ferramentas no ícone', 'tray.tools-why':'Em números cabem duas, na ordem desta lista. Em barras, as três.',
 
     'privacy.lead':'O painel não lê sua senha nem o seu login e não faz nenhuma conexão por conta própria. Ele pergunta o saldo aos programas oficiais, que já estão com a sua conta.',
-    'privacy.claude':'Pede ao Claude Code o mesmo relatório do comando /usage. Isso não gasta o seu limite.',
+    'privacy.claude':'Pede ao Claude Code os limites que o comando /usage mostra. Isso não gasta nada deles.',
     'privacy.codex':'Pergunta ao Codex de terminal. Se ele não responder, vale o último saldo que o próprio Codex anotou neste computador.',
     'privacy.antigravity':'Pergunta ao programa agy, do próprio Antigravity.',
     'privacy.never':'Nada vai para o autor deste painel. Não há conta, anúncio nem contagem de uso.',
@@ -130,7 +130,7 @@ const liTexts={
     'tray.off':'Symbol', 'tray.off-why':'No numbers', 'tray.tools':'Tools on the icon', 'tray.tools-why':'Numbers have room for two, in the order of this list. Bars show all three.',
 
     'privacy.lead':'The panel does not read your password or your sign-in, and makes no connection of its own. It asks the official programs, which already have your account.',
-    'privacy.claude':'Asks Claude Code for the same report as the /usage command. This does not use up your limit.',
+    'privacy.claude':'Asks Claude Code for the limits shown by the /usage command. This does not use them up.',
     'privacy.codex':'Asks the Codex CLI. If it does not answer, the panel uses the last number Codex itself noted on this computer.',
     'privacy.antigravity':'Asks the agy program, from Antigravity itself.',
     'privacy.never':'Nothing goes to the author of this panel. There is no account, no ads and no usage tracking.',

@@ -3,7 +3,7 @@
 O painel não lê senha nem login e não faz nenhuma conexão por conta própria. Ele pergunta o saldo ao
 programa oficial de cada empresa, que já está com a conta da pessoa, e lê a resposta:
 
-    Claude       claude -p /usage    o mesmo relatório do comando /usage, sem gastar nada
+    Claude       claude -p           o pedido get_usage: os limites do comando /usage, sem gastar nada
     Codex        codex app-server    o pedido account/rateLimits/read
     Antigravity  agy usage --json
 
@@ -32,7 +32,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Any, Callable, Iterator, Optional
 
 from .config_store import (
     APP_ID, APP_NAME, APP_VERSION, FRESH_MS, applog, atomic_write_json, claude_home, codex_home, data_dir,
@@ -245,11 +245,20 @@ def program_version(cli: Path) -> tuple[int, ...]:
 
 # ---------------- Claude: a pergunta ----------------
 
+_CLAUDE_OUTPUT = ("--output-format", "stream-json", "--verbose", "--no-session-persistence")
+# Só os limites. O comando /usage monta também a lista do que mais gastou e, para isso, relê as conversas dos últimos
+# 7 dias: para quem usa muito, são gigabytes a cada pergunta. O "skip_behaviors" dispensa a lista.
+CLAUDE_LIMITS_ASK = ("-p", "--input-format", "stream-json", *_CLAUDE_OUTPUT)
+CLAUDE_LIMITS_REQUEST = {
+    "type": "control_request", "request_id": "limits", "request": {"subtype": "get_usage", "skip_behaviors": True},
+}
 # O Claude Code pode estar renovando o próprio login no meio da resposta: nunca encerrar antes disso.
-# Com o processador em 100%, a resposta chegou a levar 123 s.
-CLAUDE_TIMEOUT_SECS = 240.0
+CLAUDE_LIMITS_TIMEOUT_SECS = 120.0
 
-_CLAUDE_ASK = ("-p", "/usage", "--output-format", "stream-json", "--verbose", "--no-session-persistence")
+# A Anthropic avisa que o pedido acima pode mudar. Se ele faltar, vale o relatório inteiro do comando /usage.
+# Com o processador em 100%, ele chegou a levar 123 s, e mais ainda quando há muita conversa para reler.
+CLAUDE_TIMEOUT_SECS = 240.0
+_CLAUDE_ASK = ("-p", "/usage", *_CLAUDE_OUTPUT)
 # Sem extensões, ferramentas nem os avisos de atividade que o próprio painel instala.
 _CLAUDE_PLAIN = ("--safe-mode", "--tools", "")
 _CLAUDE_PLAIN_OLD = ("--setting-sources", "", "--strict-mcp-config", "--tools", "")
@@ -351,6 +360,32 @@ class ClaudeAnswer:
     windows: list[dict[str, Any]] = field(default_factory=list)
     note: str = ""  # por que não veio número
     paused_until: int = 0
+    counted_at: int = 0  # quando o serviço contou o saldo; 0 é agora
+    whole_report: bool = False
+    up_to_date: bool = True  # falso: a falta de limites pode ser só porque este Claude Code é antigo
+
+
+def _session_first(windows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return sorted(windows, key=lambda w: w["id"] != "session")
+
+
+def read_claude_limits(out: str, now: int) -> Optional[ClaudeAnswer]:
+    """Lê a resposta do pedido de limites. None: não veio resposta, ou este Claude Code não conhece o pedido."""
+    replies = (m["response"] for m in _claude_messages(out, "control_response") if isinstance(m.get("response"), dict))
+    reply = next(replies, {})
+    data = reply.get("response")
+    if reply.get("subtype") != "success" or not isinstance(data, dict) or "rate_limits" not in data:
+        return None
+    if data.get("rate_limits_available") is False:
+        return ClaudeAnswer()
+    limits = data["rate_limits"] if isinstance(data["rate_limits"], dict) else {}
+    # Sem internet, o Claude Code repete o último número que guardou e não avisa. A idade dele só aparece aqui.
+    detail = limits.get("seven_day_breakdown")
+    counted_at = min(now, (parse_iso_ms(detail.get("as_of")) if isinstance(detail, dict) else None) or now)
+    windows = windows_from_claude_rows(limits.get("limits"))
+    if windows and now - counted_at < FRESH_MS:
+        return ClaudeAnswer(_session_first(windows), counted_at=counted_at)
+    return ClaudeAnswer(note="unavailable")
 
 
 def read_claude_report(item: dict[str, Any], now: int) -> ClaudeAnswer:
@@ -373,27 +408,20 @@ def read_claude_report(item: dict[str, Any], now: int) -> ClaudeAnswer:
     windows = windows_from_claude_rows(limits.get("limits")) if isinstance(limits, dict) else []
     windows = windows or windows_from_claude_text(text, now)
     if windows:
-        windows.sort(key=lambda w: w["id"] != "session")
-        return ClaudeAnswer(windows)
+        return ClaudeAnswer(_session_first(windows))
     # Há plano, mas o Claude Code não conseguiu os números agora.
     return ClaudeAnswer(note="unavailable" if report is not None or "your subscription" in text else "")
 
 
-def _claude_message(out: str) -> tuple[Optional[dict[str, Any]], tuple[int, ...]]:
-    """A linha que traz o relatório e a versão do Claude Code que respondeu."""
-    version: tuple[int, ...] = ()
+def _claude_messages(out: str, kind: str) -> Iterator[dict[str, Any]]:
+    """As linhas da resposta que são deste tipo."""
     for line in out.split("\n"):
         try:
             item = json.loads(line)
         except ValueError:
             continue
-        if not isinstance(item, dict):
-            continue
-        if item.get("type") == "system":
-            version = _version(item.get("claude_code_version")) or version
-        elif item.get("type") == "assistant":
-            return item, version
-    return None, version
+        if isinstance(item, dict) and item.get("type") == kind:
+            yield item
 
 
 def is_claude_desktop_owned(path: Path) -> bool:
@@ -424,11 +452,13 @@ def claude_env() -> dict[str, str]:
     }
 
 
-def _run_claude(cli: Path, args: tuple[str, ...], timeout_s: float = CLAUDE_TIMEOUT_SECS) -> tuple[int, str, str]:
-    return run_hidden_job([str(cli), *args], timeout_s, env=claude_env(), cwd=_workdir())
+def _run_claude(
+    cli: Path, args: tuple[str, ...], timeout_s: float = CLAUDE_TIMEOUT_SECS, say: bytes = b""
+) -> tuple[int, str, str]:
+    return run_hidden_job([str(cli), *args], timeout_s, env=claude_env(), cwd=_workdir(), say=say)
 
 
-def _claude_login_note(cli: Path, version: tuple[int, ...]) -> str:
+def _claude_login_note(cli: Path, up_to_date: bool) -> str:
     """Relatório sem limite nenhum: falta entrar na conta, a conta não tem plano ou o programa é antigo."""
     try:
         code, out, _ = _run_claude(cli, ("auth", "status", "--json"), 30)
@@ -438,32 +468,42 @@ def _claude_login_note(cli: Path, version: tuple[int, ...]) -> str:
         return "unavailable"
     if code == 1 or method == "none":
         return "missing"
-    if version >= _CLAUDE_REPORT_SINCE or method in ("api_key", "api_key_helper", "third_party"):
+    if up_to_date or method in ("api_key", "api_key_helper", "third_party"):
         return "no-plan"
     return "update"
 
 
 def ask_claude(cli: Path) -> ClaudeAnswer:
-    """Pede ao Claude Code o relatório do comando /usage. Não abre conversa e não gasta saldo."""
-    old = False
+    """Pede ao Claude Code os limites do comando /usage. Não abre conversa e não gasta saldo."""
+    request, late = json.dumps(CLAUDE_LIMITS_REQUEST).encode() + b"\n", False
+    try:
+        _, out, _ = _run_claude(cli, CLAUDE_LIMITS_ASK + _CLAUDE_PLAIN, CLAUDE_LIMITS_TIMEOUT_SECS, request)
+    except subprocess.TimeoutExpired as exc:
+        # A resposta pode ter saído inteira e o programa ter travado só na hora de fechar.
+        late, out = True, (exc.output or b"").decode("utf-8", "replace")
+    answer = read_claude_limits(out, now_ms()) or (ClaudeAnswer(note="timeout") if late else ask_claude_report(cli))
+    if not answer.windows and not answer.note:
+        answer.note = _claude_login_note(cli, answer.up_to_date)
+    return answer
+
+
+def ask_claude_report(cli: Path) -> ClaudeAnswer:
+    """O caminho demorado: o relatório inteiro do comando /usage."""
+    old = late = False
     try:
         code, out, err = _run_claude(cli, _CLAUDE_ASK + _CLAUDE_PLAIN)
         if code and _OLD_CLI_RE.search(err + out):
             old = True
             code, out, err = _run_claude(cli, _CLAUDE_ASK + _CLAUDE_PLAIN_OLD)
     except subprocess.TimeoutExpired as exc:
-        # O relatório pode ter saído inteiro e o programa ter travado só na hora de fechar.
-        item, _ = _claude_message((exc.output or b"").decode("utf-8", "replace"))
-        answer = read_claude_report(item, now_ms()) if item else ClaudeAnswer()
-        if answer.windows:
-            return answer
-        raise
-    item, version = _claude_message(out)
+        late, code, out = True, 1, (exc.output or b"").decode("utf-8", "replace")
+    item = next(_claude_messages(out, "assistant"), None)
     answer = read_claude_report(item, now_ms()) if item else ClaudeAnswer(note="cli" if code else "unavailable")
-    if old and not answer.windows:
-        return ClaudeAnswer(note="update")
-    if not answer.windows and not answer.note:
-        answer.note = _claude_login_note(cli, version)
+    if not answer.windows and (late or old):
+        answer = ClaudeAnswer(note="timeout" if late else "update")
+    versions = (_version(m.get("claude_code_version")) for m in _claude_messages(out, "system"))
+    answer.up_to_date = next(versions, ()) >= _CLAUDE_REPORT_SINCE
+    answer.whole_report = True
     return answer
 
 
@@ -501,6 +541,7 @@ class ClaudeProvider(_Provider):
         super().__init__(emit)
         self._changed_since = changed_since
         self._failures = 0
+        self._whole_report = False
         self._force = threading.Event()
         self._force.set()
         # Reabrir o painel em seguida também respeita o intervalo mínimo entre duas perguntas.
@@ -518,14 +559,15 @@ class ClaudeProvider(_Provider):
         self._force.clear()
         try:
             answer = ask_claude(cli)
-        except subprocess.TimeoutExpired:
-            answer = ClaudeAnswer(note="timeout")
         except (OSError, subprocess.SubprocessError):
             answer = ClaudeAnswer(note="cli")
         self._asked = now_ms()
+        if answer.whole_report and not self._whole_report:
+            applog("claude: o pedido de limites não foi aceito; vale o relatório do /usage, que relê as conversas e demora")
+        self._whole_report = answer.whole_report
         if answer.windows:
             self._failures = 0
-            self._publish(reading("ok", answer.windows, self._asked))
+            self._publish(reading("ok", answer.windows, answer.counted_at or self._asked))
             return
         self._failures += 1
         applog(f"claude: sem leitura ({answer.note})")

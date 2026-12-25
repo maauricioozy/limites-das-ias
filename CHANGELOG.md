@@ -2,6 +2,11 @@
 
 As versões seguem o formato `maior.menor.correção`.
 
+## 1.0.3
+
+- Quem usa muito o Claude Code podia ver "Falha" no lugar do número do Claude. A pergunta do painel fazia o Claude Code reler as conversas dos últimos 7 dias, que podem somar vários gigabytes, e a resposta não chegava a tempo. Agora o painel pede só os limites, sem essa releitura. Com o processador em 100%, a resposta levou cerca de 15 segundos.
+- Sem internet, o Claude Code repete o último número que guardou. O painel agora conta a idade desse número desde quando ele foi medido e deixa de mostrá-lo depois de 15 minutos.
+
 ## 1.0.2
 
 - Com o processador do computador no limite, o painel mostrava "Atraso" ou "Falha" no lugar do número, porque o Claude Code, o Codex e o Antigravity quase não recebiam a vez para responder. Agora a pergunta cede a vez só nos primeiros 10 segundos e depois segue com prioridade normal.

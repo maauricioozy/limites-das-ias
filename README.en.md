@@ -138,7 +138,7 @@ The panel asks for the numbers when it opens and then usually every 5 or 10 minu
 ## Privacy
 
 - **The panel does not read your password or your session.** It asks Claude Code, Codex and Antigravity, which already have your account, and makes no connection of its own. Those programs talk to their own services, as in any other use.
-- **Claude:** the request is `claude -p /usage`, the same report as the `/usage` command. In the measurements, it used nothing from the limit.
+- **Claude:** the request is `get_usage`, made to `claude -p`. It brings only the limits, the same ones as the `/usage` command. If your Claude Code does not know this request, the panel uses the full `/usage` report. In the measurements, neither used anything from the limit.
 - **Codex:** the request is `account/rateLimits/read`, made to `codex app-server`. If the program does not answer, the panel uses the last limit Codex itself noted in `.codex\sessions`.
 - **Antigravity:** the request is `agy usage --json`.
 - **Conversations:** only if you turn this on. The panel reads the end of the conversation files that Claude Code keeps on the computer, to know the folder name and whether it needs you. None of it is saved or sent.
@@ -150,8 +150,8 @@ Nothing goes to the author. There is no account, no ads and no usage tracking.
 ## Limits
 
 - This is not an official product of Anthropic, OpenAI or Google.
-- The panel depends on each company's programs. Tested with Claude Code 2.1.357, Codex 0.177.1 and Antigravity CLI 1.6.1. The format of the Claude Code report is still experimental, and a change may leave the panel without a number until a fix comes out.
-- Without internet, Claude Code may repeat the last number it saved for up to about an hour, and the panel has no way to notice.
+- The panel depends on each company's programs. Tested with Claude Code 2.1.357, Codex 0.177.1 and Antigravity CLI 1.6.1. The limits request of Claude Code is still experimental, and a change may leave the panel without a number until a fix comes out.
+- Without internet, Claude Code repeats the last number it saved. The panel checks when that number was counted and stops showing it after 15 minutes. If Claude Code does not give that time, the panel has no way to notice.
 - The pill stays on top of everything, including a full-screen video. When it gets in the way, hide it in the settings.
 - Not tested on Windows 10 or on computers with an ARM processor. The installer only accepts 64-bit Python for Intel and AMD.
 - The installer was tested from the command line, with the file marked as coming from the internet. The double-click in File Explorer and a real installation of Python and WebView2 by winget were not tested.
@@ -162,7 +162,7 @@ Nothing goes to the author. There is no account, no ads and no usage tracking.
 <details>
 <summary><b>Does asking for the numbers use up my limit?</b></summary>
 
-No. It is the same request you make when you type `/usage` in Claude Code. In the measurements it used no tokens, the unit in which usage is counted.
+No. These are the same numbers you see when you type `/usage` in Claude Code. In the measurements, the request used no tokens, the unit in which usage is counted.
 
 </details>
 

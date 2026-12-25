@@ -132,7 +132,7 @@ O painel pergunta o saldo quando abre e, depois, em geral a cada 5 ou 10 minutos
 ## Privacidade
 
 - **O painel não lê sua senha nem a sua sessão.** Ele pergunta o saldo ao próprio Claude Code, ao Codex e ao Antigravity, que já estão com a sua conta, e não faz nenhuma conexão por conta própria. Esses programas falam com os serviços deles, como em qualquer uso.
-- **Claude:** o pedido é `claude -p /usage`, o mesmo relatório do comando `/usage`. Nas medições, ele não gastou nada do limite.
+- **Claude:** o pedido é `get_usage`, feito ao `claude -p`. Ele traz só os limites, os mesmos do comando `/usage`. Se o seu Claude Code não conhecer esse pedido, vale o relatório inteiro do `/usage`. Nas medições, nenhum dos dois gastou nada do limite.
 - **Codex:** o pedido é `account/rateLimits/read`, feito ao `codex app-server`. Se o programa não responder, vale o último limite que ele mesmo anotou em `.codex\sessions`.
 - **Antigravity:** o pedido é `agy usage --json`.
 - **Conversas:** só se você ligar. O painel lê o fim dos arquivos de conversa que o Claude Code guarda no computador, para saber o nome da pasta e se ela espera você. Nada disso é gravado nem enviado.
@@ -144,8 +144,8 @@ Nada vai para o autor. Não há conta, anúncio nem contagem de uso.
 ## Limites
 
 - Este não é um produto oficial da Anthropic, da OpenAI nem do Google.
-- O painel depende dos programas de cada empresa. Testado com Claude Code 2.1.357, Codex 0.177.1 e Antigravity CLI 1.6.1. O formato do relatório do Claude Code ainda é experimental, e uma mudança pode deixar o painel sem número até sair uma correção.
-- Sem internet, o Claude Code pode repetir o último saldo que guardou, por até uma hora mais ou menos, e o painel não tem como perceber.
+- O painel depende dos programas de cada empresa. Testado com Claude Code 2.1.357, Codex 0.177.1 e Antigravity CLI 1.6.1. O pedido de limites do Claude Code ainda é experimental, e uma mudança pode deixar o painel sem número até sair uma correção.
+- Sem internet, o Claude Code repete o último saldo que guardou. O painel confere quando esse número foi contado e deixa de mostrá-lo depois de 15 minutos. Se o Claude Code não informar essa hora, o painel não tem como perceber.
 - A pílula fica por cima de tudo, inclusive de um vídeo em tela cheia. Quando atrapalhar, esconda pelos ajustes.
 - Não foi testado no Windows 10 nem em computador com processador ARM. O instalador só aceita Python de 64 bits para Intel e AMD.
 - O instalador foi testado pela linha de comando, com o arquivo marcado como vindo da internet. Não foram testados o duplo clique no Explorador de Arquivos nem a instalação de verdade do Python e do WebView2 pelo winget.
@@ -156,7 +156,7 @@ Nada vai para o autor. Não há conta, anúncio nem contagem de uso.
 <details>
 <summary><b>Perguntar o saldo gasta o meu limite?</b></summary>
 
-Não. É a mesma consulta que você faz ao digitar `/usage` no Claude Code. Nas medições, ela não usou nenhum token, que é a unidade em que o uso é contado.
+Não. São os mesmos números que aparecem quando você digita `/usage` no Claude Code. Nas medições, o pedido não usou nenhum token, que é a unidade em que o uso é contado.
 
 </details>
 

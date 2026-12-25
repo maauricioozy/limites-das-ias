@@ -18,7 +18,7 @@ Você precisa do Windows, do Python 3.11 ou mais novo e, para os testes de tela,
 
 Para o painel continuar pequeno e confiável:
 
-- O painel pergunta o saldo ao programa oficial, pelo caminho que ele documenta. Ele nunca abre arquivo de login e nunca faz conexão própria. Há um teste que falha se isso mudar.
+- O painel pergunta o saldo ao programa oficial de cada empresa. Ele nunca abre arquivo de login e nunca faz conexão própria. Há um teste que falha se isso mudar.
 - O código usa só o que vem com o Python e com o Windows. As telas são JavaScript puro, sem etapa de montagem.
 - Um visual novo entra em `limites/ui/temas.js` e no fim da lista `THEMES`, em `limites/config_store.py`. Ele precisa ser legível com 100%, com 5% e com 0%, e ser desenhado por você ou ter licença que permita o uso.
 - Todo texto existe em português e em inglês, em `limites/ui/textos.js` ou `instalador/comum.ps1`.

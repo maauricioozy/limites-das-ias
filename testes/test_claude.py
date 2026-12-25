@@ -6,7 +6,7 @@ import subprocess
 import threading
 import time
 import unittest
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -28,9 +28,10 @@ What's contributing to your usage?
 Current week (all models): 99% used
 segredo do cliente"""
 
-# Anota como foi chamado e responde com o que estiver em resposta.json: [saída, texto, relatório em campos].
+# Anota como foi chamado e responde com o que estiver em resposta.json. Sem "limites" lá, ele não conhece o pedido.
 PROGRAMA = """
-nome = "login" if sys.argv[1] == "auth" else "antiga" if "--strict-mcp-config" in sys.argv else "chamada"
+nome = ("login" if sys.argv[1] == "auth" else "antiga" if "--strict-mcp-config" in sys.argv
+        else "pedido" if "--input-format" in sys.argv else "chamada")
 chamada = {"args": sys.argv[1:], "pasta": os.getcwd(), "entrada": sys.stdin.read(),
            "ambiente": sorted(k for k in os.environ if k.startswith(("CLAUDE", "ANTHROPIC")))}
 (aqui / nome).write_text(json.dumps(chamada), "utf-8")
@@ -38,8 +39,17 @@ r = json.loads((aqui / "resposta.json").read_text("utf-8"))
 if nome == "login":
     print(json.dumps({"loggedIn": r["login"] != "none", "authMethod": r["login"], "email": "segredo do cliente"}))
     sys.exit(r["login"] == "none")
-if nome == "chamada" and r.get("sem_modo_seguro"):
+if nome != "antiga" and r.get("sem_modo_seguro"):
     sys.exit("error: unknown option '--safe-mode'")
+if nome == "pedido":
+    resposta = {"subtype": "success", "response": r["limites"]} if "limites" in r else {
+        "subtype": "error", "error": "Unsupported control request subtype: get_usage", "error_code": "unsupported_request"}
+    print("linha solta")
+    print(json.dumps({"type": "system", "subtype": "ui_invalidate"}))
+    if r.get("responde", True):
+        print(json.dumps({"type": "control_response", "response": {**resposta, "request_id": "limits"}}), flush=True)
+    time.sleep(r.get("trava", 0) if "limites" in r else 0)
+    sys.exit()
 print(json.dumps({"type": "system", "subtype": "init", "claude_code_version": r.get("versao", "2.1.357")}))
 linha = {"type": "assistant", "message": {"content": [{"type": "text", "text": r.get("texto", "")}]}}
 if "campos" in r:
@@ -53,7 +63,7 @@ def hora(*partes):
     return int(datetime(*partes).timestamp() * 1000)
 
 
-class Pergunta(CasaFalsa):
+class Leitor(CasaFalsa):
     def setUp(self):
         super().setUp()
         self.instala("claude", PROGRAMA)
@@ -64,10 +74,97 @@ class Pergunta(CasaFalsa):
         self.leitor._ask(providers.find_claude_cli())
         return self.leitor.get()
 
+    def foi_chamado(self, nome):
+        return (self.casa / "AppData/Roaming/npm" / nome).exists()
+
+    def conversa_aberta(self):
+        """O que uma conversa do Claude Code deixa no ambiente dos programas que ela abre."""
+        return patch.dict(os.environ, {
+            "CLAUDECODE": "1", "CLAUDE_CODE_SESSION_ID": "x", "CLAUDE_CODE_ENTRYPOINT": "cli", "ANTHROPIC_API_KEY": "x",
+            "ANTHROPIC_AUTH_TOKEN": "x", "CLAUDE_CONFIG_DIR": str(self.casa), "CLAUDE_CODE_GIT_BASH_PATH": "bash"})
+
+
+class PedidoDeLimites(Leitor):
+    """O caminho de todo dia: só os limites, sem o Claude Code reler as conversas guardadas."""
+
+    def limites(self, contado=None, **outros):
+        renova = "2030-12-26T15:00:00+00:00"
+        limites = {"limits": [
+            {"kind": "weekly_all", "percent": 48, "resets_at": renova},
+            {"kind": "weekly_scoped", "percent": 1, "resets_at": renova, "scope": {"model": {"display_name": "Fable"}}},
+            {"kind": "session", "percent": 7, "resets_at": renova}]}
+        if contado is not None:
+            limites["seven_day_breakdown"] = {"as_of": datetime.fromtimestamp(contado / 1000, timezone.utc).isoformat()}
+        return {"session": {"total_cost_usd": 0, "conta": "segredo do cliente"}, "subscription_type": "max",
+                "rate_limits_available": True, "rate_limits": limites, "behaviors": None, **outros}
+
+    def test_pede_so_os_limites_e_nunca_o_relatorio_que_rele_as_conversas(self):
+        with self.conversa_aberta():
+            leitura = self.pergunta(limites=self.limites())
+        pedido = self.anotado("pedido")
+        self.assertEqual(pedido["args"], ["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
+                                          "--no-session-persistence", "--safe-mode", "--tools", ""])
+        self.assertEqual(json.loads(pedido["entrada"]), {
+            "type": "control_request", "request_id": "limits", "request": {"subtype": "get_usage", "skip_behaviors": True}})
+        self.assertEqual(pedido["ambiente"], ["CLAUDE_CODE_GIT_BASH_PATH", "CLAUDE_CONFIG_DIR"])
+        self.assertEqual(Path(pedido["pasta"]), self.dados)
+        self.assertEqual([(w["id"], w["model"], w["used"]) for w in leitura["windows"]],
+                         [("session", "", .07), ("weekly_all", "", .48), ("weekly_scoped", "Fable", .01)])
+        self.assertEqual(left_pct(leitura, "claude", "automatic", "gemini"), 52)
+        self.assertEqual([n for n in ("chamada", "antiga", "login") if self.foi_chamado(n)], [])
+        self.assertNotIn("segredo", self.gravado())
+        self.assertEqual(self.registro(), "")
+
+    def test_numero_guardado_mostra_a_idade_que_tem(self):
+        agora = hora(2027, 3, 10, 14, 30)
+        with patch.object(providers, "now_ms", return_value=agora):
+            for contado, esperado in ((agora - 3 * MINUTO, agora - 3 * MINUTO), (agora + MINUTO, agora), (None, agora)):
+                leitura = self.pergunta(limites=self.limites(contado))
+                self.assertEqual((leitura["status"], leitura["fetched_at"]), ("ok", esperado), contado)
+            # Sem internet, o Claude Code repete o último número. Velho demais, ele não pode passar por saldo de agora.
+            self.leitor.snapshot = providers.reading()
+            velho = self.pergunta(limites=self.limites(agora - FRESH_MS))
+        self.assertEqual((velho["status"], velho["note"], velho["windows"]), ("error", "unavailable", []))
+
+    def test_motivo_de_cada_falta_de_numero(self):
+        sem_conta = self.limites(rate_limits_available=False, rate_limits=None, subscription_type=None)
+        casos = [
+            (dict(limites=sem_conta, login="none"), "needsAuth", "missing"),
+            (dict(limites=sem_conta, login="api_key"), "error", "no-plan"),
+            (dict(limites=sem_conta, login="claude.ai"), "error", "no-plan"),
+            (dict(limites=self.limites(rate_limits=None)), "error", "unavailable"),
+            (dict(limites=self.limites(rate_limits={"limits": []})), "error", "unavailable"),
+            (dict(limites=self.limites(rate_limits={"limits": "lixo", "seven_day_breakdown": "lixo"})), "error", "unavailable"),
+        ]
+        for resposta, estado, motivo in casos:
+            leitura = self.pergunta(**resposta)
+            self.assertEqual((leitura["status"], leitura["note"], leitura["windows"]), (estado, motivo, []), resposta)
+        self.assertFalse(self.foi_chamado("chamada"))
+
+    def test_programa_travado_e_encerrado_sem_cair_no_caminho_demorado(self):
+        with patch.object(providers, "CLAUDE_LIMITS_TIMEOUT_SECS", 10):
+            inicio = time.monotonic()
+            self.assertEqual(self.pergunta(limites=self.limites(), trava=60)["status"], "ok")
+            self.leitor.snapshot = providers.reading()
+            self.assertEqual(self.pergunta(limites=self.limites(), trava=60, responde=False)["note"], "timeout")
+        self.assertLess(time.monotonic() - inicio, 45)
+        self.assertFalse(self.foi_chamado("chamada"))
+
+    def test_sem_o_pedido_vale_o_relatorio_e_o_registro_avisa_uma_vez(self):
+        aviso = "claude: o pedido de limites não foi aceito"
+        for _ in range(2):
+            self.assertEqual(self.pergunta(texto=SEMANA)["windows"][0]["used"], .31)
+        self.assertEqual(self.registro().count(aviso), 1)
+        self.assertEqual(self.pergunta(limites=self.limites())["windows"][1]["used"], .48)
+        self.assertEqual(self.pergunta(texto=SEMANA)["windows"][0]["used"], .31)
+        self.assertEqual(self.registro().count(aviso), 2)
+
+
+class Relatorio(Leitor):
+    """A reserva: um Claude Code que não conhece o pedido de limites e responde pelo comando /usage."""
+
     def test_faz_a_pergunta_certa_sem_levar_nada_da_conversa_aberta(self):
-        ambiente = {"CLAUDECODE": "1", "CLAUDE_CODE_SESSION_ID": "x", "CLAUDE_CODE_ENTRYPOINT": "cli", "ANTHROPIC_API_KEY": "x",
-                    "ANTHROPIC_AUTH_TOKEN": "x", "CLAUDE_CONFIG_DIR": str(self.casa), "CLAUDE_CODE_GIT_BASH_PATH": "bash"}
-        with patch.dict(os.environ, ambiente):
+        with self.conversa_aberta():
             leitura = self.pergunta(texto=RELATORIO)
         chamada = self.anotado("chamada")
         self.assertEqual(chamada["args"], ["-p", "/usage", "--output-format", "stream-json", "--verbose",
@@ -194,6 +291,8 @@ class Ritmo(CasaFalsa):
         for uso in (em_uso, parado):  # nem a resposta mais demorada deixa o número envelhecer na tela
             espera = proxima(feita + 5 * MINUTO, uso=uso) * MINUTO + providers.CLAUDE_TIMEOUT_SECS * 1000
             self.assertLess(espera, FRESH_MS)
+        limite = providers.CLAUDE_LIMITS_TIMEOUT_SECS * 1000  # uma resposta que estoura ainda deixa tempo para outra pergunta
+        self.assertLess(providers.CLAUDE_IDLE_MS + limite + proxima(falhas=1) * MINUTO, FRESH_MS)
 
     def test_falta_o_programa(self):
         leitor = ClaudeProvider(lambda *_: None)
