@@ -2,6 +2,11 @@
 
 As versões seguem o formato `maior.menor.correção`.
 
+## 1.0.2
+
+- Com o processador do computador no limite, o painel mostrava "Atraso" ou "Falha" no lugar do número, porque o Claude Code, o Codex e o Antigravity quase não recebiam a vez para responder. Agora a pergunta cede a vez só nos primeiros 10 segundos e depois segue com prioridade normal.
+- O painel espera mais pela resposta do Claude Code e do Antigravity: até 4 minutos. Antes eram 2 minutos no Claude Code e 2 minutos e meio no Antigravity.
+
 ## 1.0.1
 
 - As perguntas ao Claude Code, ao Codex e ao Antigravity rodam com prioridade abaixo do normal. Com um jogo ou um programa pesado aberto, o painel cede a vez.

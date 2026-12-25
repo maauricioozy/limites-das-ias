@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 from apoio import CasaFalsa, janela
 
-from limites import processo, providers
+from limites import providers
 from limites.config_store import FRESH_MS, left_pct
 from limites.providers import ClaudeProvider, claude_due, parse_claude_time
 
@@ -31,9 +31,7 @@ segredo do cliente"""
 # Anota como foi chamado e responde com o que estiver em resposta.json: [saída, texto, relatório em campos].
 PROGRAMA = """
 nome = "login" if sys.argv[1] == "auth" else "antiga" if "--strict-mcp-config" in sys.argv else "chamada"
-import ctypes
 chamada = {"args": sys.argv[1:], "pasta": os.getcwd(), "entrada": sys.stdin.read(),
-           "prioridade": ctypes.windll.kernel32.GetPriorityClass(ctypes.c_void_p(-1)),
            "ambiente": sorted(k for k in os.environ if k.startswith(("CLAUDE", "ANTHROPIC")))}
 (aqui / nome).write_text(json.dumps(chamada), "utf-8")
 r = json.loads((aqui / "resposta.json").read_text("utf-8"))
@@ -75,7 +73,6 @@ class Pergunta(CasaFalsa):
         self.assertEqual(chamada["args"], ["-p", "/usage", "--output-format", "stream-json", "--verbose",
                                            "--no-session-persistence", "--safe-mode", "--tools", ""])
         self.assertEqual(chamada["ambiente"], ["CLAUDE_CODE_GIT_BASH_PATH", "CLAUDE_CONFIG_DIR"])
-        self.assertEqual(chamada["prioridade"], processo.BELOW_NORMAL_PRIORITY)
         self.assertEqual((Path(chamada["pasta"]), chamada["entrada"]), (self.dados, ""))
         self.assertEqual([(w["id"], w["model"], w["used"]) for w in leitura["windows"]],
                          [("session", "", .42), ("weekly_all", "", .31), ("weekly_scoped", "Fable", .01)])
@@ -141,12 +138,12 @@ class Pergunta(CasaFalsa):
 
     def test_programa_travado_e_encerrado_e_a_resposta_inteira_vale(self):
         original = providers.run_hidden_job
-        with patch.object(providers, "run_hidden_job", lambda args, _tempo, **o: original(args, 3, **o)):
+        with patch.object(providers, "run_hidden_job", lambda args, _tempo, **o: original(args, 10, **o)):
             inicio = time.monotonic()
             self.assertEqual(self.pergunta(texto=SEMANA, trava=60)["status"], "ok")
             self.leitor.snapshot = providers.reading()
             self.assertEqual(self.pergunta(texto="", trava=60)["note"], "timeout")
-        self.assertLess(time.monotonic() - inicio, 30)
+        self.assertLess(time.monotonic() - inicio, 45)
 
 
 class Leitura(unittest.TestCase):
@@ -194,6 +191,9 @@ class Ritmo(CasaFalsa):
         self.assertAlmostEqual(proxima(renovacoes=[renova, feita - 1]), 3 + 5 / 60)
         self.assertEqual(proxima(renovacoes=[feita + 100]), 1)
         self.assertEqual([proxima(falhas=n) for n in range(1, 7)], [1, 2, 4, 8, 10, 10])
+        for uso in (em_uso, parado):  # nem a resposta mais demorada deixa o número envelhecer na tela
+            espera = proxima(feita + 5 * MINUTO, uso=uso) * MINUTO + providers.CLAUDE_TIMEOUT_SECS * 1000
+            self.assertLess(espera, FRESH_MS)
 
     def test_falta_o_programa(self):
         leitor = ClaudeProvider(lambda *_: None)

@@ -1,5 +1,6 @@
 """O saldo do Antigravity e o jeito de rodar os programas escondidos, com respostas inventadas."""
 
+import ctypes
 import json
 import subprocess
 import sys
@@ -10,9 +11,9 @@ from unittest.mock import patch
 
 from apoio import CasaFalsa, janela
 
-from limites import providers
+from limites import processo, providers
 from limites.config_store import left_pct
-from limites.processo import run_hidden_job
+from limites.processo import HiddenProcess, run_hidden_job
 
 AGORA = 1_800_000_000_000
 HORA = 3_600_000
@@ -24,19 +25,33 @@ class ProgramaEscondido(CasaFalsa):
         self.assertEqual((codigo, saida.strip()), (0, "olá"))
         inicio = time.monotonic()
         with self.assertRaises(subprocess.TimeoutExpired) as erro:
-            run_hidden_job([sys.executable, "-I", "-c", "import time; print(1, flush=True); time.sleep(60)"], 1)
+            run_hidden_job([sys.executable, "-I", "-c", "import time; print(1, flush=True); time.sleep(60)"], 10)
         self.assertEqual(erro.exception.output.strip(), b"1")
-        self.assertLess(time.monotonic() - inicio, 15)
+        self.assertLess(time.monotonic() - inicio, 45)
+
+    def test_comeca_cedendo_a_vez_e_o_programa_lento_passa_a_prioridade_normal(self):
+        """O programa e o que ele abriu esperam até se ver na prioridade normal."""
+        espera = (f"import ctypes, subprocess, sys, time\nfim = time.time() + 30\n"
+                  f"normal = lambda: ctypes.windll.kernel32.GetPriorityClass(ctypes.c_void_p(-1)) == {processo.NORMAL_PRIORITY}\n"
+                  f"while not normal() and time.time() < fim: time.sleep(.05)\nprint(normal(), flush=True)\n")
+        pai = f"import subprocess, sys\nfilho = subprocess.Popen([sys.executable, '-I', '-c', {espera!r}])\n{espera}filho.wait()\n"
+        with patch.object(processo, "YIELD_SECS", 2):
+            programa = HiddenProcess([sys.executable, "-I", "-c", pai])
+        self.addCleanup(programa.end)
+        inicio = ctypes.windll.kernel32.GetPriorityClass(ctypes.c_void_p(int(programa.popen._handle)))
+        self.assertEqual(inicio, processo.BELOW_NORMAL_PRIORITY)  # cede a vez ao jogo
+        self.assertEqual(programa.popen.communicate(timeout=60)[0].split(), [b"True", b"True"])
 
     def test_encerra_tambem_o_que_o_programa_abriu(self):
         """O claude.cmd do npm abre outro programa: encerrar só o primeiro deixaria o segundo rodando."""
-        marca = self.casa / "vivo.txt"
-        filho = f"import time, pathlib; time.sleep(3); pathlib.Path({str(marca)!r}).write_text('sobrou')"
-        pai = f"import subprocess, sys; subprocess.run([sys.executable, '-I', '-c', {filho!r}])"
-        with self.assertRaises(subprocess.TimeoutExpired):
-            run_hidden_job([sys.executable, "-I", "-c", pai], 1)
-        time.sleep(3)
-        self.assertFalse(marca.exists())
+        pai = ("import subprocess, sys, time; p = subprocess.Popen([sys.executable, '-I', '-c', 'import time; time.sleep(60)']); "
+               "print(p.pid, flush=True); time.sleep(60)")
+        with self.assertRaises(subprocess.TimeoutExpired) as erro:
+            run_hidden_job([sys.executable, "-I", "-c", pai], 12)  # folga para o computador cheio
+        aberto = processo._kernel32.OpenProcess(0x0010_0000, False, int(erro.exception.output))  # só para esperar por ele
+        if aberto:
+            self.addCleanup(ctypes.windll.kernel32.CloseHandle, ctypes.c_void_p(aberto))
+            self.assertEqual(ctypes.windll.kernel32.WaitForSingleObject(ctypes.c_void_p(aberto), 3000), 0)
 
     def test_diagnostico_mostra_so_os_programas(self):
         texto = providers.diagnosis()
@@ -70,7 +85,7 @@ class Antigravity(CasaFalsa):
     def test_relatorio_em_json(self):
         programa = self.com_programa(return_value=(0, self.relatorio, ""))
         leitura = self.leitor.read_cli_once()
-        programa.assert_called_once_with(["agy.exe", "usage", "--json"], 150.0)
+        programa.assert_called_once_with(["agy.exe", "usage", "--json"], providers.AG_USAGE_TIMEOUT_SECS)
         curta, semana = leitura["windows"]
         self.assertAlmostEqual(semana["used"], .0154)
         self.assertEqual((semana["group"], curta["resets_at"]), ("Gemini Models", None))

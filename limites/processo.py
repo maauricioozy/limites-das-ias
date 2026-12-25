@@ -1,8 +1,10 @@
 """Programas chamados sem janela, com fim garantido.
 
 O painel pergunta o saldo aos programas oficiais. Cada um roda dentro de um grupo do Windows ("job")
-que se fecha junto com ele: se o programa travar, some com tudo que tiver aberto. Todos rodam com
+que se fecha junto com ele: se o programa travar, some com tudo que tiver aberto. Todos começam com
 prioridade abaixo do normal, para a pergunta ceder a vez ao jogo ou ao programa que estiver em uso.
+Quem não termina em poucos segundos passa à prioridade normal: com o processador cheio, um programa
+abaixo do normal quase não recebe a vez, e a pergunta estourava o tempo sem resposta.
 """
 
 from __future__ import annotations
@@ -51,7 +53,10 @@ _kernel32.CloseHandle.restype = wintypes.BOOL
 
 CREATE_NO_WINDOW = 0x0800_0000
 BELOW_NORMAL_PRIORITY = 0x0000_4000  # o que o programa abrir herda a mesma prioridade
+NORMAL_PRIORITY = 0x0000_0020
+YIELD_SECS = 10.0  # por quanto tempo o programa cede a vez antes de passar à prioridade normal
 _KILL_ON_JOB_CLOSE = 0x0000_2000
+_ONE_PRIORITY_FOR_ALL = 0x0000_0020
 _EXTENDED_LIMIT_CLASS = 9
 
 
@@ -89,6 +94,19 @@ class HiddenProcess:
             raise
         if self._job:
             _kernel32.AssignProcessToJobObject(self._job, int(self.popen._handle))  # type: ignore[attr-defined]
+        self._patience = threading.Timer(YIELD_SECS, self._stop_yielding)
+        self._patience.daemon = True
+        self._patience.start()
+
+    def _stop_yielding(self) -> None:
+        """Passa o programa, e tudo que ele abriu, à prioridade normal."""
+        info = _ExtendedLimits()
+        info.BasicLimitInformation.LimitFlags = _KILL_ON_JOB_CLOSE | _ONE_PRIORITY_FOR_ALL
+        info.BasicLimitInformation.PriorityClass = NORMAL_PRIORITY
+        with self._lock:
+            if self._job:
+                _kernel32.SetInformationJobObject(
+                    self._job, _EXTENDED_LIMIT_CLASS, ctypes.byref(info), ctypes.sizeof(info))
 
     def _close_job(self) -> None:
         with self._lock:
@@ -98,6 +116,7 @@ class HiddenProcess:
 
     def end(self) -> None:
         """Encerra o programa e tudo que ele abriu. Pode ser chamada mais de uma vez e de outra linha de execução."""
+        self._patience.cancel()
         self._close_job()
         if self.popen.poll() is None:
             self.popen.kill()

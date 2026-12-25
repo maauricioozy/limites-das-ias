@@ -32,9 +32,10 @@ class CasaFalsa(unittest.TestCase):
             "PATH": os.path.join(os.environ["SystemRoot"], "System32"),  # sem os programas deste computador
             "PYTHON_DO_TESTE": sys.executable,
         }
-        troca = patch.dict(os.environ, ambiente)
-        troca.start()
-        self.addCleanup(troca.stop)
+        pressa = patch("limites.processo.YIELD_SECS", 0)  # com o computador cheio, ceder a vez atrasaria cada teste
+        for troca in (patch.dict(os.environ, ambiente), pressa):
+            troca.start()
+            self.addCleanup(troca.stop)
         for nome in [k for k in os.environ if k.startswith(("CLAUDE", "ANTHROPIC", "CODEX"))]:
             del os.environ[nome]
 

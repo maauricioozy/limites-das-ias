@@ -57,7 +57,7 @@ for linha in sys.stdin:
         saldo = {"rateLimits": {"primary": {"usedPercent": 54, "windowDurationMins": 10080}}}
         print(json.dumps({"id": pedido["id"], "result": saldo}), flush=True)
 """)
-        saida = self.abre("--fora-da-tela", "--fechar-em", "8")
+        saida = self.abre("--fora-da-tela", "--fechar-em", "25")  # folga para o computador cheio
         if saida.returncode == SEM_WEBVIEW2:
             self.skipTest("este Windows não tem o WebView2")
         self.assertEqual(saida.returncode, 0, saida.stdout + saida.stderr)

@@ -44,7 +44,7 @@ MAX_PAUSE_MS = 3_600_000
 PROGRAM_CHECK_SECS = 30  # sem o programa, de quanto em quanto tempo conferir se ele já foi instalado
 CLI_POLL_SECS = 240
 CLI_FRESH_MS = 300_000
-AG_USAGE_TIMEOUT_SECS = 150.0
+AG_USAGE_TIMEOUT_SECS = 240.0  # com o processador em 100%, a resposta chegou a levar 104 s
 UNEXPECTED_PAUSE_SECS = 300
 
 Emit = Callable[[str, Any], None]
@@ -246,7 +246,8 @@ def program_version(cli: Path) -> tuple[int, ...]:
 # ---------------- Claude: a pergunta ----------------
 
 # O Claude Code pode estar renovando o próprio login no meio da resposta: nunca encerrar antes disso.
-CLAUDE_TIMEOUT_SECS = 120.0
+# Com o processador em 100%, a resposta chegou a levar 123 s.
+CLAUDE_TIMEOUT_SECS = 240.0
 
 _CLAUDE_ASK = ("-p", "/usage", "--output-format", "stream-json", "--verbose", "--no-session-persistence")
 # Sem extensões, ferramentas nem os avisos de atividade que o próprio painel instala.
@@ -470,7 +471,7 @@ def ask_claude(cli: Path) -> ClaudeAnswer:
 
 CLAUDE_MIN_GAP_MS = 60_000
 CLAUDE_ACTIVE_MS = 300_000
-CLAUDE_IDLE_MS = 600_000
+CLAUDE_IDLE_MS = 600_000  # somado ao tempo máximo da resposta, cabe em FRESH_MS: o número não vence na tela
 
 
 def claude_due(
