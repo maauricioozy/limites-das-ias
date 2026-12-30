@@ -25,7 +25,7 @@ class Configuracao(CasaFalsa):
         lista = (RAIZ / "limites/ui/temas.js").read_text("utf-8").split("const list=[", 1)[1].split("];", 1)[0]
         nomes = re.findall(r"^\s*\['([a-z]+)',", lista, re.MULTILINE)
         self.assertEqual(tuple(nomes), config_store.THEMES)
-        self.assertEqual(len(set(nomes)), 26)
+        self.assertEqual(len(set(nomes)), 37)
 
     def test_valor_do_tipo_errado_nao_derruba_os_outros(self):
         self.grava("config.json", {

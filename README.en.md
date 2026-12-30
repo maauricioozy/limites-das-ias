@@ -17,7 +17,7 @@ A small panel on the edge of the Windows screen that shows how much is left on C
 **[Download](https://github.com/maauricioozy/limites-das-ias/releases/latest/download/limites-das-ias.zip)** · **[Install](#install)** · **[How to use](#how-to-use)** · **[Português](README.md)**
 
 <p align="center">
-  <img src="docs/demo.gif" alt="The pointer moves over the pill and a card with the details opens beside it. The look changes from Tide to Hologram, Origami, Neon, Prism, Vinyl, Snow and Shield.">
+  <img src="docs/demo.gif" alt="The pointer moves over the pill and a card with the details opens beside it. The look changes from Tide to Orbit, Origami, Storm, Caliber and Dragon.">
 </p>
 
 Based on [Codenotch](https://github.com/vinzdg/codenotch), by Vinz, for the Mac, and on [codenotch-windows](https://github.com/Im-Midi/codenotch-windows), by Im-Midi. See the [credits](#license-and-credits).
@@ -33,11 +33,13 @@ The big number is how much is **left**. Next to the symbol you see the time unti
 
 ![Windows screen with the pill on the right edge. The pointer is on Claude, at 72%, and the card beside it shows the weekly limit, the 5-hour window and three running conversations.](docs/telas/cartao.png)
 
-### Comes with 26 looks
+### Comes with 37 looks
 
 In each one the picture follows the number: the water in Tide goes down, the ring in Vinyl gets shorter, the rocket sits closer to its pad. All of them react to the mouse, except Moonlight, which only grows a little.
 
-![The 26 looks side by side, each with its name in Portuguese: Tide, Moonlight, Aquarium, Magnet, Dune, Aurora, Soda, Badge, Origami, Gauge, Garden, Arcade, Stained glass, Snow, Vinyl, Lava, Fairy lights, Ornament, Quasar, Rocket, Donut, Hologram, Chip, Shield, Neon and Prism.](docs/telas/galeria.webp)
+The last 11 never stop moving, even without the mouse: the sun rises in Orbit, lightning runs inside the Storm, the gears turn in Caliber. The motion stops while a game or a video fills the screen. If you turned off animation effects in Windows, they stay still.
+
+![The 37 looks side by side, each with its name in Portuguese: Tide, Moonlight, Aquarium, Magnet, Dune, Aurora, Soda, Badge, Origami, Gauge, Garden, Arcade, Stained glass, Snow, Vinyl, Lava, Fairy lights, Ornament, Quasar, Rocket, Donut, Hologram, Chip, Shield, Neon, Prism, Ink, Flight, Pearl, Marble, Silk, Chrome, Orbit, Storm, Mist, Caliber and Dragon.](docs/telas/galeria.webp)
 
 ### Warns you before it runs out
 
@@ -50,7 +52,7 @@ When 20% or less is left, in the week or in the 5-hour window, the tool gets a w
 Right-click the pill to change the look and the size. To move it, drag it: it sticks to any edge of any monitor.
 
 <p align="center">
-  <img src="docs/telas/menu.png" width="420" alt="Menu open beside the pill, with the 26 looks in a grid and the size control.">
+  <img src="docs/telas/menu.png" width="420" alt="Menu open beside the pill, with the 37 looks as thumbnails, the name of the one in use and the size control.">
 </p>
 
 ### Also sits by the clock
@@ -108,7 +110,7 @@ Everything stays in your Windows user. `%APPDATA%` and `%LOCALAPPDATA%` are fold
 
 | Where | What goes in | When you uninstall |
 |---|---|---|
-| `%LOCALAPPDATA%\Programs\limites-das-ias` | The program, about 1.3 MB | Removed |
+| `%LOCALAPPDATA%\Programs\limites-das-ias` | The program, about 1.4 MB | Removed |
 | `%LOCALAPPDATA%\limites-das-ias` | Temporary files of WebView2, the Microsoft part that draws the window | Removed |
 | `%APPDATA%\limites-das-ias` | Your choices, the last reading and an error log | Removed, if you want |
 | Start Menu | Two shortcuts, one for the panel and one for the demo | Removed |
@@ -153,6 +155,7 @@ Nothing goes to the author. There is no account, no ads and no usage tracking.
 - The panel depends on each company's programs. Tested with Claude Code 2.1.357, Codex 0.177.1 and Antigravity CLI 1.6.1. The limits request of Claude Code is still experimental, and a change may leave the panel without a number until a fix comes out.
 - Without internet, Claude Code repeats the last number it saved. The panel checks when that number was counted and stops showing it after 15 minutes. If Claude Code does not give that time, the panel has no way to notice.
 - The pill stays on top of everything, including a full-screen video. When it gets in the way, hide it in the settings.
+- The looks that never stop moving use more processor. We measured 0.6% to 1.7% of a Ryzen 5 7600X in Orbit, Storm and Dragon, with other programs working. On a simpler computer the share is larger. Tide, which only reacts to the mouse, stayed close to zero. On a laptop running on battery, prefer a look like that one.
 - Not tested on Windows 10 or on computers with an ARM processor. The installer only accepts 64-bit Python for Intel and AMD.
 - The installer was tested from the command line, with the file marked as coming from the internet. The double-click in File Explorer and a real installation of Python and WebView2 by winget were not tested.
 - For the instant notices from Claude Code, the start of the conversation, the sent message and the end were tested in a real conversation. The notice that it needs you was only tested in a simulation.
@@ -210,7 +213,7 @@ limites.pyw       opens the panel
 limites/          the program
   app.py          windows, icon by the clock and the link between the parts
   providers.py    asks the three programs for the numbers
-  ui/             the two pages, the 26 looks and the texts
+  ui/             the two pages, the 37 looks and the texts
 instalador/       install and uninstall
 testes/           tests of the program, the screens and the installer
 ferramentas/      photos, GIF and icon

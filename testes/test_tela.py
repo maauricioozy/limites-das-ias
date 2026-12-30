@@ -71,6 +71,20 @@ class Lugar(unittest.TestCase):
         self.assertFalse(pega(365, 250, pilula))
         self.assertFalse(pega(320, 250))
 
+    def test_tela_cheia_e_so_jogo_ou_video_que_cobre_o_monitor(self):
+        tela, solta, maximizada = wintypes.RECT(0, 0, 1920, 1080), 0x90000000, 0x11CF0000
+        def cheia(lados=(0, 0, 1920, 1080), estilo=solta, camada=0, tipo="SDL_app"):
+            return win32_webview.is_fullscreen(wintypes.RECT(*lados), tela, estilo, camada, tipo)
+        self.assertTrue(cheia())
+        self.assertTrue(cheia((-2, -2, 1922, 1082)))
+        self.assertFalse(cheia((0, 0, 1920, 1040)))
+        self.assertFalse(cheia((-8, -8, 1928, 1088), maximizada))
+        for tipo in win32_webview.SHELL_CLASSES:
+            self.assertFalse(cheia(tipo=tipo), tipo)
+        for camada in (win32_webview.WS_EX_TOOLWINDOW, win32_webview.WS_EX_TRANSPARENT, win32_webview.WS_EX_NOACTIVATE):
+            self.assertFalse(cheia(camada=camada))
+        self.assertIn(win32_webview.fullscreen_in_front(), (True, False))
+
     def test_area_estragada_vinda_da_pagina_e_ignorada(self):
         bruto = [[1, 2, 3, 4], [1, 2, 3], "a", [1, 2, float("nan"), 4], [True, 1, 1, 1], None]
         self.assertEqual(win32_webview.hot_rects(bruto), [[1.0, 2.0, 3.0, 4.0]])

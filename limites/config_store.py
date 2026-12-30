@@ -29,6 +29,8 @@ THEMES = (
     "origami", "giro", "jardim", "arcade", "vitral", "neve", "vinil", "lava",
     "pisca", "enfeite", "quasar", "foguete", "donut",
     "holograma", "chip", "escudo", "neon", "prisma",
+    "nanquim", "voo", "perola", "marmore", "seda", "cromo",
+    "orbita", "tempestade", "nevoa", "calibre", "dragao",
 )
 PROVIDER_IDS = ("claude", "codex", "antigravity")
 LANGS = ("pt", "en")

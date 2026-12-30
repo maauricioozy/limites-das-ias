@@ -44,7 +44,7 @@ async function finish(page){
 }
 const CLAUDE='#pill [data-p=claude]';
 
-test('nos 26 visuais e nas quatro bordas, a pílula e o cartão aparecem inteiros',async()=>{
+test('nos 37 visuais e nas quatro bordas, a pílula e o cartão aparecem inteiros',async()=>{
   for(const edge of ['right','left','top','bottom']){
     const page=await open('pilula',{edge});
     const view=await page.js('[innerWidth,innerHeight]');
@@ -75,11 +75,12 @@ test('as páginas abrem sem erro nos dois idiomas e nos dois temas do Windows',a
     assert.equal(await page.js("document.querySelectorAll('nav [role=tab]').length"),5);
     const nameless=await page.js("[...document.querySelectorAll('button,input,select')].filter(e=>!(e.textContent.trim()||e.labels?.[0]?.textContent.trim()||e.getAttribute('aria-label'))).length");
     assert.equal(nameless,0);
+    assert.deepEqual(await page.js("[...document.querySelectorAll('#theme-modes .mode')].filter(m=>m.scrollWidth>m.clientWidth).map(m=>m.textContent)"),[],'legenda maior que o botão');
     await finish(page);
   }
 });
 
-test('cada um dos 26 visuais mostra o número e responde ao menu',async()=>{
+test('cada um dos 37 visuais mostra o número e responde ao menu',async()=>{
   const page=await open('pilula');
   await page.click(CLAUDE,'right');
   assert.equal(await page.js("document.querySelectorAll('.li-themes button').length"),data.themes.length);
@@ -92,6 +93,72 @@ test('cada um dos 26 visuais mostra o número e responde ao menu',async()=>{
   }
   assert.deepEqual((await page.calls('set_option')).map(c=>c.value),[...data.themes.slice(1),data.themes[0]]);
   await finish(page);
+});
+
+test('o menu mostra o nome do visual em uso e do que está sob o ponteiro, sem cobrir o botão dos ajustes',async()=>{
+  for(const lang of ['pt','en'])for(const edge of ['right','top']){
+    const page=await open('pilula',{edge,options:{lang,theme:'orbita'}});
+    await page.click(CLAUDE,'right');
+    const shown="[...document.querySelectorAll('.li-name')].filter(n=>getComputedStyle(n).opacity==='1').map(n=>n.textContent)";
+    assert.deepEqual(await page.js(shown),[lang==='pt'?'Órbita':'Orbit']);
+    await page.over('.li-themes [data-theme=vitral]');
+    assert.deepEqual(await page.js(shown),[lang==='pt'?'Vitral':'Stained glass']);
+    const [title,names,button]=await page.js("(()=>{const r=e=>{const {left,right}=e.getBoundingClientRect();return [left,right]};return [r(document.querySelector('.c-title')),[...document.querySelectorAll('.li-name')].map(n=>[n.textContent,...r(n)]),r(document.querySelector('.c-link'))]})()");
+    for(const [name,left,right] of names)assert.ok(left>=title[1]+4&&right<=button[0],name+' não cabe entre o título e os ajustes');
+    await finish(page);
+  }
+});
+
+const pixels=page=>page.js("[...document.querySelectorAll('#pill canvas.li-water')].map(c=>c.toDataURL()).join()");
+const MOVING=['nanquim','voo','perola','marmore','seda','cromo','orbita','tempestade','nevoa','calibre','dragao'];
+test('os onze visuais vivos se movem sem o ponteiro, e os outros ficam parados',async()=>{
+  const page=await open('pilula');
+  await page.mouse('mouseMoved',5,5);
+  const moved=[];
+  for(const theme of data.themes.slice(2)){
+    await page.js('palco.options.theme='+JSON.stringify(theme)+";palco.emit('options',palco.options)");
+    await page.wait(200);
+    const before=await pixels(page);
+    await page.wait(600);
+    if(before!==await pixels(page))moved.push(theme);
+  }
+  assert.deepEqual(moved,MOVING);
+  await finish(page);
+});
+
+test('trocar um visual vivo por um parado com o cartão aberto não deixa a figura antiga',async()=>{
+  const page=await open('pilula',{options:{theme:'dragao'}}), all="[...document.querySelectorAll('canvas.li-water')].map(c=>c.toDataURL()).join()";
+  await page.over(CLAUDE);
+  await page.wait(2600);
+  for(const theme of ['mare','emblema','aquario']){
+    await page.js("palco.options.theme='dragao';palco.emit('options',palco.options)");
+    await page.wait(400);
+    await page.js('palco.options.theme='+JSON.stringify(theme)+";palco.emit('options',palco.options)");
+    const fresh=await page.js(all);
+    await page.wait(600);
+    assert.ok(await page.js(all)===fresh,theme);
+  }
+  await finish(page);
+});
+
+test('o movimento para com jogo em tela cheia, continua de onde parou e respeita o Windows sem animações',async()=>{
+  const page=await open('pilula',{options:{theme:'orbita'}});
+  await page.wait(300);
+  await page.js("palco.emit('pausa',true)");
+  await page.wait(100);
+  const still=await pixels(page);
+  await page.wait(3000);
+  assert.equal(await pixels(page),still);
+  await page.js("palco.emit('pausa',false)");
+  await page.wait(600);
+  assert.notEqual(await pixels(page),still);
+  await finish(page);
+  const calm=await open('pilula',{options:{theme:'orbita'}},{reduced:true});
+  await calm.wait(300);
+  const quiet=await pixels(calm);
+  await calm.wait(1000);
+  assert.equal(await pixels(calm),quiet);
+  await finish(calm);
 });
 
 test('o número da pílula é o mesmo que o programa calcula para a bandeja',async()=>{

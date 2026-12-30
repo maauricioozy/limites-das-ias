@@ -17,7 +17,7 @@ Um painel pequeno, na borda da tela do Windows, que mostra quanto ainda resta no
 **[Baixar](https://github.com/maauricioozy/limites-das-ias/releases/latest/download/limites-das-ias.zip)** · **[Instalar](#instalar)** · **[Como usar](#como-usar)** · **[English](README.en.md)**
 
 <p align="center">
-  <img src="docs/demo.gif" alt="O ponteiro passa pela pílula e o cartão com os detalhes abre ao lado. O visual muda de Maré para Holograma, Origami, Neon, Prisma, Vinil, Neve e Escudo.">
+  <img src="docs/demo.gif" alt="O ponteiro passa pela pílula e o cartão com os detalhes abre ao lado. O visual muda de Maré para Órbita, Origami, Tempestade, Calibre e Dragão.">
 </p>
 
 Feito a partir do [Codenotch](https://github.com/vinzdg/codenotch), de Vinz, para Mac, e do [codenotch-windows](https://github.com/Im-Midi/codenotch-windows), de Im-Midi. Veja os [créditos](#licença-e-créditos).
@@ -30,11 +30,13 @@ O número grande é quanto **resta**. Ao lado do símbolo aparece o tempo até r
 
 ![Tela do Windows com a pílula na borda direita. O ponteiro está sobre o Claude, com 72%, e o cartão ao lado mostra o limite semanal, a janela de 5 horas e três conversas em andamento.](docs/telas/cartao.png)
 
-### Tem 26 visuais
+### Tem 37 visuais
 
 Em cada um, a figura acompanha o número: a água do Maré baixa, o anel do Vinil encurta, o foguete fica mais perto da base. Todos reagem ao mouse, menos o Luar, que só cresce um pouco.
 
-![Os 26 visuais lado a lado, cada um com o nome: Maré, Luar, Aquário, Ímã, Duna, Aurora, Soda, Emblema, Origami, Giro, Jardim, Arcade, Vitral, Neve, Vinil, Lava, Pisca-pisca, Enfeite, Quasar, Foguete, Donut, Holograma, Chip, Escudo, Neon e Prisma.](docs/telas/galeria.webp)
+Os 11 últimos se movem o tempo todo, mesmo sem o mouse: o sol nasce na Órbita, o raio corre por dentro da Tempestade, as engrenagens do Calibre giram. O movimento para enquanto um jogo ou vídeo ocupa a tela inteira. Se você desligou os efeitos de animação do Windows, eles ficam parados.
+
+![Os 37 visuais lado a lado, cada um com o nome: Maré, Luar, Aquário, Ímã, Duna, Aurora, Soda, Emblema, Origami, Giro, Jardim, Arcade, Vitral, Neve, Vinil, Lava, Pisca-pisca, Enfeite, Quasar, Foguete, Donut, Holograma, Chip, Escudo, Neon, Prisma, Nanquim, Voo, Pérola, Mármore, Seda, Cromo, Órbita, Tempestade, Névoa, Calibre e Dragão.](docs/telas/galeria.webp)
 
 ### Avisa antes de acabar
 
@@ -47,7 +49,7 @@ Quando sobram 20% ou menos, na semana ou na janela de 5 horas, a ferramenta ganh
 Clique com o botão direito na pílula para trocar o visual e o tamanho. Para mudar de lugar, arraste: ela gruda em qualquer borda, de qualquer monitor.
 
 <p align="center">
-  <img src="docs/telas/menu.png" width="420" alt="Menu aberto ao lado da pílula, com os 26 visuais em uma grade e o controle de tamanho.">
+  <img src="docs/telas/menu.png" width="420" alt="Menu aberto ao lado da pílula, com os 37 visuais em miniatura, o nome do que está em uso e o controle de tamanho.">
 </p>
 
 ### Aparece também perto do relógio
@@ -103,7 +105,7 @@ Tudo fica no seu usuário do Windows. `%APPDATA%` e `%LOCALAPPDATA%` são pastas
 
 | Onde | O que entra | Ao desinstalar |
 |---|---|---|
-| `%LOCALAPPDATA%\Programs\limites-das-ias` | O programa, com cerca de 1,3 MB | Sai |
+| `%LOCALAPPDATA%\Programs\limites-das-ias` | O programa, com cerca de 1,4 MB | Sai |
 | `%LOCALAPPDATA%\limites-das-ias` | Arquivos temporários do WebView2, a peça da Microsoft que desenha a janela | Sai |
 | `%APPDATA%\limites-das-ias` | Suas escolhas, a última leitura e um registro de erros | Sai, se você quiser |
 | Menu Iniciar | Dois atalhos, o do painel e o da demonstração | Saem |
@@ -147,6 +149,7 @@ Nada vai para o autor. Não há conta, anúncio nem contagem de uso.
 - O painel depende dos programas de cada empresa. Testado com Claude Code 2.1.357, Codex 0.177.1 e Antigravity CLI 1.6.1. O pedido de limites do Claude Code ainda é experimental, e uma mudança pode deixar o painel sem número até sair uma correção.
 - Sem internet, o Claude Code repete o último saldo que guardou. O painel confere quando esse número foi contado e deixa de mostrá-lo depois de 15 minutos. Se o Claude Code não informar essa hora, o painel não tem como perceber.
 - A pílula fica por cima de tudo, inclusive de um vídeo em tela cheia. Quando atrapalhar, esconda pelos ajustes.
+- Os visuais que se movem o tempo todo gastam mais processador. Medimos de 0,6% a 1,7% de um Ryzen 5 7600X na Órbita, na Tempestade e no Dragão, com outros programas trabalhando. Em computador mais simples, a fatia é maior. A Maré, que só reage ao mouse, ficou perto de zero. Em notebook fora da tomada, prefira um visual como ela.
 - Não foi testado no Windows 10 nem em computador com processador ARM. O instalador só aceita Python de 64 bits para Intel e AMD.
 - O instalador foi testado pela linha de comando, com o arquivo marcado como vindo da internet. Não foram testados o duplo clique no Explorador de Arquivos nem a instalação de verdade do Python e do WebView2 pelo winget.
 - Nos avisos na hora do Claude Code, o começo da conversa, o envio da pergunta e o fim foram testados em uma conversa de verdade. O aviso de que ela espera você passou só por teste simulado.
@@ -204,7 +207,7 @@ limites.pyw       abre o painel
 limites/          o programa
   app.py          janelas, ícone perto do relógio e ligação entre as partes
   providers.py    pergunta o saldo aos três programas
-  ui/             as duas páginas, os 26 visuais e os textos
+  ui/             as duas páginas, os 37 visuais e os textos
 instalador/       instalar e desinstalar
 testes/           testes do programa, das telas e do instalador
 ferramentas/      fotos, GIF e ícone

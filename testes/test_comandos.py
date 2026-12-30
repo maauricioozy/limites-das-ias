@@ -23,6 +23,22 @@ class Comandos(CasaFalsa):
         painel._place = Mock()
         return painel
 
+    def test_tela_cheia_para_os_visuais_e_a_saida_dela_os_devolve(self):
+        painel = self.painel()
+        painel._hwnds["pilula"] = None
+        leituras = [False] + [True] * 10 + [False]
+
+        def na_frente():
+            if len(leituras) == 1:
+                painel._stop.set()
+            return leituras.pop(0)
+
+        with patch.object(aplicativo, "WATCHDOG_MS", 0), patch.object(aplicativo, "LEAVE_MS", 0), \
+                patch.object(painel, "ui"), patch.object(aplicativo, "fullscreen_in_front", side_effect=na_frente):
+            painel._watch()
+        # Avisa ao entrar, repete depois de dez segundos e avisa ao sair.
+        self.assertEqual(self.avisos, [("pausa", True), ("pausa", True), ("pausa", False)])
+
     def test_trocar_o_visual_nao_perde_nenhuma_outra_escolha(self):
         painel = self.painel()
         painel._save(scale=.8, edge="left", position=.34, monitor="B", pill_providers=["codex"], tray_mode="bars", lang="en")

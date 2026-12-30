@@ -84,6 +84,10 @@ class DWM_BLURBEHIND(ctypes.Structure):
     ]
 
 
+GWL_STYLE, GWL_EXSTYLE = -16, -20
+WS_CAPTION, WS_MAXIMIZE = 0x00C00000, 0x01000000
+WS_EX_TRANSPARENT, WS_EX_TOOLWINDOW, WS_EX_NOACTIVATE = 0x20, 0x80, 0x08000000
+
 MONITORENUMPROC = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HMONITOR, wintypes.HDC, P(wintypes.RECT), wintypes.LPARAM)
 
 _BOOL, _INT, _UINT, _DWORD, _HWND, _TEXT = (
@@ -102,6 +106,9 @@ _PROTOTYPES: tuple[tuple[Any, str, Any, tuple[Any, ...]], ...] = (
     (user32, "SetWindowTextW", _BOOL, (_HWND, _TEXT)),
     (user32, "ShowWindow", _BOOL, (_HWND, _INT)),
     (user32, "SetForegroundWindow", _BOOL, (_HWND,)),
+    (user32, "GetForegroundWindow", _HWND, ()),
+    (user32, "GetClassNameW", _INT, (_HWND, wintypes.LPWSTR, _INT)),
+    (user32, "MonitorFromWindow", wintypes.HMONITOR, (_HWND, _DWORD)),
     (user32, "AllowSetForegroundWindow", _BOOL, (_DWORD,)),
     (user32, "GetWindowThreadProcessId", _DWORD, (_HWND, P(_DWORD))),
     (user32, "SetWindowPos", _BOOL, (_HWND, _HWND, _INT, _INT, _INT, _INT, _UINT)),
@@ -236,6 +243,36 @@ def cursor_in_hot(rects: list[list[float]], x: float, y: float, size: tuple[floa
         min(r[0] for r in rects) <= x < max(r[0] + r[2] for r in rects)
         and min(r[1] for r in rects) <= y < max(r[1] + r[3] for r in rects)
     )
+
+
+# A área de trabalho, o menu Iniciar e a troca de janelas também ocupam a tela inteira.
+SHELL_CLASSES = (
+    "Progman", "WorkerW", "Windows.UI.Core.CoreWindow", "XamlExplorerHostIslandWindow", "MultitaskingViewFrame",
+    "ForegroundStaging",
+)
+
+
+def is_fullscreen(window: wintypes.RECT, screen: wintypes.RECT, style: int, ex_style: int, class_name: str) -> bool:
+    """Jogo ou vídeo em tela cheia. Janela maximizada, área de trabalho e camadas transparentes não contam."""
+    if class_name in SHELL_CLASSES or ex_style & (WS_EX_TOOLWINDOW | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE):
+        return False
+    if style & WS_MAXIMIZE and style & WS_CAPTION == WS_CAPTION:
+        return False
+    return (window.left <= screen.left and window.top <= screen.top
+            and window.right >= screen.right and window.bottom >= screen.bottom)
+
+
+def fullscreen_in_front() -> bool:
+    hwnd = user32.GetForegroundWindow()
+    rect, info = wintypes.RECT(), MONITORINFOEXW(cbSize=ctypes.sizeof(MONITORINFOEXW))
+    if not hwnd or not user32.GetWindowRect(hwnd, ctypes.byref(rect)):
+        return False
+    if not user32.GetMonitorInfoW(user32.MonitorFromWindow(hwnd, 2), ctypes.byref(info)):
+        return False
+    name = ctypes.create_unicode_buffer(128)
+    user32.GetClassNameW(hwnd, name, len(name))
+    styles = (user32.GetWindowLongPtrW(hwnd, kind) for kind in (GWL_STYLE, GWL_EXSTYLE))
+    return is_fullscreen(rect, info.rcMonitor, *styles, name.value)
 
 
 def hot_rects(raw: Any) -> list[list[float]]:

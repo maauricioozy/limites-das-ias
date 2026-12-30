@@ -2,6 +2,12 @@
 
 As versões seguem o formato `maior.menor.correção`.
 
+## 1.1.0
+
+- 11 visuais novos, que se movem o tempo todo, mesmo sem o mouse: Nanquim, Voo, Pérola, Mármore, Seda, Cromo, Órbita, Tempestade, Névoa, Calibre e Dragão. São 37 no total.
+- O movimento para quando há um jogo ou vídeo em tela cheia e continua depois do mesmo ponto. Com os efeitos de animação do Windows desligados, os visuais ficam parados.
+- O menu do botão direito virou uma galeria de miniaturas. O nome aparece ao lado do título quando o ponteiro passa.
+
 ## 1.0.3
 
 - Quem usa muito o Claude Code podia ver "Falha" no lugar do número do Claude. A pergunta do painel fazia o Claude Code reler as conversas dos últimos 7 dias, que podem somar vários gigabytes, e a resposta não chegava a tempo. Agora o painel pede só os limites, sem essa releitura. Com o processador em 100%, a resposta levou cerca de 15 segundos.

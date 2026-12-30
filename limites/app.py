@@ -16,9 +16,10 @@ from . import activity_watch, autostart, aviso, claude_hooks, config_store, demo
 from .activity_watch import ActivityMonitor, StateStore
 from .config_store import APP_NAME, APP_VERSION, PROVIDER_IDS, applog, provider_label, tr
 from .win32_webview import (
-    DWM_BLURBEHIND, NOTIFYICONDATAW, WNDCLASSEXW, WNDPROC, WebViewHost, cursor_in_hot, dwmapi, edge_position, gdi32,
-    hot_rects, kernel32, list_monitors, nearest_edge, ole32, pick_monitor, rect_distance, shell32, user32,
-    webview_runtime_version, window_size,
+    DWM_BLURBEHIND, GWL_EXSTYLE, NOTIFYICONDATAW, WNDCLASSEXW, WNDPROC, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
+    WS_EX_TRANSPARENT, WebViewHost, cursor_in_hot, dwmapi, edge_position, fullscreen_in_front, gdi32, hot_rects,
+    kernel32, list_monitors, nearest_edge, ole32, pick_monitor, rect_distance, shell32, user32, webview_runtime_version,
+    window_size,
 )
 
 WM_DESTROY, WM_SIZE, WM_CLOSE, WM_DPICHANGED = 0x0002, 0x0005, 0x0010, 0x02E0
@@ -27,9 +28,7 @@ WM_TRAY = 0x0400 + 1
 WM_RUN, WM_SHOW_SETTINGS, WM_QUIT_APP = 0x8000 + 10, 0x8000 + 11, 0x8000 + 12
 
 WS_POPUP, WS_OVERLAPPEDWINDOW = 0x80000000, 0x00CF0000
-WS_EX_TRANSPARENT, WS_EX_TOOLWINDOW, WS_EX_APPWINDOW, WS_EX_LAYERED = 0x20, 0x80, 0x40000, 0x80000
-WS_EX_TOPMOST, WS_EX_NOACTIVATE = 0x8, 0x08000000
-GWL_EXSTYLE = -20
+WS_EX_TOPMOST, WS_EX_APPWINDOW, WS_EX_LAYERED = 0x8, 0x40000, 0x80000
 HWND_TOPMOST = -1
 SWP_NOSIZE, SWP_NOMOVE, SWP_NOZORDER, SWP_NOACTIVATE, SWP_FRAMECHANGED = 0x1, 0x2, 0x4, 0x10, 0x20
 SW_HIDE, SW_SHOWNOACTIVATE, SW_RESTORE = 0, 4, 9
@@ -609,7 +608,7 @@ class App:
         hwnd = self._hwnds["pilula"]
         rect, cursor = wintypes.RECT(), wintypes.POINT()
         through: Optional[bool] = True
-        outside, tick = 0, 0
+        outside, tick, paused = 0, 0, False
         monitors = list_monitors()
         while not self._stop.wait(WATCHDOG_MS / 1000):
             tick += 1
@@ -623,6 +622,13 @@ class App:
                 if outside >= LEAVE_MS // WATCHDOG_MS:
                     outside, self._expanded = 0, False
                     self.emit("pointer_left")
+            if tick % 20 == 0:
+                # Com jogo ou vídeo em tela cheia, os visuais param. Repete a cada 10 s, porque a página pode
+                # não estar pronta no primeiro aviso.
+                full = fullscreen_in_front()
+                if full != paused or (full and tick % 200 == 0):
+                    paused = full
+                    self.emit("pausa", full)
             if self._dragging:
                 continue
             if tick % 20 == 0 and not self.options.offscreen:

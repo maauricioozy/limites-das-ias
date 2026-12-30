@@ -296,6 +296,8 @@ function drawMenu(){
       '<label class="li-size-label" for="size">'+T('pill.size')+'</label>'+
       '<div class="c-scale"><input id="size" type="range" min="40" max="100" step="5"><output for="size"></output></div>';
     shownHtml='';
+    // O nome do visual sob o ponteiro, ou do que está em uso, aparece ao lado do título.
+    card.querySelector('.li-themes').style.setProperty('--titulo',card.querySelector('.c-title').offsetWidth+8+'px');
     card.querySelector('.c-link').addEventListener('click',()=>{hideCard();tell('open_settings')});
     card.querySelector('.li-themes').addEventListener('click',e=>{
       const theme=e.target.closest('button')?.dataset.theme;

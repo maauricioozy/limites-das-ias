@@ -97,14 +97,14 @@ const DESK=icon=>'<style>'+DESK_CSS+'</style><div class="mesa"></div><div class=
 const trayIcon=(scene,mode,ids='claude,codex')=>data.scenes[scene].icons[mode+':'+ids];
 
 const PHOTOS={
-  // Os 26 visuais em uma folha, com o nome de cada um. São tantas cores que, em PNG, ela pesaria quatro vezes mais
+  // Todos os visuais em uma folha, com o nome de cada um. São tantas cores que, em PNG, ela pesaria quatro vezes mais
   async galeria(){
-    const shots=await pills(data.themes), rows=[shots.slice(0,9),shots.slice(9,18),shots.slice(18)];
+    const shots=await pills(data.themes), rows=[shots.slice(0,10),shots.slice(10,19),shots.slice(19,28),shots.slice(28)];
     const page=await openStage('<style>body{background:none}main{padding:20px 22px 24px;display:grid;gap:14px;position:absolute;inset:0 0 auto;background:#141416;border:1.6px solid #3d444d;border-radius:11.2px}.fila{display:flex;justify-content:center}'+
-      'figure{margin:0;width:122px;display:flex;flex-direction:column;align-items:center}figure div{height:304px;display:flex;align-items:center}'+
+      'figure{margin:0;width:110px;display:flex;flex-direction:column;align-items:center}figure div{height:326px;display:flex;align-items:center}'+
       'figcaption{font-weight:600;font-size:14px;line-height:1;color:#d5d8df;padding-top:4px}</style><main>'+
       rows.map(row=>'<div class="fila">'+row.map(s=>'<figure><div><img src="'+s.url+'" width="'+s.width+'" height="'+s.height+'"></div><figcaption>'+s.name+'</figcaption></figure>').join('')+'</div>').join('')+'</main>',
-      {width:1152,height:1100,dpr:1.25});
+      {width:1152,height:1500,dpr:1.25});
     save('galeria.webp',await page.photo({webp:95,transparent:true,clip:{x:0,y:0,width:1152,height:await page.js('document.querySelector("main").offsetHeight')}}));
     await page.done();
   },
@@ -130,7 +130,7 @@ const PHOTOS={
 
   // O menu do botão direito
   async menu(){
-    const shot=await portrait({options:{theme:'vinil',show_sessions:false},crop:[0,0,384,520],async act(page){
+    const shot=await portrait({options:{theme:'orbita',show_sessions:false},crop:[0,0,384,520],async act(page){
       const {x,y}=await page.spot('#pill [data-p=claude]');
       await page.mouse('mouseMoved',x,y);
       await page.mouse('mousePressed',x,y,'right');
@@ -165,7 +165,7 @@ const PHOTOS={
 
   // O ponteiro passeia pela pílula enquanto o visual muda: cada cena é [visual, ferramenta sob o ponteiro, ms]
   async gif(){
-    const scenes=[['mare',0,2280],['holograma',0,1500],['origami',1,1500],['neon',1,1500],['prisma',2,1500],['vinil',2,1500],['neve',1,1500],['escudo',0,1500],['mare',0,1800]];
+    const scenes=[['mare',0,2280],['orbita',0,1740],['origami',1,1260],['tempestade',1,1800],['calibre',2,1320],['dragao',1,1200],['mare',0,1800]];
     const STEP=60, ids=['claude','codex','antigravity'];  // o GIF conta o tempo de 10 em 10 ms
     const page=await openStage('<style>iframe{right:0;top:-80px}#marca{position:absolute;left:32px;top:28px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;color:#aab0bc}'+
       '#marca img{border-radius:5px}#nome{position:absolute;left:32px;top:136px}strong{display:block;font:700 31px/1.15 "Segoe UI Variable Display","Segoe UI",sans-serif;letter-spacing:-.02em}'+
@@ -194,7 +194,7 @@ const PHOTOS={
     const cuts=[];
     for(const [n,[theme,tool,ms]] of scenes.entries()){
       await page.app('palco.options.theme='+JSON.stringify(theme)+";palco.emit('options',palco.options)");
-      await page.js("(()=>{const f=window[0];document.querySelector('#nome strong').textContent=f.eval('liThemes.nameOf(liTheme,\"pt\")');document.querySelector('#nome span').textContent=f.eval('liThemes.ids.indexOf(liTheme)+1')+' de 26'})()");
+      await page.js("(()=>{const f=window[0];document.querySelector('#nome strong').textContent=f.eval('liThemes.nameOf(liTheme,\"pt\")');document.querySelector('#nome span').textContent=f.eval('liThemes.ids.indexOf(liTheme)+1')+' de '+f.eval('liThemes.ids.length')})()");
       await page.wait(32);
       await lookup();
       [from,to,sceneStart]=[to,tool,now];

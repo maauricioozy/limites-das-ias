@@ -1,4 +1,4 @@
-// Os 26 visuais. O menu da pílula e a janela de ajustes usam esta mesma lista.
+// Os 37 visuais. O menu da pílula e a janela de ajustes usam esta mesma lista.
 // Cada desenho recebe a fração que resta (k) e o tempo desde o toque (t), sem imagem externa.
 const liThemes=(()=>{
   'use strict';
@@ -29,28 +29,45 @@ const liThemes=(()=>{
     ['chip','Chip','Dados no circuito','Chip','Data on the circuit'],
     ['escudo','Escudo','Campo de força','Shield','Force field'],
     ['neon','Neon','Cidade futurista','Neon','Futuristic city'],
-    ['prisma','Prisma','Vidro canelado','Prism','Fluted glass']
+    ['prisma','Prisma','Vidro canelado','Prism','Fluted glass'],
+    ['nanquim','Nanquim','Pincel e tinta','Ink','Brush and ink'],
+    ['voo','Voo','Janela nas nuvens','Flight','Window on clouds'],
+    ['perola','Pérola','Esfera que respira','Pearl','Breathing sphere'],
+    ['marmore','Mármore','Pedra viva e ouro','Marble','Stone and gold'],
+    ['seda','Seda','Cetim que ondula','Silk','Rippling satin'],
+    ['cromo','Cromo','Metal que escorre','Chrome','Flowing metal'],
+    ['orbita','Órbita','O sol nasce no espaço','Orbit','Sunrise in space'],
+    ['tempestade','Tempestade','Raio dentro da nuvem','Storm','Lightning in clouds'],
+    ['nevoa','Névoa','Montanhas em tinta','Mist','Ink mountains'],
+    ['calibre','Calibre','Relógio em porcelana','Caliber','Porcelain watch'],
+    ['dragao','Dragão','Fogo sob as escamas','Dragon','Fire under scales']
   ];
   const known=id=>list.some(row=>row[0]===id);
   const custom=id=>id!=='luar'&&id!=='mare'&&known(id);
   const swatches=new Map();
-  const samples={origami:0,giro:0,jardim:2,arcade:1,vitral:1,neve:0,vinil:1,lava:0,pisca:0,enfeite:1,quasar:0,foguete:1,donut:0,holograma:0,chip:1,escudo:2,neon:0,prisma:1};
+  const samples={origami:0,giro:0,jardim:2,arcade:1,vitral:1,neve:0,vinil:1,lava:0,pisca:0,enfeite:1,quasar:0,foguete:1,donut:0,holograma:0,chip:1,escudo:2,neon:0,prisma:1,nanquim:0,voo:1,perola:0,marmore:0,seda:1,cromo:0,orbita:1,tempestade:1,nevoa:0,calibre:0,dragao:0};
   function swatch(id){
     if(samples[id]===undefined)return '';
     if(!swatches.has(id)){
       const c=document.createElement('canvas');
-      const round=['giro','vinil','enfeite','quasar','donut'].includes(id);
+      const round=['giro','vinil','enfeite','quasar','donut','perola'].includes(id);
       [c.width,c.height]=round?[72,72]:id==='escudo'?[78,68]:[64,68];
       renderers[id](c.getContext('2d',{willReadFrequently:true}),c.width,c.height,samples[id],.65,0,.5,.5,0);
       swatches.set(id,'<img alt="" src="'+c.toDataURL()+'">');
     }
     return swatches.get(id);
   }
+  // Uma miniatura por vez depois da partida, para o menu abrir sem espera já no primeiro clique.
+  function aquece(){
+    const id=Object.keys(samples).find(id=>!swatches.has(id));
+    if(id){swatch(id);setTimeout(aquece,60)}
+  }
+  setTimeout(aquece,2500);
   const nameOf=(id,lang)=>(list.find(row=>row[0]===id)||list[0])[lang==='pt'?1:3];
   function options(lang,full=false){
     return list.map(row=>{
       const [name,note]=lang==='pt'?[row[1],row[2]]:[row[3],row[4]];
-      const text=full?'<span>'+name+'<span class="mode-sub">'+note+'</span></span>':name;
+      const text=full?'<span>'+name+'<span class="mode-sub">'+note+'</span></span>':'<span class="li-name">'+name+'</span>';
       return '<button type="button" data-theme="'+row[0]+'" aria-pressed="false"'+(full?' class="mode"':'')+'>'+
         '<i class="li-swatch" aria-hidden="true">'+swatch(row[0])+'</i>'+text+'</button>';
     }).join('');
@@ -3162,19 +3179,831 @@ const liThemes=(()=>{
     g.fillStyle = grad(g, 0, 0, 0, h, 'rgba(255,255,255,.42)', 'rgba(255,255,255,0)', 'rgba(255,255,255,0)', cor(tons.sombra, .1)); g.fillRect(0, 0, w, h);
   }
 
-  const renderers={aquario,ima,duna,aurora,soda,origami,giro,jardim,arcade,vitral,neve,vinil,lava,pisca,enfeite,quasar,foguete,donut,holograma,chip,escudo,neon,prisma};
-  // Um fundo estático por indicador. Só há novos quadros durante um gesto.
+  // Apoio dos temas vivos. O que não muda é pintado uma vez, e os materiais lisos são calculados ponto a ponto em baixa resolução.
+  const SENO = Float32Array.from({ length: 4096 }, (_, n) => Math.sin(n * tau / 4096));
+  const sn = a => SENO[(a * 651.8986469) & 4095];
+  // Tela auxiliar no mesmo modo da principal: nas miniaturas do menu, nada passa pela placa de vídeo.
+  const modo = g => ({ willReadFrequently: !!g.getContextAttributes().willReadFrequently });
+  function camada(mem, nome, g, w, h, pinta) {
+    if (!mem[nome]) {
+      const e = g.getTransform().a || 1, q = new OffscreenCanvas(Math.ceil(w * e), Math.ceil(h * e)), p = q.getContext('2d', modo(g));
+      p.scale(e, e); pinta(p); mem[nome] = q;
+    }
+    return mem[nome];
+  }
+  function malha(mem, nome, n, m) {
+    if (!mem[nome]) {
+      const q = new OffscreenCanvas(n, m), p = q.getContext('2d', { willReadFrequently: true });
+      mem[nome] = { q, p, d: p.createImageData(n, m), n, m };
+    }
+    return mem[nome];
+  }
+  // Ruído suave de L por C pontos, que emenda nas colunas.
+  function ruido(L, C, linhas, colunas, s) {
+    const r = new Float32Array(L * C), f = v => v * v * (3 - 2 * v), z = (a, b) => seed(s + a * 53.7 + (b % colunas) * 7.31);
+    for (let a = 0; a < L; a++) for (let b = 0; b < C; b++) {
+      const y = a * linhas / L, x = b * colunas / C, Y = y | 0, X = x | 0, u = f(x - X), v = f(y - Y);
+      r[a * C + b] = (z(Y, X) * (1 - u) + z(Y, X + 1) * u) * (1 - v) + (z(Y + 1, X) * (1 - u) + z(Y + 1, X + 1) * u) * v;
+    }
+    return r;
+  }
+
+  // Nanquim. Um círculo de pincel em papel branco. Os fios da tinta ondulam sozinhos e o arco é a cota.
+  function nanquim(g, w, h, i, k, t, x, y, power, vida = 0, mem = {}) {
+    const largo = w > 100, cota = limit(k), T = vida + 2 + i * 9.1;
+    const cx = largo ? w - 42 : w / 2, cy = h / 2, R = largo ? 26.5 : Math.min(w, h) / 2 - 6.6, S = largo ? 26 : 30, P = 54;
+    const vivo = power > 0 && t > 0 && t < 2.4, forca = vivo ? Math.min(1.3, power) : 0;
+    if (largo) {
+      // Papel com montanhas em aguada e uma névoa que atravessa o vale.
+      g.drawImage(camada(mem, 'papel', g, w, h, p => {
+        p.fillStyle = grad(p, 0, 0, w, h, '#ffffff', '#fdfcf9', '#f5f3ec'); p.fillRect(0, 0, w, h);
+        [[.62, 17, 30, .1, 4.1], [.8, 15, 42, .17, 8.6], [1, 12, 55, .27, 2.7]].forEach(([, alto, base, tom, s], m) => {
+          p.beginPath(); p.moveTo(0, h + 2);
+          for (let a = 0; a <= w; a++) {
+            const u = a / 234, e = suave((u - .12 - .05 * m) / .5);
+            p.lineTo(a, base + 10 - e * alto * (.75 + .6 * sn(u * 9.5 + s) + .32 * sn(u * 21 + s * 2.3) + .13 * sn(u * 47 + s * 4.1)));
+          }
+          p.lineTo(w, h + 2); p.closePath();
+          const f = p.createLinearGradient(0, base - alto, 0, base + 24); f.addColorStop(0, `rgba(24,26,34,${tom * 1.5})`); f.addColorStop(.4, `rgba(24,26,34,${tom * .8})`); f.addColorStop(1, 'rgba(24,26,34,0)'); p.fillStyle = f; p.fill();
+        });
+      }), 0, 0, w, h);
+      for (let n = 0; n < 3; n++) {
+        const X = ((T * (2.6 + n * 1.5) + n * 110) % (w + 160)) - 80, Y = 45 + n * 9; g.save(); g.translate(X, Y); g.scale(1, .16); const f = g.createRadialGradient(0, 0, 0, 0, 0, 74); f.addColorStop(0, 'rgba(255,255,255,.9)'); f.addColorStop(.5, 'rgba(255,255,255,.5)'); f.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = f; g.fillRect(-74, -74, 148, 148); g.restore();
+      }
+    }
+    if (cota <= 0) return;
+    const ini = -Math.PI / 2 + .02, total = cota * tau * .985, passo = suave(t / 1.15);
+    const jx = x * w, jy = y * h, sopro = forca * (1 - suave((t - .9) / 1.4)) * suave(t / .12);
+    const raio = (e, a) => R + 1.15 * sn(2 * a + T * .95 + e * 1.2) + .9 * sn(3 * a - T * .78 + e * 2.1) + .55 * sn(5 * a + T * .62 - e * 2.6);
+    const traco = (de, ate, alfa, solto) => {
+      for (let s = 0; s < S; s++) {
+        const e = s / (S - 1) * 2 - 1, z = seed(s * 1.37 + 4 + i), z2 = seed(s * 2.91 + 8 + i), a0 = Math.max(de, .012 * z), a1 = Math.min(ate, 1 - .17 * z * z * (cota < .1 ? .4 : 1));
+        if (a1 <= a0) continue;
+        const passos = Math.max(3, Math.ceil(P * (a1 - a0) * Math.max(.2, cota)));
+        g.beginPath();
+        for (let n = 0; n <= passos; n++) {
+          const p = a0 + (a1 - a0) * n / passos, a = ini + total * p, corpo = Math.min(1, .42 + p * total * 2.6) * (1 - .4 * p) * (1 + .2 * sn(p * total * 1.9 - T * 1.5));
+          let r = raio(e, a) + e * 4.4 * corpo + solto * (z - .5) * 9;
+          let X = cx + r * Math.cos(a), Y = cy + r * Math.sin(a);
+          if (sopro) { const dx = X - jx, dy = Y - jy, d = Math.hypot(dx, dy) + .01, f = sopro * 6.5 * Math.exp(-d * d / 220) * (.6 + .8 * z2); X += dx / d * f; Y += dy / d * f; }
+          n ? g.lineTo(X, Y) : g.moveTo(X, Y);
+        }
+        const miolo = 1 - Math.abs(e);
+        g.lineWidth = .45 + 1.5 * miolo * z2 + .5 * miolo; g.strokeStyle = `rgba(${14 + 26 * (1 - miolo)},${14 + 26 * (1 - miolo)},${19 + 28 * (1 - miolo)},${alfa * (.28 + .62 * miolo * (.5 + .5 * z))})`; g.stroke();
+      }
+    };
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    if (vivo && t < 1.6) {
+      const velho = 1 - suave(t / 1.25);
+      if (velho > .01) traco(passo, 1, velho, suave(t / 1.2));
+      traco(0, passo, 1, 0);
+      // Respingos que saem da ponta do pincel.
+      for (let n = 0; n < 9; n++) {
+        const p = .08 + n * .1, q = (t - 1.15 * p) / .75;
+        if (q <= 0 || q >= 1 || p > passo) continue;
+        const a = ini + total * p, r = R + 5 + 7 * q * (.5 + seed(n + 2)), s = (1 - q) * (.6 + 1.1 * seed(n * 7));
+        dot(g, cx + r * Math.cos(a + .1 * q), cy + r * Math.sin(a + .1 * q), s, '#121217');
+      }
+    } else traco(0, 1, 1, 0);
+    // Selo vermelho na ponta do traço.
+    const a = ini + total * (vivo && t < 1.6 ? passo : 1) + .02, r = R + .6 * sn(T * .7), X = cx + r * Math.cos(a), Y = cy + r * Math.sin(a), q = 2.7 + .25 * sn(T * 1.3);
+    dot(g, X, Y, q + .9, '#fffdf8'); dot(g, X, Y, q, '#d3301f');
+  }
+
+  // Voo. Janela de avião sobre um mar de nuvens que passa sem parar. A persiana desce com o que já foi gasto.
+  const CEUS = new Map();
+  function nuvens(i, faixa, esc, m) {
+    const nome = [i, faixa, esc, m.willReadFrequently].join();
+    if (CEUS.has(nome)) return CEUS.get(nome);
+    // Cada faixa é um banco de nuvens pintado em camadas macias, que emenda nas pontas. A passagem não tem fim.
+    const [larg, alto, raio, longe] = [[170, 20, 4.6, .5], [226, 36, 9, .2], [282, 54, 14, 0]][faixa], torres = [7, 5, 5][faixa];
+    const [luz, meio, sombra, ar] = [
+      [[255, 253, 247], [255, 231, 213], [231, 160, 160], [255, 228, 208]],
+      [[255, 255, 255], [226, 240, 255], [124, 170, 232], [228, 241, 255]],
+      [[255, 255, 254], [216, 247, 240], [92, 188, 194], [222, 248, 241]]
+    ][i];
+    const W = Math.round(larg * esc), H = Math.round(alto * esc), q = new OffscreenCanvas(W, H), p = q.getContext('2d', m);
+    p.scale(W / larg, H / alto);
+    const macio = (x, y, r, c, a) => {
+      for (const X of [x - larg, x, x + larg]) {
+        if (X + r < 0 || X - r > larg) continue;
+        const f = p.createRadialGradient(X, y, 0, X, y, r), m = mix(c, ar, longe); f.addColorStop(0, cor(m, a)); f.addColorStop(.58, cor(m, a)); f.addColorStop(.8, cor(m, a * .66)); f.addColorStop(1, cor(m, 0));
+        p.fillStyle = f; p.fillRect(X - r, y - r, 2 * r, 2 * r);
+      }
+    };
+    // Três passadas por plano: sombra inteira, meio-tom deslocado e a luz só no alto de cada tufo.
+    const pinta = tufos => {
+      for (const [x, y, r] of tufos) macio(x, y, r, mix(sombra, meio, .3), 1);
+      for (const [x, y, r] of tufos) macio(x - r * .1, y - r * .16, r * .9, meio, .95);
+      for (const [x, y, r] of tufos) macio(x - r * .2, y - r * .3, r * .62, luz, .92);
+    };
+    for (let f = 0; f < 3; f++) {
+      const tufos = [];
+      for (let c = 0; c < torres; c++) {
+        const x0 = (c + .5 * (f % 2) + .2 + .5 * seed(c * 2.7 + f * 6.1 + i * 3 + faixa)) * larg / torres, s = (.62 + .38 * seed(c * 3.9 + f * 2.3 + i + faixa * 4)) * [1, .84, .72][f], base = alto * [.62, .8, 1][f];
+        for (let n = 0; n < 11; n++) {
+          const u = (n + .5) / 11 * 2 - 1, z = seed(n * 1.7 + c * 5.3 + f * 7.9 + faixa), alt = Math.sqrt(1 - u * u * .92);
+          tufos.push([x0 + u * raio * 2.5 * s, base - alt * raio * 1.5 * s * (.75 + .35 * z), raio * s * (.38 + .34 * alt + .16 * z)]);
+        }
+        tufos.push([x0, base - raio * .3 * s, raio * 1.15 * s], [x0 - raio * 1.2 * s, base, raio * s], [x0 + raio * 1.2 * s, base, raio * s]);
+      }
+      tufos.sort((a, b) => a[1] - b[1]);
+      pinta(tufos);
+      // Bruma entre os planos.
+      p.fillStyle = grad(p, 0, alto * [.5, .72, .9][f], 0, alto, cor(ar, 0), cor(ar, [.8, .7, .5][f])); p.fillRect(0, alto * [.5, .72, .9][f], larg, alto);
+    }
+    p.fillStyle = grad(p, 0, alto * .8, 0, alto, cor(ar, 0), cor(ar)); p.fillRect(0, alto * .8, larg, alto);
+    CEUS.set(nome, q); return q;
+  }
+  function voo(g, w, h, i, k, t, x, y, power, vida = 0, mem = {}) {
+    const largo = w > 100, cota = limit(k), T = vida + 6 + i * 11, esc = g.getTransform().a || 1;
+    const vivo = power > 0 && t > 0 && t < 2.4, forca = vivo ? Math.min(1.3, power) * suave(t / .1) * (1 - suave((t - 1) / 1.4)) : 0;
+    const m = largo ? 0 : 4, jw = w - 2 * m, jh = h - 2 * m, raio = largo ? 0 : 25;
+    const [c0, c1, c2, sol, ar, cauda, sombraAsa] = [
+      [[148, 178, 226], [255, 212, 186], [255, 236, 206], [.62, .34], [255, 228, 208], [232, 112, 66], [190, 96, 90]],
+      [[92, 168, 244], [178, 220, 255], [232, 246, 255], [.36, .28], [228, 241, 255], [40, 98, 232], [60, 104, 176]],
+      [[82, 190, 204], [176, 236, 226], [236, 253, 244], [.55, .3], [222, 248, 241], [10, 158, 140], [30, 122, 130]]
+    ][i];
+    g.save(); g.beginPath(); g.roundRect(m, m, jw, jh, raio); g.clip();
+    const giro = forca * (largo ? .1 : .42) * Math.sin(t * 2.9) * Math.exp(-t * .55) * (x < .5 ? 1 : -1), treme = forca * 1.5 * Math.sin(t * 25) * Math.exp(-t * 1.6), balanco = .7 * sn(T * .8), corre = forca * 26 * Math.pow(Math.sin(Math.PI * Math.min(1, t / 2.4)), 2);
+    g.save(); g.translate(w / 2, h * .55); g.rotate(giro + .008 * sn(T * .37)); g.translate(-w / 2, -h * .55 + balanco + treme);
+    g.fillStyle = grad(g, 0, -8, 0, h * .66, cor(c0), cor(c1), cor(c2)); g.fillRect(-30, -30, w + 60, h + 60);
+    const sx = w * sol[0], sy = h * sol[1], f = g.createRadialGradient(sx, sy, 0, sx, sy, largo ? 60 : 34); f.addColorStop(0, 'rgba(255,255,248,.98)'); f.addColorStop(.13, 'rgba(255,253,238,.85)'); f.addColorStop(.4, `rgba(255,248,226,${.3 + .05 * sn(T * .9)})`); f.addColorStop(1, 'rgba(255,248,226,0)'); g.fillStyle = f; g.fillRect(-30, -30, w + 60, h + 60);
+    const faixa = (n, topo, vel) => {
+      const q = nuvens(i, n, esc, modo(g)), W = q.width / esc, H = q.height / esc, d = ((T * vel + corre * (.2 + .4 * n) + n * 41 + i * 23) % W + W) % W;
+      for (let a = -d - 30; a < w + 30; a += W) g.drawImage(q, a, topo, W + .02, H);
+      g.fillStyle = cor(ar); g.fillRect(-30, topo + H - .6, w + 60, h);
+    };
+    faixa(0, h * (largo ? .3 : .37), 1.5);
+    faixa(1, h * (largo ? .38 : .44), 3.6);
+    faixa(2, h * (largo ? .5 : .56), 7.2);
+    if (largo) {
+      // Asa, que sobe e desce de leve com o ar.
+      g.save(); g.translate(236, 66 + .8 * sn(T * .8) + forca * 2 * Math.sin(t * 9)); g.rotate(.012 * sn(T * .8 + .6));
+      const asa = new Path2D('M6 -15 L-74 -27 Q-79 -28.5 -82 -33.5 L-86.5 -41 Q-87.5 -43 -85 -42.8 L-82.5 -42.4 Q-80.5 -42 -79.4 -40 L-75.4 -33 Q-74 -31 -71 -30.6 L6 -21 Z');
+      g.save(); g.shadowColor = cor(sombraAsa, .5); g.shadowBlur = 5 * esc; g.shadowOffsetY = 3 * esc; g.fillStyle = '#fff'; g.fill(asa); g.restore();
+      g.fillStyle = grad(g, -40, -34, -36, -14, '#ffffff', '#eef2f8', '#aab8cd'); g.fill(asa);
+      g.save(); g.clip(asa); g.fillStyle = cor(cauda); g.beginPath(); g.moveTo(-90, -46); g.lineTo(-74, -46); g.lineTo(-74.5, -31); g.lineTo(-84, -34); g.closePath(); g.fill();
+      g.strokeStyle = '#8494ad80'; g.lineWidth = .5; g.beginPath(); g.moveTo(-68, -28); g.lineTo(6, -17.4); g.moveTo(-44, -27.4); g.lineTo(-45, -23); g.moveTo(-20, -24.4); g.lineTo(-21.5, -19); g.stroke();
+      g.fillStyle = '#ffffffb0'; g.beginPath(); g.moveTo(-72, -30.4); g.lineTo(6, -20.8); g.lineTo(6, -19.6); g.lineTo(-71, -29.4); g.closePath(); g.fill(); g.restore(); g.restore();
+    }
+    g.restore();
+    // Persiana.
+    const desce = jh * (1 - cota) + (cota < 1 && cota > 0 ? forca * 2.4 * Math.sin(t * 13) * Math.exp(-t * 1.2) : 0);
+    if (cota < 1) {
+      g.save(); g.shadowColor = '#0f234a66'; g.shadowBlur = 5 * esc; g.shadowOffsetY = 1.6 * esc;
+      g.fillStyle = grad(g, 0, m + desce - 26, 0, m + desce, '#ffffff', '#f3f5f9', '#e4e8f0'); g.fillRect(m - 3, m - 12, jw + 6, desce + 12); g.restore();
+      g.fillStyle = '#ffffff'; g.fillRect(m, m + desce - 3.4, jw, 1);
+      g.fillStyle = '#b9c2d2'; g.fillRect(m, m + desce - .7, jw, .7);
+      g.fillStyle = '#a9b4c6'; g.beginPath(); g.roundRect(w / 2 - 7, m + desce - 2.7, 14, 1.4, .7); g.fill();
+    }
+    // Vidro e moldura da cabine.
+    g.fillStyle = grad(g, 0, 0, w, h, 'rgba(255,255,255,.3)', 'rgba(255,255,255,0)', 'rgba(255,255,255,0)', 'rgba(255,255,255,.14)'); g.fillRect(0, 0, w, h);
+    g.restore();
+    if (!largo) {
+      g.beginPath(); g.roundRect(m, m, jw, jh, raio); g.lineWidth = 1.5; g.strokeStyle = '#7f8da63d'; g.stroke();
+      g.beginPath(); g.roundRect(m - 1.7, m - 1.7, jw + 3.4, jh + 3.4, raio + 1.7); g.lineWidth = 2.6; g.strokeStyle = grad(g, 0, 0, w * .4, h, '#dfe4ec', '#ffffff', '#ffffff'); g.stroke();
+      g.beginPath(); g.roundRect(.5, .5, w - 1, h - 1, raio + 3); g.lineWidth = .7; g.strokeStyle = '#8f9cb255'; g.stroke();
+    }
+  }
+
+  // Pérola. Uma branca, uma negra e uma prateada: vidro com madrepérola que circula sozinha. A altura dela é a cota.
+  function perola(g, w, h, i, k, t, x, y, power, vida = 0, mem = {}) {
+    const largo = w > 100, cota = limit(k), T = vida + 3 + i * 7.7, N = 50;
+    // Fio de luz, nácar claro, dobra, tom de fundo, vidro vazio, contorno, fundo do cartão e halo.
+    const [c0, c1, c2, c3, vazio, tinta, base, halo] = [
+      [[255, 255, 254], [240, 234, 229], [201, 189, 183], [247, 231, 225], [255, 254, 253], [98, 80, 73], [253, 252, 250], [236, 224, 216]],
+      [[166, 172, 188], [98, 103, 118], [42, 45, 56], [112, 110, 134], [27, 29, 36], [8, 9, 14], [250, 250, 252], [176, 181, 196]],
+      [[255, 255, 255], [214, 219, 223], [156, 164, 172], [218, 228, 227], [252, 253, 254], [52, 60, 68], [250, 251, 252], [202, 211, 217]]
+    ][i], furta = [12, 12, 11][i];
+    const vivo = power > 0 && t > 0 && t < 2.4, forca = vivo ? Math.min(1.3, power) * suave(t / .1) * (1 - suave((t - 1.5) / .9)) : 0;
+    const cx = largo ? w - 43 : w / 2, cy = h / 2, R = largo ? 31 : Math.min(w, h) / 2 - 3.4;
+    const px = largo ? (x * w - cx) / R : x * 2 - 1, py = y * 2 - 1;
+    if (!mem.geo) {
+      const G = mem.geo = { u: new Float32Array(N * N), v: new Float32Array(N * N), luz: new Float32Array(N * N), aro: new Float32Array(N * N) };
+      for (let b = 0, n = 0; b < N; b++) for (let a = 0; a < N; a++, n++) {
+        const u = (a + .5) / N * 2 - 1, v = (b + .5) / N * 2 - 1, r = u * u + v * v, z = Math.sqrt(Math.max(0, 1 - r)), q = 1 + .42 * (1 - z);
+        G.u[n] = u * q; G.v[n] = v * q; G.luz[n] = r > 1.2 ? -1 : .97 + .1 * (-.42 * u - .66 * v + .5 * z); G.aro[n] = Math.pow(1 - z, 2.6);
+      }
+    }
+    const G = mem.geo, M = malha(mem, 'fluido', N, N), D = M.d.data, linha = new Float32Array(N), nivel = 1 - 2 * cota;
+    const gira = forca * 2.6 * Math.sin(Math.min(1, t / 1.9) * Math.PI), borda = Math.min(1, 6 * Math.min(cota, 1 - cota));
+    for (let a = 0; a < N; a++) {
+      const u = (a + .5) / N * 2 - 1;
+      linha[a] = nivel + borda * (.03 * sn(u * 3 + T * 1.15) + .018 * sn(u * 5.7 - T * 1.6) + forca * (.2 * u * Math.sin(t * 7.4) * (px < 0 ? 1 : -1) + .05 * Math.sin(u * 7 - t * 13)));
+    }
+    for (let b = 0, n = 0; b < N; b++) {
+      const v = (b + .5) / N * 2 - 1;
+      for (let a = 0; a < N; a++, n++) {
+        const luz = G.luz[n], o = n * 4;
+        if (luz < 0) { D[o + 3] = 0; continue; }
+        const cheio = cota <= 0 ? 0 : cota >= 1 ? 1 : limit((v - linha[a]) * N * .5 + .5), aro = G.aro[n];
+        let r = vazio[0] - aro * 26, e = vazio[1] - aro * 24, f = vazio[2] - aro * 18;
+        if (cheio) {
+          let U = G.u[n], V = G.v[n];
+          if (gira) { const dx = U - px, dy = V - py, z = gira * Math.exp(-(dx * dx + dy * dy) * 1.9), s = Math.sin(z), c = Math.cos(z); U = px + dx * c - dy * s; V = py + dx * s + dy * c; }
+          const p = U * 1.35 + .95 * sn(V * 1.7 + T * .43) + .42 * sn(U * 1.9 - V * 2.4 + T * .33), q = V * 1.45 + .95 * sn(U * 1.6 - T * .37) + .42 * sn(p * 2.1 + T * .29);
+          const m = .5 + .5 * sn(p * 1.75 + q * .85), z = .5 + .5 * sn(q * 2.05 - p * .8 + T * .21);
+          let fio = 1 - Math.abs(sn(p * 1.9 - q * 1.55 + T * .17)); fio = fio * fio * (.45 + .55 * z);
+          const s = z * z * .85, d = fio * .92;
+          let A = c1[0] + (c2[0] - c1[0]) * m, B = c1[1] + (c2[1] - c1[1]) * m, C = c1[2] + (c2[2] - c1[2]) * m;
+          A += (c3[0] - A) * s; B += (c3[1] - B) * s; C += (c3[2] - C) * s;
+          A += (c0[0] - A) * d; B += (c0[1] - B) * d; C += (c0[2] - C) * d;
+          // Furta-cor de madrepérola, bem de leve.
+          const w = p * 2.3 + q * 1.3 + T * .11; A += furta * sn(w); B += furta * sn(w + 2.09); C += furta * sn(w + 4.19);
+          A += (tinta[0] - A) * aro * .2; B += (tinta[1] - B) * aro * .2; C += (tinta[2] - C) * aro * .2;
+          r += (A - r) * cheio; e += (B - e) * cheio; f += (C - f) * cheio;
+        }
+        D[o] = r * luz; D[o + 1] = e * luz; D[o + 2] = f * luz; D[o + 3] = 255;
+      }
+    }
+    M.p.putImageData(M.d, 0, 0);
+    if (largo) {
+      g.fillStyle = grad(g, 0, 0, w, h, cor(base), cor(base), cor(mix(base, halo, .3))); g.fillRect(0, 0, w, h);
+      const f = g.createRadialGradient(cx, cy + 8, R * .8, cx, cy + 8, R * 3.4); const z = .5 + .08 * sn(T * 1.05); f.addColorStop(0, cor(halo, z)); f.addColorStop(.35, cor(halo, z * .62)); f.addColorStop(.65, cor(halo, z * .2)); f.addColorStop(1, cor(halo, 0)); g.fillStyle = f; g.fillRect(0, 0, w, h);
+    }
+    // Halo que respira.
+    const sopro = .5 + .5 * sn(T * 1.05), H = R + 1.2 + 2.1 * sopro;
+    let f = g.createRadialGradient(cx, cy, R - 2, cx, cy, H + .01); f.addColorStop(0, cor(halo, .75)); f.addColorStop(1, cor(halo, 0)); dot(g, cx, cy, H, f);
+    g.save(); g.beginPath(); g.arc(cx, cy, R, 0, tau); g.clip();
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(M.q, cx - R, cy - R, 2 * R, 2 * R);
+    // Superfície do fluido, vista um pouco de cima.
+    if (cota > .015 && cota < .985) {
+      const Y = cy + nivel * R, c = Math.sqrt(Math.max(0, 1 - nivel * nivel)) * R, a = forca * .2 * Math.sin(t * 7.4) * (px < 0 ? 1 : -1);
+      g.save(); g.translate(cx, Y); g.rotate(a); g.beginPath(); g.ellipse(0, 0, c * .985, c * .135, 0, 0, tau);
+      const z = i === 1 ? .22 : 1; g.fillStyle = grad(g, -c, 0, c, 0, cor(mix(c1, c0, z), .95), cor(mix(c1, c0, z * .55), .85), cor(mix(c3, c0, z * .4), .95)); g.fill(); g.lineWidth = .9; g.strokeStyle = 'rgba(255,255,255,.95)'; g.stroke(); g.restore();
+    }
+    // Luz que atravessa o vidro e se junta embaixo.
+    const lx = cx + R * (.3 + .1 * sn(T * .5)), ly = cy + R * .62; f = g.createRadialGradient(lx, ly, 0, lx, ly, R * .62); f.addColorStop(0, `rgba(255,255,255,${.5 + .16 * sn(T * .8)})`); f.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = f; g.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+    f = g.createRadialGradient(cx, cy - R * .1, R * .72, cx, cy, R); f.addColorStop(0, cor(tinta, 0)); f.addColorStop(.8, cor(tinta, .07)); f.addColorStop(1, cor(tinta, .3)); g.fillStyle = f; g.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+    g.restore();
+    // Reflexos do vidro.
+    g.save(); g.translate(cx, cy); g.rotate(-.62); f = grad(g, 0, -R * .95, 0, -R * .5, `rgba(255,255,255,${i === 1 ? .5 : .96})`, `rgba(255,255,255,${i === 1 ? .03 : .1})`); g.beginPath(); g.ellipse(0, -R * .74, R * .43, R * .17, 0, 0, tau); g.fillStyle = f; g.fill(); g.restore();
+    g.beginPath(); g.arc(cx, cy, R - 1.3, .28, 1.75); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1.3; g.lineCap = 'round'; g.stroke();
+    g.beginPath(); g.arc(cx, cy, R - .3, 0, tau); g.strokeStyle = cor(tinta, .34); g.lineWidth = .6; g.stroke();
+  }
+
+  // Mármore. Pedra branca sobre pedra negra, com um fio de ouro na divisa. Os veios correm como líquido.
+  function marmore(g, w, h, i, k, t, x, y, power, vida = 0, mem = {}) {
+    const largo = w > 100, cota = limit(k), T = vida * .8 + 5 + i * 8.3, L = largo ? 150 : 66, C = largo ? 48 : 70;
+    const vivo = power > 0 && t > 0 && t < 2.4, forca = vivo ? Math.min(1.3, power) * suave(t / .1) * (1 - suave((t - 1.2) / 1.2)) : 0;
+    if (!mem.r1) { mem.r1 = ruido(64, 64, 5, 5, 11 + i); mem.r2 = ruido(64, 64, 11, 11, 47 + i); }
+    const A = mem.r1, B = mem.r2, M = malha(mem, 'pedra', L, C), D = M.d.data, e = largo ? 1 / 74 : 1 / 70, prop = w * e, px = x * prop, py = y * h * e;
+    if (mem.larga !== w) {
+      // Perto dos números a pedra fica mais lisa. O mapa é fixo, então basta calcular uma vez.
+      mem.larga = w; mem.liso = new Float32Array(L * C); mem.cai = Float32Array.from({ length: 257 }, (_, n) => Math.exp(-n / 32));
+      for (let n = 0; n < L * C; n++) {
+        const u = (n % L + .5) / L * prop - .5, v = (Math.floor(n / L) + .5) / C * h * e;
+        mem.liso[n] = largo ? 1 - .92 * Math.exp(-u * u * 1.9 - (v - .5) * (v - .5) * 3.2) : 1 - .76 * Math.exp(-u * u * 3.6 - (v - .47) * (v - .47) * 4.8);
+      }
+    }
+    const liso = mem.liso, cai = mem.cai;
+    const am = (r, a, b) => { const X = a & 63, Y = b & 63, fx = a - Math.floor(a), fy = b - Math.floor(b), X1 = (X + 1) & 63, Y1 = (Y + 1) & 63, p = r[Y * 64 + X], q = r[Y1 * 64 + X]; return p + (r[Y * 64 + X1] - p) * fx + ((q + (r[Y1 * 64 + X1] - q) * fx) - (p + (r[Y * 64 + X1] - p) * fx)) * fy; };
+    const f1 = mem.f1 ||= new Float32Array(L), d1 = mem.d1 ||= new Float32Array(L);
+    const folga = Math.min(1, 5 * Math.min(cota, 1 - cota)), volta = prop + 2.6, luzX = (T * .34) % volta - 1;
+    for (let b = 0, n = 0; b < C; b++) {
+      const v = (b + .5) / C * h * e;
+      let fa = 0, da = 0;
+      for (let a = 0; a < L; a++, n += 4) {
+        let u = (a + .5) / L * prop, V = v;
+        if (forca) { const dx = u - px, dy = v - py, z = forca * 2.2 * Math.sin(Math.min(1, t / 2) * Math.PI) * Math.exp(-(dx * dx + dy * dy) * 7), s = Math.sin(z), c = Math.cos(z); u = px + dx * c - dy * s; V = py + dx * s + dy * c; }
+        // Coordenadas na diagonal da pedra: os veios correm compridos e se ramificam.
+        const ao = u * .8 + V * .6, tr = V * .8 - u * .6;
+        const qx = am(A, 200 + u * 15 + T * .8, 200 + V * 15) - .5, qy = am(A, 231 + u * 15, 217 + V * 15 - T * .7) - .5, qz = am(B, 220 + u * 24 - T * .5, 209 + V * 24) - .5;
+        const f = am(A, 206 + ao * 7 + qx * 11 + T * .35, 203 + tr * 21 + qy * 13 + qz * 3.4) - .5, d = am(B, 240 + ao * 9 + qy * 9, 211 + tr * 30 + qx * 15 + qz * 3 + T * .3) - .5;
+        const calma = liso[n >> 2], nuvem = qx + qy;
+        // A largura do veio acompanha a inclinação do ruído. Sem isso, o traço fino sai pontilhado.
+        const forte = limit(.35 + 2.2 * (qx - qy + .12)), sf = a && b ? Math.abs(f - fa) + Math.abs(f - f1[a]) : 0, sd = a && b ? Math.abs(d - da) + Math.abs(d - d1[a]) : 0;
+        f1[a] = fa = f; d1[a] = da = d;
+        const kf = 15 - 6 * forte, ef = Math.max(1, sf * kf * 1.3), ed = Math.max(1, sd * 19.5), v0 = limit(1 - Math.abs(f) * kf / ef), f0 = limit(1 - Math.abs(d) * 15 / ed), rv = Math.sqrt(v0), rf = Math.sqrt(f0);
+        const veio = v0 * (rv + (1 - rv) * Math.min(1, ef - 1)) * forte / Math.sqrt(ef), fino = f0 * (rf + (1 - rf) * Math.min(1, ed - 1)) * limit(.5 + 2 * qz) * .7 / ed;
+        // Brilho do polimento, que atravessa a pedra.
+        const q0 = (u + v * .5 - luzX) * 3.4, q2 = q0 * q0, sol = q2 < 8 ? cai[q2 * 32 | 0] : 0;
+        const pos = largo ? u / prop : 1 - v / (h * e), onda = folga * (.035 * sn((largo ? v * 5 : u * 4.4) + T * 1.1) + .05 * qx);
+        const dist = cota <= 0 ? 1 : cota >= 1 ? -1 : pos - cota + onda, larga = (largo ? .009 : .024) * (.3 + .7 * calma), preto = limit(dist / (larga * .7) + .5), ouro = cota <= 0 || cota >= 1 ? 0 : limit(1.5 - Math.abs(dist) / larga);
+        const m = limit(veio + fino) * calma;
+        const cinza = limit(.2 - nuvem) * .66 * calma * calma + limit(1 - Math.abs(f) * 4.5) * .55 * forte * calma;
+        let R0 = 250 + 5 * sol - 26 * cinza - 118 * m, G0 = 249 + 6 * sol - 24 * cinza - 114 * m, B0 = 247 + 8 * sol - 19 * cinza - 102 * m;
+        const dou = limit(fino * 2.2 - veio) * limit(.5 + 3 * qx) * calma * calma * calma;
+        R0 += (212 - R0) * dou; G0 += (164 - G0) * dou; B0 += (84 - B0) * dou;
+        const P = 11 + 9 * limit(.5 + nuvem) + 13 * sol + 200 * limit(m * (.65 + .5 * m));
+        R0 += (P - R0) * preto; G0 += (P - G0) * preto; B0 += (P + 3 - B0) * preto;
+        if (ouro) { const z = .5 + .5 * sn((largo ? v * 9 : u * 7) - T * 2.6), r = 176 + 79 * z, s = 122 + 108 * z, q = 46 + 122 * z * z; R0 += (r - R0) * ouro; G0 += (s - G0) * ouro; B0 += (q - B0) * ouro; }
+        D[n] = R0; D[n + 1] = G0; D[n + 2] = B0; D[n + 3] = 255;
+      }
+    }
+    M.p.putImageData(M.d, 0, 0);
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(M.q, 0, 0, w, h);
+  }
+
+  // Seda e Cromo são um material só na pílula inteira: cada célula lê o próprio lugar e a cor das vizinhas, e as emendas somem. Na miniatura do menu entram as três cores, sem medidor.
+  const FAMILIA = { claude: 0, codex: 1, antigravity: 2 };
+  function vizinhanca(g, i, largo) {
+    const c = !largo && g.canvas.parentElement, de = n => n?.classList?.contains('li-unit') ? FAMILIA[n.dataset.p] ?? 1 : i;
+    return c?.classList?.contains('li-unit') ? [c.offsetLeft / 72, c.offsetTop / 72, de(c.previousElementSibling), de(c.nextElementSibling), !!c.nextElementSibling && c.nextElementSibling.offsetTop === c.offsetTop || !!c.previousElementSibling && c.previousElementSibling.offsetTop === c.offsetTop] : [0, 1, 0, 2, false, true];
+  }
+  // A onda do clique morre antes de chegar na célula vizinha.
+  const margem = c => suave(Math.min(c, 1 - c) / .3);
+  // Medidor fino embaixo do número. A ponta acende e respira.
+  function medidor(g, w, h, cota, trilho, cheio, brilho, T) {
+    const l = 40, a = (w - l) / 2, b = h - 14.5, e = 3.4, f = cota > 0 ? Math.max(e, l * cota) : 0;
+    g.beginPath(); g.roundRect(a, b, l, e, e / 2); g.fillStyle = trilho; g.fill();
+    if (!f) return;
+    g.beginPath(); g.roundRect(a, b, f, e, e / 2); g.fillStyle = cheio; g.fill();
+    const s = ((T * .22) % 1.6) * l; g.save(); g.clip(); g.fillStyle = grad(g, a + s - 12, 0, a + s + 2, 0, cor(brilho, 0), cor(brilho, .6), cor(brilho, 0)); g.fillRect(a + s - 12, b, 14, e); g.restore();
+  }
+
+  // Seda. Um só tecido de cetim atravessa a pílula inteira e ondula sem parar. A cor passa de uma célula para a outra e enfraquece com o gasto.
+  // Por ferramenta: luz da crista, cor viva, cor funda e cor de apoio.
+  const TINTAS = [
+    [255, 238, 224, 255, 178, 138, 240, 112, 118, 255, 146, 182],
+    [234, 240, 255, 152, 186, 255, 100, 112, 238, 192, 158, 255],
+    [226, 253, 246, 124, 228, 208, 30, 166, 180, 124, 204, 252]
+  ];
+  const FIO = Float32Array.from({ length: 1025 }, (_, n) => Math.exp(-n / 102.4));
+  function seda(g, w, h, i, k, t, x, y, power, vida = 0, mem = {}) {
+    const largo = w > 100, cota = limit(k), T = vida * .62 + 4, L = largo ? 170 : 84, C = Math.round(L * h / w), e = w / L / 72, alto = h / 72, comp = w / 72, [ox, oy, antes, depois, deitada, mini] = vizinhanca(g, i, largo);
+    const eu = TINTAS[i], ant = TINTAS[antes], dep = TINTAS[depois], tom = mem.tom ||= new Float32Array(12);
+    const vivo = power > 0 && t > 0 && t < 2.4, forca = vivo ? Math.min(1.3, power) * suave(t / .12) * (1 - suave((t - 1.1) / 1.3)) : 0;
+    const M = malha(mem, 'pano', L, C), D = M.d.data, px = x * comp, py = y * alto, P = mem.dobraA ||= new Float32Array(L + 1), Q = mem.dobraB ||= new Float32Array(L + 1), F = 1.15 / 72 / e, proprio = .3 + .7 * Math.pow(cota, .7);
+    const dA = (X, Y) => 1.02 * X + .8 * Y + .4 * sn(Y * 1.9 - X * 1.2 + T * .55) + .17 * sn(X * 3.3 + Y * 1.3 - T * .74) - T * .085;
+    const dB = (X, Y) => .7 * X - 1.25 * Y + .32 * sn(X * 2.3 + Y * 1.1 + T * .62) + .19 * sn(Y * 3.1 - X * 1.7 - T * .5) + T * .1;
+    let misto = true;
+    for (let b = -1, n = 0; b < C; b++) {
+      const v = (b + .5) * e; let pe = 0, qe = 0;
+      for (let a = -1; a < L; a++) {
+        const u = (a + .5) * e; let X = u + ox, Y = v + oy, onda = 0;
+        if (forca) { const dx = u - px, dy = v - py, r = Math.sqrt(dx * dx + dy * dy) + .001, z = r - t * .95; onda = forca * .13 * Math.exp(-z * z * 26) * (largo ? 1 : margem(deitada ? u / comp : v / alto)); X += dx / r * onda; Y += dy / r * onda; }
+        // Duas camadas de pano. Cada dobra nasce clara na crista e escurece até entrar debaixo da próxima.
+        const p = dA(X, Y), q = dB(X, Y), o = a + 1, wp = Math.max(.02, (Math.abs(p - pe) + Math.abs(p - P[o])) * F), wq = Math.max(.02, (Math.abs(q - qe) + Math.abs(q - Q[o])) * F);
+        pe = P[o] = p; qe = Q[o] = q; if (a < 0 || b < 0) continue;
+        const fp = p - Math.floor(p), fq = q - Math.floor(q), ep = Math.min(1, fp / wp), eq = Math.min(1, fq / wq);
+        const s = limit(.64 * ep * (1 - fp) + .4 * eq * (1 - fq)), crista = FIO[fp * 1024 | 0] * ep + .55 * FIO[fq * 1024 | 0] * eq, brilho = .5 + .5 * sn(p * 3.1 + q * 2 + T * .3), lado = limit(.5 + .6 * sn(X * 1.5 - Y * 1.2 + T * .4)), f = 1 - s;
+        let R = 255 - 30 * f * f - 6 * f, G = 255 - 31 * f * f - 7 * f, B = 255 - 17 * f * f - 2 * f, tinta;
+        let ma = 0, md = 0;
+        if (largo) { const z = cota <= 0 ? 0 : cota >= 1 ? 1 : limit(.5 + 5 * (cota * comp - u + .05 * (s - .5) + .05 * sn(Y * 5 + T * 1.4))); tinta = z * z * (3 - 2 * z); }
+        else {
+          // Perto da emenda a cor caminha até o meio do caminho entre as duas vizinhas.
+          const c = deitada ? u / comp : v / alto, torto = .16 * (s - .5) + .07 * sn((deitada ? Y : X) * 4 + T * .5), za = limit(1 - c / .42), zd = limit(1 - (1 - c) / .42);
+          ma = antes === i ? 0 : .5 * za * za * (3 - 2 * za); md = depois === i ? 0 : .5 * zd * zd * (3 - 2 * zd); const j = Math.max(antes === i ? 0 : za, depois === i ? 0 : zd);
+          tinta = proprio + (.8 - proprio) * j * j; if (ma) ma = limit(ma + torto * za * (1 - za)); if (md) md = limit(md + torto * zd * (1 - zd));
+        }
+        if (tinta) {
+          if (ma || md) { misto = true; const z = 1 - ma - md; for (let c = 0; c < 12; c++) tom[c] = eu[c] * z + ant[c] * ma + dep[c] * md; } else if (misto) { misto = false; tom.set(eu); }
+          const z = f * f * .72, l = s * s * .9;
+          let A = tom[3] + (tom[9] - tom[3]) * lado, E = tom[4] + (tom[10] - tom[4]) * lado, N = tom[5] + (tom[11] - tom[5]) * lado;
+          A += (tom[6] - A) * z; E += (tom[7] - E) * z; N += (tom[8] - N) * z; A += (tom[0] - A) * l; E += (tom[1] - E) * l; N += (tom[2] - N) * l;
+          R += (A - R) * tinta; G += (E - G) * tinta; B += (N - B) * tinta;
+        }
+        const c = limit(crista * .6 * (.5 + .5 * brilho) + onda * 2.6); R += (255 - R) * c; G += (255 - G) * c; B += (255 - B) * c;
+        D[n] = R; D[n + 1] = G; D[n + 2] = B; D[n + 3] = 255; n += 4;
+      }
+    }
+    M.p.putImageData(M.d, 0, 0);
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(M.q, 0, 0, w, h);
+    if (!largo && !mini) medidor(g, w, h, cota, 'rgba(28,21,51,.16)', '#1c1533', [150, 132, 214], T);
+  }
+
+  // Cromo. Metal líquido em vidro preto. O reflexo vem de uma faixa de luz pronta, lida um pouco fora de lugar em cada cor: é daí que sai o furta-cor.
+  const REFLEXO = (() => {
+    const pontos = [[0, .5], [.1, .14], [.2, .04], [.29, .3], [.36, .94], [.42, 1], [.49, .42], [.55, .06], [.61, .03], [.68, .34], [.74, .98], [.8, 1], [.87, .44], [.94, .16], [1, .3]], r = new Float32Array(1024);
+    for (let n = 0, m = 0; n < 1024; n++) { const s = n / 1023; while (s > pontos[m + 1][0]) m++; const [a, p] = pontos[m], [b, q] = pontos[m + 1], z = (s - a) / (b - a); r[n] = p + (q - p) * z * z * (3 - 2 * z); }
+    return r;
+  })();
+  const METAIS = [[1.03, .985, .955], [.94, .98, 1.05], [.94, 1.02, 1]];
+  function cromo(g, w, h, i, k, t, x, y, power, vida = 0, mem = {}) {
+    const largo = w > 100, cota = limit(k), T = vida * .6 + 3, L = largo ? 176 : 96, C = Math.round(L * h / w), e = w / L / 72, alto = h / 72, comp = w / 72, [ox, oy, antes, depois, deitada, mini] = vizinhanca(g, i, largo);
+    const eu = METAIS[i], ant = METAIS[antes], dep = METAIS[depois], cx = comp / 2, cy = alto / 2, proprio = .42 + .58 * Math.pow(cota, .7);
+    const vivo = power > 0 && t > 0 && t < 2.4, forca = vivo ? Math.min(1.3, power) * suave(t / .12) * (1 - suave((t - 1.1) / 1.3)) : 0;
+    const M = malha(mem, 'metal', L, C), D = M.d.data, px = x * comp, py = y * alto;
+    // A inclinação do líquido sai da derivada exata das ondas, e não da diferença entre pontos: assim o reflexo fica liso, sem grão.
+    for (let b = 0, n = 0; b < C; b++) {
+      const v = (b + .5) * e, Y = v + oy;
+      for (let a = 0; a < L; a++, n += 4) {
+        const u = (a + .5) * e, X = u + ox;
+        const a1 = Y * 1.9 + T * .5, a2 = X * 2.7 - Y * 2.1 + T * .71, b1 = X * 1.7 - T * .43, p = X * 1.25 + .6 * sn(a1) + .2 * sn(a2), c2 = .54 * sn(a2 + 1.5708), px1 = 1.25 + c2, py1 = 1.14 * sn(a1 + 1.5708) - c2 * .7778;
+        const b2 = Y * 2.5 + p * 1.3 - T * .6, q = Y * 1.15 + .6 * sn(b1) + .2 * sn(b2), d2 = .2 * sn(b2 + 1.5708), qx1 = 1.02 * sn(b1 + 1.5708) + d2 * 1.3 * px1, qy1 = 1.15 + d2 * (2.5 + 1.3 * py1);
+        const c1 = sn(p * 2.1 + q * 1.1 + T * .3 + 1.5708), c3 = .55 * sn(q * 2.6 - p * 1.2 - T * .36 + 1.5708);
+        let gx = c1 * (2.1 * px1 + 1.1 * qx1) + c3 * (2.6 * qx1 - 1.2 * px1), gy = c1 * (2.1 * py1 + 1.1 * qy1) + c3 * (2.6 * qy1 - 1.2 * py1);
+        if (forca) { const dx = u - px, dy = v - py, r = Math.sqrt(dx * dx + dy * dy) + .001, z = r - t * .9, f = forca * 6 * Math.exp(-z * z * 15) * Math.cos(z * 9) * (largo ? 1 : margem(deitada ? u / comp : v / alto)); gx += dx / r * f; gy += dy / r * f; }
+        const r = gy * .17 + gx * .09, o = limit(.5 + .72 * r / (1 + Math.abs(r))) * 983 + 20, fuga = 9;
+        const U = largo ? (u - .66) / 1.25 : (u - cx) / .4, V = largo ? (v - cy) / .56 : (v - cy) / .37, calma = 1 - .8 * Math.exp(-(U * U + V * V) * .95);
+        let ma = 0, md = 0, luz;
+        if (largo) { const z = cota <= 0 ? 0 : cota >= 1 ? 1 : limit(.5 + 7 * (cota * comp - u + .03 * sn(v * 6 + T * 1.7))); luz = .13 + .87 * z * z * (3 - 2 * z); }
+        else { const c = deitada ? u / comp : v / alto, za = antes === i ? 0 : limit(1 - c / .42), zd = depois === i ? 0 : limit(1 - (1 - c) / .42), j = Math.max(za, zd); ma = .5 * za * za * (3 - 2 * za); md = .5 * zd * zd * (3 - 2 * zd); luz = proprio + (.7 - proprio) * j * j; }
+        luz *= calma * 240;
+        const A = REFLEXO[o - fuga | 0] * (eu[0] + (ant[0] - eu[0]) * ma + (dep[0] - eu[0]) * md), E = REFLEXO[o | 0] * (eu[1] + (ant[1] - eu[1]) * ma + (dep[1] - eu[1]) * md), F = REFLEXO[o + fuga | 0] * (eu[2] + (ant[2] - eu[2]) * ma + (dep[2] - eu[2]) * md);
+        D[n] = 12 + A * luz; D[n + 1] = 12 + E * luz; D[n + 2] = 16 + F * luz; D[n + 3] = 255;
+      }
+    }
+    M.p.putImageData(M.d, 0, 0);
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(M.q, 0, 0, w, h);
+    if (!largo && !mini) medidor(g, w, h, cota, 'rgba(255,255,255,.26)', '#ffffff', [138, 150, 178], T);
+  }
+
+  // Cenas. Órbita, Tempestade, Névoa, Calibre e Dragão pintam um quadro só na pílula inteira, e cada célula mostra a parte dela.
+  function cena(g, w, h, largo) {
+    const c = !largo && g.canvas.parentElement, un = n => n?.classList?.contains('li-unit');
+    if (!un(c)) return [0, 0, w, h, false, !largo];
+    let a = c, b = c; while (un(a.previousElementSibling)) a = a.previousElementSibling; while (un(b.nextElementSibling)) b = b.nextElementSibling;
+    return [c.offsetLeft - a.offsetLeft, c.offsetTop - a.offsetTop, b.offsetLeft + b.offsetWidth - a.offsetLeft, b.offsetTop + b.offsetHeight - a.offsetTop, a !== b && a.offsetTop === b.offsetTop, false];
+  }
+  // O que já foi gasto perde a luz. No cartão, da ponta da cota em diante. Na pílula, no miolo da célula, sem marcar a emenda.
+  function veu(g, w, h, cota, c, a, largo, deitada) {
+    if (cota >= 1) return;
+    if (largo) { const X = cota * w; g.fillStyle = grad(g, X - 8, 0, X + 8, 0, cor(c, 0), cor(c, a * .5), cor(c, a)); g.fillRect(X - 8, 0, w - X + 8, h); return; }
+    const f = a * .62 * (1 - Math.pow(cota, .7)); g.fillStyle = grad(g, 0, 0, deitada ? w : 0, deitada ? 0 : h, cor(c, 0), cor(c, f), cor(c, f), cor(c, 0)); g.fillRect(0, 0, w, h);
+  }
+  // Fundo calmo atrás do número, para ler de relance.
+  function calmaria(g, w, h, c, a, largo) {
+    g.save(); g.translate(largo ? 56 : w / 2, h * (largo ? .52 : .46)); g.scale(largo ? 78 : 40, largo ? 40 : 34);
+    const f = g.createRadialGradient(0, 0, 0, 0, 0, 1); f.addColorStop(0, cor(c, a)); f.addColorStop(.5, cor(c, a * .72)); f.addColorStop(1, cor(c, 0)); g.fillStyle = f; g.fillRect(-1, -1, 2, 2); g.restore();
+  }
+  const QUEDA = Float32Array.from({ length: 1025 }, (_, n) => n < 1024 ? Math.exp(-n / 128) : 0), cai = v => QUEDA[v >= 8 ? 1024 : v * 128 | 0];
+  // Textura de tufos, que emenda nos quatro lados. Guarda a altura e o lado que pega luz.
+  let TUFOS;
+  function tufos() {
+    if (TUFOS) return TUFOS;
+    const N = 128, H = new Float32Array(N * N); let soma = 0;
+    for (let o = 0, q = 4, f = 1; o < 5; o++, q *= 2, f *= .52) {
+      const G = Float32Array.from({ length: q * q }, (_, n) => seed(n * 1.37 + o * 91.7 + 3.1)), s = q / N; soma += f;
+      for (let b = 0, n = 0; b < N; b++) {
+        const Y = b * s | 0, v = suave(b * s - Y), l = Y * q, m = (Y + 1) % q * q;
+        for (let a = 0; a < N; a++, n++) { const X = a * s | 0, u = suave(a * s - X), Z = (X + 1) % q, r = (G[l + X] * (1 - u) + G[l + Z] * u) * (1 - v) + (G[m + X] * (1 - u) + G[m + Z] * u) * v; H[n] += f * Math.min(1, Math.abs(2 * r - 1) * 1.6); }
+      }
+    }
+    TUFOS = new Float32Array(N * N * 2);
+    for (let b = 0, n = 0; b < N; b++) for (let a = 0; a < N; a++, n++) { TUFOS[n * 2] = H[n] / soma; TUFOS[n * 2 + 1] = (H[n] - H[((b - 3) & 127) * N + ((a + 2) & 127)]) / soma; }
+    return TUFOS;
+  }
+
+  // Órbita. A borda do planeta vista do espaço. O sol nasce atrás dela, e as cidades passam lá embaixo.
+  let LUZES;
+  function luzes() {
+    if (LUZES) return LUZES;
+    LUZES = new Float32Array(128 * 128);
+    for (let c = 0; c < 15; c++) {
+      const X = seed(c * 3.7 + 1) * 128, Y = seed(c * 5.9 + 2) * 128, r = 3 + 8 * seed(c * 2.3);
+      for (let n = 0; n < 46; n++) { const a = seed(n * 1.9 + c * 7.7) * tau, d = r * Math.pow(seed(n * 2.7 + c * 4.1), 1.4), x = X + d * Math.cos(a) * 1.3 & 127, y = Y + d * Math.sin(a) & 127; LUZES[y * 128 + x] = Math.max(LUZES[y * 128 + x], (1 - d / r * .6) * (.35 + .65 * seed(n * 3.3 + c))); }
+      // Estradas que ligam uma cidade à seguinte.
+      const Z = seed(c * 3.7 + 4.7) * 128 - X, V = seed(c * 5.9 + 7.9) * 128 - Y;
+      for (let n = 0; n < 60; n++) { const u = n / 60, x = X + Z * u + 3 * Math.sin(u * 7 + c) & 127, y = Y + V * u + 3 * Math.cos(u * 5 + c) & 127; if (seed(n * 5.1 + c * 3) > .55) LUZES[y * 128 + x] = Math.max(LUZES[y * 128 + x], .26); }
+    }
+    const B = new Float32Array(LUZES.length); for (let n = 0; n < B.length; n++) { const v = LUZES[n]; if (!v) continue; const y = n >> 7, x = n & 127; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) B[((y + b) & 127) << 7 | (x + a) & 127] += v * Math.exp(-(a * a + b * b) * .9) * (a || b ? .5 : 1); }
+    LUZES = B.map(v => Math.min(1.15, v)); return LUZES;
+  }
+  const ARES = [[[255, 132, 70], [255, 206, 160]], [[62, 124, 255], [170, 214, 255]], [[36, 190, 190], [176, 250, 236]]];
+  function orbita(g, w, h, i, k, t, x, y, power, vida = 0, mem = {}) {
+    const largo = w > 100, cota = limit(k), T = vida + 5, [ox, oy, W, H, deitada, mini] = cena(g, w, h, largo), plano = largo || deitada;
+    const vivo = power > 0 && t > 0 && t < 2.4, forca = vivo ? Math.min(1.3, power) * suave(t / .1) * (1 - suave((t - .5) / 1.8)) : 0;
+    const R = plano ? 520 : mini ? 88 : 150, cx = plano ? W * .5 : W * .22, cy = (plano ? H * .7 : mini ? H * .5 : H > h * 1.5 ? h * Math.max(1, Math.floor(H / h / 2 + .2)) - 1 : H * .84) + R;
+    const L = Math.round(w * (largo ? .9 : 1.12)), C = Math.round(L * h / w), e = w / L, M = malha(mem, 'orbe', L, C), D = M.d.data, nu = tufos(), ci = luzes(), chave = [ox, oy, W, H].join();
+    // A geometria não muda: distância até a borda e o ponto do chão que cada pixel enxerga.
+    if (mem.lugar !== chave) {
+      mem.lugar = chave; const q = mem.geo = new Float32Array(L * C * 3);
+      for (let b = 0, n = 0; b < C; b++) for (let a = 0; a < L; a++, n += 3) { const X = (a + .5) * e + ox - cx, Y = (b + .5) * e + oy - cy, r = Math.sqrt(X * X + Y * Y); q[n] = r - R; const fundo = Math.max(0, R - r), f = 34 / (34 + fundo); q[n + 1] = X * (.62 + .9 * f) + 640; q[n + 2] = 1280 - (.6 * fundo + 58 * Math.log(1 + fundo / 34)) * (plano ? 1.3 : 1); }
+    }
+    const ar = ARES[largo ? i : 1], [f0, f1, f2] = ar[0], [l0, l1, l2] = ar[1], xs = largo ? 8 + (w - 16) * cota : W * (.68 + .2 * sn(T * .21)), as = Math.asin((xs - cx) / (R + 1)), Sx = cx + (R + 1) * Math.sin(as) - ox, Sy = cy - (R + 1) * Math.cos(as) - oy + .8 * sn(T * .21), I = (.86 + .14 * sn(T * .33)) * (largo && !cota ? .25 : 1) + forca * .3, geo = mem.geo, anda = T * 6.5;
+    for (let b = 0, n = 0, m = 0; b < C; b++) {
+      const Y = (b + .5) * e - Sy, fio = cai(Math.abs(Y) / 1.1) * .55 * I;
+      for (let a = 0; a < L; a++, n += 4, m += 3) {
+        const X = (a + .5) * e - Sx, q = X * X + Y * Y, perto = 1 / (1 + q / 1500), d = geo[m]; let A, E, F;
+        if (d > 0) {
+          const s = cai(d / 1.5) * (.34 + 1.1 * perto * I), v = cai(d / (5 + 9 * perto)) * (.16 + .95 * perto * I), o = perto * perto * perto * v;
+          A = 4 + f0 * v + l0 * s + 150 * o; E = 6 + f1 * v + l1 * s + 70 * o; F = 13 + f2 * v + l2 * s;
+        } else {
+          const D2 = -d, s = cai(D2 / 3) * (.3 + 1 * perto * I), U = geo[m + 1], V = geo[m + 2] - anda, U2 = U * .8 + 31, V2 = V * .8, x0 = Math.floor(U2), y0 = Math.floor(V2), fu = U2 - x0, fv = V2 - y0, z0 = (y0 & 127) << 7, z1 = (y0 + 1 & 127) << 7, x1 = x0 + 1 & 127, x2 = x0 & 127;
+          const c = (nu[(z0 | x2) * 2] * (1 - fu) + nu[(z0 | x1) * 2] * fu) * (1 - fv) + (nu[(z1 | x2) * 2] * (1 - fu) + nu[(z1 | x1) * 2] * fu) * fv, nuv = Math.max(0, c - .3) * 1.9, dia = .13 + .95 * perto * perto * I * cai(D2 / 46), noite = Math.max(0, 1 - dia * 1.6) * (1 - .75 * Math.min(1, nuv)) * Math.min(1, D2 / 7), cid = ((ci[z0 | x2] * (1 - fu) + ci[z0 | x1] * fu) * (1 - fv) + (ci[z1 | x2] * (1 - fu) + ci[z1 | x1] * fu) * fv) * noite;
+          A = 5 + 12 * dia + nuv * dia * 200 + 255 * cid + f0 * s * .8 + l0 * s * .3; E = 8 + 30 * dia + nuv * dia * 212 + 186 * cid + f1 * s * .8 + l1 * s * .3; F = 17 + 66 * dia + nuv * dia * 235 + 96 * cid + f2 * s * .8 + l2 * s * .3;
+        }
+        const S = I * (1.15 * cai(q / 16) + .42 / (1 + q / 42)) + fio / (1 + Math.abs(X) / 13);
+        D[n] = A + 255 * S; D[n + 1] = E + 238 * S; D[n + 2] = F + 212 * S; D[n + 3] = 255;
+      }
+    }
+    M.p.putImageData(M.d, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'low'; g.drawImage(M.q, 0, 0, w, h);
+    const estrelas = (p, viva) => {
+      for (let n = 0, q = Math.round(W * H / 190); n < q; n++) {
+        if ((n % 4 === 0) !== viva) continue;
+        const X = seed(n * 2.31 + 4) * W, Y = seed(n * 3.77 + 9) * H, d = Math.hypot(X - cx, Y - cy) - R; if (d < 5 || X < ox - 1 || X > ox + w || Y < oy - 1 || Y > oy + h) continue;
+        const m = seed(n * 7.3), a = (viva ? .55 + .45 * sn(T * (1 + 2.4 * m) + n) : .2 + .6 * m) * Math.min(1, d / 26); dot(p, X - ox, Y - oy, (viva ? .55 : .35) + .55 * m * m, `rgba(235,242,255,${a.toFixed(3)})`);
+      }
+    };
+    g.drawImage(camada(mem, 'fixas' + chave, g, w, h, p => estrelas(p, false)), 0, 0, w, h); estrelas(g, true);
+    // De tempos em tempos, e em todo clique, uma estrela cadente risca o céu.
+    const riscos = [], PE = 5.2, ne = Math.floor(T / PE), ue = (T - ne * PE) / 1.1; if (ue < 1 && !mini) riscos.push([ue, W * (.05 + .5 * seed(ne * 3.3)) - ox, H * (plano ? .1 : .05) + (cy - R) * .4 * seed(ne * 5.7) - oy, .85]); if (vivo && t < .9) riscos.push([t / .9, x * w - 12, y * h - 22, Math.min(1, power)]);
+    for (const [u, x0, y0, f] of riscos) { const X = x0 + u * 74, Y = y0 + u * 30, a = f * Math.sin(Math.PI * u); g.strokeStyle = grad(g, X - 26, Y - 10.5, X, Y, 'rgba(255,255,255,0)', `rgba(255,255,255,${a.toFixed(3)})`); g.lineWidth = 1.3; g.lineCap = 'round'; g.beginPath(); g.moveTo(X - 26, Y - 10.5); g.lineTo(X, Y); g.stroke(); }
+    calmaria(g, w, h, [4, 6, 13], .5, largo); veu(g, w, h, largo && cota ? Math.min(1, cota + .055) : cota, [4, 6, 13], .72, largo, deitada);
+    if (!largo && !mini) medidor(g, w, h, cota, 'rgba(255,255,255,.26)', '#ffffff', [120, 160, 230], T);
+  }
+
+  // Tempestade. A torre de nuvens ao entardecer, a chuva embaixo dela e o raio que cai no mar.
+  const raso = (W, H) => W > H * 1.4, BANCOS = new Map(), RELEVOS = new Map();
+  // Largura, altura, raio do tufo, torres, luz, meio-tom e sombra de cada banco, do mais longe ao mais perto.
+  const MASSAS = [
+    [190, 72, 11, 4, [255, 214, 178], [226, 128, 122], [104, 66, 112]],
+    [230, 92, 15, 4, [255, 188, 160], [176, 98, 126], [66, 48, 96]],
+    [260, 96, 17, 4, [232, 150, 158], [104, 76, 132], [40, 36, 76]],
+    [290, 92, 18, 5, [150, 124, 182], [58, 52, 100], [18, 19, 42]]
+  ];
+  function banco(n, m) {
+    const nome = n + ':' + m.willReadFrequently; if (BANCOS.has(nome)) return BANCOS.get(nome);
+    if (!RELEVOS.has(n)) RELEVOS.set(n, relevo(n));
+    const { W, H, cor, brasa } = RELEVOS.get(n), tela = d => { const q = new OffscreenCanvas(W, H); q.getContext('2d', m).putImageData(d, 0, 0); return q; }, o = { larg: MASSAS[n][0], alto: MASSAS[n][1], e: W / MASSAS[n][0], cor: tela(cor), brasa: tela(brasa) };
+    BANCOS.set(nome, o); return o;
+  }
+  function relevo(n) {
+    const e = 1.4, [larg, alto, raio, torres, luz, meio, sombra] = MASSAS[n], W = Math.round(larg * e), H = Math.round(alto * e), chao = alto - 16, bolas = [];
+    // Couve-flor: cada bola grande carrega bolas médias, e cada média carrega as pequenas.
+    const cresce = (x, y, r, z, nivel, s) => {
+      bolas.push([x, y, r, z]); if (nivel > 1) return;
+      const q = nivel ? 6 : 9; for (let c = 0; c < q; c++) { const a = -Math.PI * (c + .15 + .7 * seed(s + c * 1.7)) / q, p = r * (.62 + .3 * seed(s + c * 2.9)); cresce(x + p * Math.cos(a) * 1.1, y + p * Math.sin(a) * .95, r * (.4 + .2 * seed(s + c * 4.3)), z + r * .55 * seed(s + c * 5.9), nivel + 1, s * 1.7 + c * 13.1); }
+    };
+    for (let c = 0; c < torres; c++) {
+      const x = (c + .3 + .4 * seed(n * 7.1 + c * 3.3)) * larg / torres, a = .55 + .45 * seed(n * 3.7 + c * 5.1);
+      cresce(x, chao - raio * .5, raio * 1.12, 0, 0, n * 31 + c * 7.7); cresce(x - raio * 1.15, chao, raio * .85, 2, 0, n * 17 + c * 9.1); cresce(x + raio * 1.2, chao, raio * .9, 1, 0, n * 23 + c * 4.9);
+      cresce(x + raio * .3 * (seed(c + n) - .5), chao - raio * (.7 + 1.15 * a), raio * .82 * a + 2, 3, 0, n * 11 + c * 6.3);
+    }
+    let Z = new Float32Array(W * H).fill(-14), A = new Float32Array(W * H); const N = new Float32Array(W * H * 3), nu = tufos();
+    for (const [x, y, r, z] of bolas) for (const X of [x - larg, x, x + larg]) {
+      if (X + r < 0 || X - r > larg) continue;
+      const a0 = Math.max(0, Math.floor((X - r) * e)), a1 = Math.min(W, Math.ceil((X + r) * e)), b0 = Math.max(0, Math.floor((y - r) * e)), b1 = Math.min(H, Math.ceil((y + r) * e));
+      for (let b = b0; b < b1; b++) for (let a = a0; a < a1; a++) {
+        const dx = (a + .5) / e - X, dy = (b + .5) / e - y, q = r * r - dx * dx - dy * dy; if (q <= 0) continue;
+        const p = b * W + a, s = Math.sqrt(q), v = z + s; A[p] = Math.max(A[p], Math.min(1, (r - Math.sqrt(dx * dx + dy * dy)) * .8));
+        if (v > Z[p]) Z[p] = v;
+      }
+    }
+    // O vapor não tem quina: o relevo recebe um grão fino, é amaciado, e só então ganha luz.
+    for (let b = 0, k = 0; b < H; b++) for (let a = 0; a < W; a++, k++) if (A[k]) Z[k] += 7 * nu[(((b / e * 2.1 | 0) & 127) << 7 | (a / W * 128 * Math.round(larg / 64) | 0) & 127) * 2];
+    const macia = (F, r) => { for (const [d, n1, n2] of [[1, W, H], [W, H, W]]) { const S = new Float32Array(F.length); for (let l = 0; l < n2; l++) { const o = d === 1 ? l * W : l, em = c => F[o + (d === 1 ? (c + n1) % n1 : Math.max(0, Math.min(n1 - 1, c))) * d]; let v = 0; for (let c = -r; c <= r; c++) v += em(c); for (let c = 0; c < n1; c++) { S[o + c * d] = v / (2 * r + 1); v += em(c + r + 1) - em(c - r); } } F = S; } return F; };
+    const fino = Math.max(1, Math.round(.9 * e)); Z = macia(macia(Z, fino), fino); A = macia(A, Math.max(1, Math.round(.5 * e))); const G = macia(macia(Z, Math.round(4 * e)), Math.round(4 * e));
+    for (let b = 0, k = 0; b < H; b++) for (let a = 0; a < W; a++, k++) {
+      const l = b * W, dx = (F, m) => (F[l + (a + 1) % W] - F[l + (a + W - 1) % W]) * e * m, dy = (F, m) => (F[Math.min(H - 1, b + 1) * W + a] - F[Math.max(0, b - 1) * W + a]) * e * m, nx = -dx(Z, .3) - dx(G, .55), ny = -dy(Z, .3) - dy(G, .55), q = 1 / Math.sqrt(1 + nx * nx + ny * ny);
+      N[k * 3] = nx * q; N[k * 3 + 1] = ny * q; N[k * 3 + 2] = q;
+    }
+    const tela = pinta => { const d = new ImageData(W, H); for (let b = 0, k = 0; b < H; b++) for (let a = 0; a < W; a++, k++) pinta(d.data, k * 4, k, b / e); return d; };
+    const fim = v => 1 - suave((v - chao) / (alto - chao));
+    return {
+      W, H,
+      cor: tela((d, q, k, v) => {
+        const cheio = v > chao ? 1 : A[k], l = limit(-.5 * N[k * 3] - .68 * N[k * 3 + 1] + .42 * N[k * 3 + 2]) * (v > chao ? 1 - (v - chao) / 5 : 1), topo = limit(1.15 - v / chao * .95), c = mix(mix(sombra, meio, suave(l * 1.5)), luz, limit(l * l * l * 1.5 * (.25 + topo)));
+        d[q] = c[0]; d[q + 1] = c[1]; d[q + 2] = c[2]; d[q + 3] = 255 * cheio * fim(v);
+      }),
+      // A mesma nuvem acesa por dentro, para o clarão do raio.
+      brasa: tela((d, q, k, v) => { const cheio = v > chao ? 1 : A[k], l = v > chao ? .5 : .3 + .7 * Math.pow(N[k * 3 + 2], 1.5); d[q] = 196 + 59 * l; d[q + 1] = 186 + 66 * l; d[q + 2] = 255; d[q + 3] = 255 * cheio * fim(v) * l; })
+    };
+  }
+  function tempestade(g, w, h, i, k, t, x, y, power, vida = 0, mem = {}) {
+    const largo = w > 100, cota = limit(k), T = vida + 7, [ox, oy, W, H, deitada, mini] = cena(g, w, h, largo), deita = raso(W, H), esc = g.getTransform().a || 1, m = modo(g);
+    const vivo = power > 0 && t > 0 && t < 2.4, mar = H * (deita ? .9 : .945), teto = H * (deita ? .6 : .64);
+    // Cada raio tem hora, lugar e força próprios, sempre os mesmos para o mesmo instante. Acende duas vezes e se apaga devagar.
+    const pisca = v => v < 0 || v > 1.9 ? 0 : Math.min(1, v / .05) * (.75 * Math.exp(-v * 9) + (v > .2 ? .85 * Math.min(1, (v - .2) / .06) * Math.exp(-(v - .2) * 3.2) : 0));
+    const raios = [], P = 5.6; for (let n = Math.floor(T / P) - 1; n <= Math.floor(T / P); n++) { const v = T - n * P - 2.4 * seed(n * 3.1), f = pisca(v) * (.7 + .3 * seed(n * 5.3)); if (f > .004) raios.push([largo ? 8 + (w - 16) * cota : W * (.22 + .56 * seed(n * 7.9 + 2)), f, n, v]); }
+    if (vivo) { const f = pisca(t) * Math.min(1.2, power); if (f > .004) raios.push([x * w + ox, f, 77 + Math.round(x * 9), t]); }
+    if (mini) raios.push([W * .6, .8, 5, .1]);
+    const clarao = raios.reduce((s, r) => s + r[1], 0);
+    g.save(); g.beginPath(); g.rect(0, 0, w, h); g.clip(); g.translate(-ox, -oy);
+    const [q0, q1] = largo ? [[[255, 150, 104], [122, 62, 110]], [[150, 158, 255], [70, 62, 140]], [[120, 226, 214], [40, 92, 124]]][i] : [[255, 152, 112], [118, 62, 112]];
+    g.fillStyle = grad(g, 0, 0, 0, mar, '#20204a', cor(mix([32, 32, 74], q1, .55)), cor(q1), cor(mix(q1, q0, .3)), cor(q0)); g.fillRect(ox, oy, w, h);
+    const escala = deita ? .8 : mini ? .62 : 1, bases = deita ? [.42, .5, .58, .66] : mini ? [.4, .52, .62, .7] : [.3, .44, .57, .68];
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'low';
+    for (let n = 0; n < 4; n++) {
+      const b = banco(n, m), L = b.larg * escala, A = b.alto * escala, Y = bases[n] * H + 16 * escala - A + .8 * sn(T * .3 + n); if (Y > oy + h || Y + A < oy) continue;
+      const X = -((T * (1.7 + n * 2.1) + n * 47) % L), z = b.e / escala, y0 = Math.max(Y, oy - 1), y1 = Math.min(Y + A, oy + h + 1),
+        // Só o pedaço que aparece nesta célula vai para a tela.
+        poe = (p, q, dx, dy) => { for (let c = X; c < ox + w; c += L) { const x0 = Math.max(c, ox - 1), x1 = Math.min(c + L, ox + w + 1); if (x1 > x0) p.drawImage(q, (x0 - c) * z, (y0 - Y) * z, (x1 - x0) * z, (y1 - y0) * z, x0 - dx, y0 - dy, x1 - x0, y1 - y0); } };
+      poe(g, b.cor, 0, 0);
+      if (clarao > .01) {
+        const q = mem.luz ||= new OffscreenCanvas(Math.ceil(w * esc), Math.ceil(h * esc)), p = mem.luzp ||= q.getContext('2d', m);
+        p.setTransform(1, 0, 0, 1, 0, 0); p.globalCompositeOperation = 'copy'; p.fillStyle = 'rgba(0,0,0,0)'; p.fillRect(0, 0, 1, 1); p.scale(esc, esc);
+        for (const [rx, f, s] of raios) { const fy = H * (deita ? .4 : .34 + .26 * seed(s * 1.9)) - oy, r = deita ? 64 : 74, z = p.createRadialGradient(rx - ox, fy, 0, rx - ox, fy, r); p.globalCompositeOperation = 'lighter'; z.addColorStop(0, `rgba(255,255,255,${limit(f * (1.25 - n * .1)).toFixed(3)})`); z.addColorStop(.4, `rgba(255,255,255,${limit(f * .7).toFixed(3)})`); z.addColorStop(1, 'rgba(255,255,255,0)'); p.fillStyle = z; p.fillRect(0, 0, w, h); }
+        // O clarão entra só onde há nuvem: o banco aceso recorta a mancha de luz.
+        const q2 = mem.nuv ||= new OffscreenCanvas(q.width, q.height), p2 = mem.nuvp ||= q2.getContext('2d', m);
+        p2.setTransform(1, 0, 0, 1, 0, 0); p2.globalCompositeOperation = 'source-over'; p2.clearRect(0, 0, q.width, q.height); p2.scale(esc, esc); poe(p2, b.brasa, ox, oy); p2.globalCompositeOperation = 'destination-in'; p2.setTransform(1, 0, 0, 1, 0, 0); p2.drawImage(q, 0, 0);
+        g.drawImage(q2, ox, oy, w, h);
+      }
+    }
+    // Chuva: cortina macia e riscos finos, da base da nuvem até o mar.
+    if (oy + h > teto) {
+      g.fillStyle = grad(g, 0, teto - 6, 0, mar, 'rgba(22,22,50,0)', 'rgba(22,22,50,.72)', 'rgba(34,28,62,.42)', 'rgba(60,36,70,.12)'); g.fillRect(ox, teto - 6, w, mar - teto + 6);
+      const D = mar - teto + 4; g.beginPath(); for (let n = 0, q = Math.round(W * .62); n < q; n++) { const v = (seed(n * 3.7) + T * (1.5 + .7 * seed(n * 5.1))) % 1, X = seed(n * 2.3) * (W + 14) - v * 7, Y = teto - 4 + v * D; g.moveTo(X, Y); g.lineTo(X - .9, Math.min(mar, Y + 7)); }
+      g.strokeStyle = `rgba(206,210,255,${(.24 + .3 * limit(clarao)).toFixed(3)})`; g.lineWidth = .55; g.stroke();
+      g.fillStyle = grad(g, 0, mar, 0, H, cor(mix(q0, [30, 22, 52], .55)), '#141330', '#0b0b1d'); g.fillRect(ox, mar, w, H - mar + 1);
+    }
+    g.lineJoin = 'round'; g.lineCap = 'round';
+    for (const [rx, f, n, v] of raios) {
+      const a = Math.min(1, f * 1.9 - .22); if (a <= 0 || v > .8) continue;
+      const D = mar - teto + 12, tr = new Path2D(), passos = deita ? 8 : 12, solta = []; let px = rx + (seed(n * 1.3) - .5) * (deita ? 14 : 22), py = teto - 12; tr.moveTo(px, py);
+      for (let c = 1; c <= passos; c++) { const u = c / passos; px += (seed(n * 2.7 + c * 1.9) - .5) * (deita ? 8 : 10) + (rx - px) * u * .5; py += D / passos; tr.lineTo(px, py); if (c === 3 || c === 6) solta.push([px, py, seed(n + c) > .5 ? 1 : -1]); }
+      for (const [X, Y, l] of solta) { let gx = X, gy = Y; tr.moveTo(gx, gy); for (let c = 0; c < 4; c++) { gx += l * (2 + 4 * seed(n * 3.3 + c + Y)); gy += 2.5 + 2.5 * seed(n + c); tr.lineTo(gx, gy); } }
+      halo(g, px, mar, deita ? 26 : 34, [206, 190, 255], a * .8);
+      for (const [c, l, f] of [['150,130,255', 5.5, .26], ['206,196,255', 2.4, .6], ['255,255,255', 1, 1]]) { g.strokeStyle = `rgba(${c},${(a * f).toFixed(3)})`; g.lineWidth = l; g.stroke(tr); }
+      g.fillStyle = `rgba(226,214,255,${(a * .5).toFixed(3)})`; for (let c = 0; c < 4; c++) g.fillRect(px - 5 + c, mar + 1.5 + c * 2.4, 10 - c * 2, .9);
+    }
+    g.restore();
+    calmaria(g, w, h, [18, 16, 40], .56, largo); veu(g, w, h, cota, [12, 12, 28], .74, largo, deitada);
+    if (!largo && !mini) medidor(g, w, h, cota, 'rgba(255,255,255,.3)', '#ffffff', [190, 160, 235], T);
+  }
+
+  // As pétalas são carimbos prontos, mais leves que refazer a forma a cada quadro.
+  const PETALAS = {};
+  function petalas(g) {
+    const jeito = modo(g), chave = String(jeito.willReadFrequently);
+    return PETALAS[chave] ||= ['rgba(222,84,62,.82)', 'rgba(240,142,120,.85)'].map(cor => {
+      const c = document.createElement('canvas'); c.width = 16; c.height = 24; const p = c.getContext('2d', jeito);
+      p.scale(4, 4); p.translate(2, 3); p.fillStyle = cor; p.beginPath(); p.moveTo(0, -2.1); p.quadraticCurveTo(2, -.5, 0, 2.1); p.quadraticCurveTo(-2, -.5, 0, -2.1); p.fill(); return c;
+    });
+  }
+  // Névoa. Pintura de montanhas em nanquim, com o sol vermelho, a bruma que passa e um bando de pássaros.
+  const SERRAS = new Map(), GIRO = 280;
+  function serra(n, alto) {
+    const nome = n + ':' + alto; if (SERRAS.has(nome)) return SERRAS.get(nome);
+    const pico = v => { v -= Math.floor(v); return 1 - Math.abs(2 * v - 1); }, p = new Path2D(); p.moveTo(-2, 400);
+    for (let X = -2; X <= GIRO + 300; X += .8) {
+      const u = X / GIRO, v = .56 * Math.pow(pico(u * (3 + n % 2) + seed(n * 3.1)), 1.7) + .27 * Math.pow(pico(u * 7 + seed(n * 5.7) + .06 * Math.sin(u * tau * 4)), 1.35) + .12 * pico(u * 17 + seed(n * 2.3)) + .05 * pico(u * 43 + seed(n * 9.1));
+      p.lineTo(X, -v * alto);
+    }
+    p.lineTo(GIRO + 300, 400); p.closePath(); SERRAS.set(nome, p); return p;
+  }
+  function nevoa(g, w, h, i, k, t, x, y, power, vida = 0, mem = {}) {
+    const largo = w > 100, cota = limit(k), T = vida + 9, [ox, oy, W, H, deitada, mini] = cena(g, w, h, largo), deita = raso(W, H), alta = !deita && !mini;
+    const vivo = power > 0 && t > 0 && t < 2.4, forca = vivo ? Math.min(1.3, power) * suave(t / .15) * (1 - suave((t - .7) / 1.6)) : 0, papel = [248, 247, 244];
+    g.save(); g.beginPath(); g.rect(0, 0, w, h); g.clip(); g.translate(-ox, -oy);
+    g.fillStyle = grad(g, 0, 0, 0, H, '#f1f0ed', '#faf9f6', '#f4f3f0'); g.fillRect(ox, oy, w, h);
+    const sol = alta && H > h * 1.5, sx = W * (deita ? .8 : .7), sy = (sol ? h * .97 : H * .36) + 2 * sn(T * .12) - forca * 3, sr = alta ? 14.5 : 13;
+    halo(g, sx, sy, sr * 3.1, [226, 74, 48], .2 + .1 * forca); dot(g, sx, sy, sr, '#da4630');
+    const N = alta ? 6 : 4, bruma = (Y, r, a, v, s) => { const L = W + r * 2.6, X = ((s * L + T * v) % L + L) % L - r * 1.3; g.save(); g.translate(X, Y); g.scale(1, .24); const f = g.createRadialGradient(0, 0, 0, 0, 0, r); f.addColorStop(0, cor(papel, a)); f.addColorStop(.55, cor(papel, a * .7)); f.addColorStop(1, cor(papel, 0)); g.fillStyle = f; g.fillRect(-r, -r, 2 * r, 2 * r); g.restore(); };
+    for (let n = 0; n < N; n++) {
+      const u = n / (N - 1), alto = (alta ? 38 : 30) * (.82 + .4 * seed(n * 4.3 + 1)), base = sol ? h * 1.42 + (H * 1.1 - h * 1.42) * u : H * (.66 + .5 * u), cimo = base - alto, tinta = [mix([176, 180, 188], [30, 33, 42], Math.pow(u, .75))][0], anda = (T * (1.2 + 3.6 * u) + seed(n * 7.7) * GIRO + forca * 5 * (1 + u)) % GIRO;
+      if (cimo > oy + h || base + 34 < oy) continue;
+      g.fillStyle = grad(g, 0, cimo, 0, base + (alta ? 12 : 18), cor(tinta), cor(mix(tinta, papel, .34)), cor(mix(tinta, papel, .82)), cor(papel));
+      g.save(); g.translate(-anda, base); g.translate(0, 0); const s = g.fillStyle; g.fillStyle = grad(g, 0, -alto, 0, alta ? 12 : 18, cor(tinta), cor(mix(tinta, papel, .34)), cor(mix(tinta, papel, .82)), cor(papel)); g.fill(serra(n, alto)); g.restore();
+      bruma(base - 3, 40 + 26 * seed(n * 3.9), .85, 2.2 + 2.6 * u, seed(n * 6.1)); bruma(base - 12, 30 + 14 * seed(n * 2.9), .55, -1.6 - 1.4 * u, seed(n * 8.3));
+    }
+    // Pétalas vermelhas descem devagar. No clique, uma rajada solta outras a partir do ponto tocado.
+    const petala = (X, Y, volta, abre, n, a = 1) => { g.save(); g.translate(X, Y); g.rotate(volta); g.scale(1, .35 + .6 * Math.abs(abre)); g.globalAlpha = a; g.drawImage(petalas(g)[n % 3 ? 0 : 1], -2, -3, 4, 6); g.restore(); };
+    for (let n = 0, q = deita ? 7 : alta ? 8 : 3; n < q; n++) { const v = (seed(n * 4.9) + T * (.028 + .02 * seed(n * 2.1))) % 1; petala(((seed(n * 7.7) + v * .5) % 1.1) * W + 5 * sn(T * .7 + n * 2), v * (H + 12) - 6, T * (.5 + .5 * seed(n)) + n, sn(T * .9 + n * 1.3), n); }
+    if (vivo) for (let n = 0; n < 11; n++) { const u = 1 - Math.exp(-t * 2.2), l = x < .5 ? 1 : -1, r = 14 + 40 * seed(n * 3.9), a = -1.5 + 2.6 * seed(n * 5.3); petala(x * w + ox + l * r * Math.cos(a) * u + 2 * Math.sin(t * 4 + n), y * h + oy + r * Math.sin(a) * u + 9 * t * t * (.5 + seed(n)), t * (3 + 3 * seed(n)) + n, Math.sin(t * 5 + n * 1.3), n, Math.min(1, power) * suave(t / .12) * (1 - suave((t - .9) / 1.3))); }
+    // O bando cruza a pintura, some e volta.
+    const vp = 19, vv = ((T + 4) % vp) / vp, bx = -26 + (W + 60) * vv * 1.25, by = H * (alta ? .1 : .16) + 5 * Math.sin(vv * 5);
+    g.strokeStyle = 'rgba(38,40,46,.8)'; g.lineWidth = .85; g.lineCap = 'round'; g.lineJoin = 'round';
+    for (let n = 0; n < 6; n++) { const X = bx - Math.ceil(n / 2) * 5.4, Y = by + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * 3.1 + 1.4 * sn(T * 1.3 + n), a = 1.5 * Math.sin(T * 6.5 + n * 1.7) - .7; g.beginPath(); g.moveTo(X - 2.7, Y + a); g.quadraticCurveTo(X - 1, Y - .4, X, Y + .5); g.quadraticCurveTo(X + 1, Y - .4, X + 2.7, Y + a); g.stroke(); }
+    g.restore();
+    calmaria(g, w, h, papel, .7, largo); veu(g, w, h, cota, papel, .9, largo, deitada);
+    if (!largo && !mini) medidor(g, w, h, cota, 'rgba(28,30,36,.16)', '#1d1f25', [218, 70, 48], T);
+  }
+
+  // Calibre. O coração de um relógio em porcelana branca. As rodas engrenam de verdade, dente com dente, e o balanço respira.
+  const PECAS = new Map(), PASSO = 1.62, METAL = { p: ['#ffffff', '#eceff4'], c: ['#f3c6a4', '#d18a5e'], a: ['#b4c8f0', '#6c8bd0'], v: ['#a9dfd2', '#4fae9c'], o: ['#f1ddab', '#cfa95c'] };
+  function peca(N, metal, esc, m) {
+    const nome = [N, metal, esc, m.willReadFrequently].join(); if (PECAS.has(nome)) return PECAS.get(nome);
+    const r = N * PASSO / 2, B = Math.ceil(r + 6), forma = new Path2D(), dente = tau / N;
+    for (let n = 0; n < N; n++) { const a = n * dente; for (const [f, q] of [[-.3, -1.15], [-.17, 1.02], [.17, 1.02], [.3, -1.15]]) forma.lineTo((r + q) * Math.cos(a + f * dente), (r + q) * Math.sin(a + f * dente)); }
+    forma.closePath();
+    // Janelas entre os raios da roda.
+    const aro = r - 4.6, cubo = Math.max(3.4, r * .24), nr = r > 24 ? 6 : r > 15 ? 5 : r > 11 ? 4 : 0;
+    for (let n = 0; n < nr; n++) { const a = n * tau / nr, f = tau / nr / 2 - .1 - 1.1 / aro, q = tau / nr / 2 - 1.5 / cubo * .62; if (q <= .05) continue; forma.moveTo(aro * Math.cos(a - f), aro * Math.sin(a - f)); forma.arc(0, 0, aro, a - f, a + f); forma.arc(0, 0, cubo + 1.4, a + q, a - q, true); forma.closePath(); }
+    const tela = f => { const q = new OffscreenCanvas(Math.ceil(2 * B * esc), Math.ceil(2 * B * esc)), p = q.getContext('2d', m); p.scale(esc, esc); p.translate(B, B); f(p); return q; };
+    const lisa = c => tela(p => { p.fillStyle = c; p.fill(forma, 'evenodd'); });
+    const pinta = (p, c, d) => { const f = p.createRadialGradient(0, 0, 0, 0, 0, r + 1); f.addColorStop(0, c); f.addColorStop(.7, c); f.addColorStop(.86, d); f.addColorStop(1, c); p.fillStyle = f; p.fill(forma, 'evenodd'); };
+    const vulto = (p, b, a) => { p.save(); p.globalAlpha = a; p.shadowColor = '#2a3350'; p.shadowBlur = b * esc; p.shadowOffsetX = 4000; p.translate(-4000 / esc, 0); p.fillStyle = '#000'; p.fill(forma, 'evenodd'); p.restore(); };
+    const [claro, escuro] = METAL[metal], o = {
+      r, B, fio: lisa(metal === 'p' ? '#a9b1c0' : '#5b4a48'), sombra: tela(p => vulto(p, 5, 1)),
+      corpo: tela(p => { p.strokeStyle = '#ffffff'; p.lineWidth = .9; p.lineJoin = 'round'; p.stroke(forma); pinta(p, claro, escuro); }),
+      longe: tela(p => { vulto(p, 3.5, .5); pinta(p, claro, escuro); })
+    };
+    PECAS.set(nome, o); return o;
+  }
+  // Cada roda sai da anterior: dentes, direção do encontro (em graus) e metal.
+  const TREM = [[44, 0, 'p'], [18, 38, 'c'], [30, 102, 'p'], [12, 152, 'o'], [40, 84, 'p'], [16, 36, 'a'], [36, 104, 'p']];
+  function calibre(g, w, h, i, k, t, x, y, power, vida = 0, mem = {}) {
+    const largo = w > 100, cota = limit(k), [ox, oy, W, H, deitada, mini] = cena(g, w, h, largo), deita = raso(W, H), esc = Math.min(1.4, g.getTransform().a || 1), m = modo(g);
+    const q = mem.mesa ||= new OffscreenCanvas(Math.ceil(w * esc), Math.ceil(h * esc)), p = mem.mesap ||= q.getContext('2d', m);
+    const vivo = power > 0 && t > 0 && t < 2.4, forca = vivo ? Math.min(1.3, power) * Math.sin(Math.PI * suave(t / 2.4)) * 1.5 * (x < .5 ? 1 : -1) : 0, T = vida + 3;
+    p.setTransform(q.width / w, 0, 0, q.height / h, 0, 0); p.fillStyle = '#eef0f5'; p.fillRect(0, 0, w, h); p.translate(-ox, -oy);
+    const roda = (X, Y, N, metal, a, longe) => {
+      const d = peca(N, metal, esc, m), q = d.B; if (X + q < ox || X - q > ox + w || Y + q < oy || Y - q > oy + h) return;
+      for (const [f, dx, dy, al] of longe ? [[d.longe, 0, 0, .5]] : [[d.sombra, 1.6, 2.8, .34], [d.fio, .55, .75, .8], [d.corpo, 0, 0, 1]]) { p.save(); p.globalAlpha = al; p.translate(X + dx, Y + dy); p.rotate(a); p.drawImage(f, -q, -q, 2 * q, 2 * q); p.restore(); }
+    };
+    // Um segundo trem, fundo e lento, só para dar profundidade.
+    for (let n = 0; n < 5; n++) { const v = (n + .35) / 5 * (deita ? W : Math.max(H, 150)), l = (n % 2 ? .22 : .86) * (deita ? H : W); roda(deita ? v : l, deita ? l : v, n % 2 ? 34 : 26, 'p', (n % 2 ? 1 : -1) * T * .05 + n, true); }
+    p.fillStyle = 'rgba(238,240,245,.62)'; p.fillRect(ox, oy, w, h);
+    const eixos = [];
+    let X = 11, Y = 31, ang = .16 * T + forca, ant = null;
+    for (let n = 0; n < TREM.length; n++) {
+      const [N, gr, metal] = TREM[n];
+      if (ant) {
+        const a = gr * Math.PI / 180, d = (ant[2] + N) * PASSO / 2, p = (a - ant[3]) * ant[2] / tau, q = .5 - (p - Math.floor(p));
+        X = ant[0] + d * Math.cos(a); Y = ant[1] + d * Math.sin(a); ang = a + Math.PI - q * tau / N;
+      }
+      const cm = largo && metal !== 'p' ? 'cav'[i] : metal;
+      // Deitada, a cena é a mesma, espelhada na diagonal.
+      if (deita) roda(Y, X, N, cm, Math.PI / 2 - ang); else roda(X, Y, N, cm, ang);
+      eixos.push(deita ? [Y, X, metal] : [X, Y, metal]);
+      ant = [X, Y, N, ang];
+    }
+    g.save(); g.beginPath(); g.rect(0, 0, w, h); g.clip(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'low'; g.drawImage(q, 0, 0, w, h); g.translate(-ox, -oy);
+    for (const [ex, ey, metal] of eixos) { if (ex < ox - 4 || ex > ox + w + 4 || ey < oy - 4 || ey > oy + h + 4) continue; dot(g, ex + .5, ey + .8, 2.7, 'rgba(60,70,100,.35)'); dot(g, ex, ey, 2.6, metal === 'p' ? '#d9b36a' : '#f6f7fa'); dot(g, ex, ey, 1.45, metal === 'p' ? '#c8213f' : '#8d97ab'); dot(g, ex - .5, ey - .55, .5, 'rgba(255,255,255,.9)'); }
+    // Balanço e mola: vai e volta uma vez por segundo.
+    const bx = deita ? W * .56 : W * .8, by = deita ? H * .74 : mini ? H * .72 : H > h * 2.5 ? h * 1.98 : H * .86, br = 15, ba = 1.25 * Math.sin(T * 3.6) + forca;
+    if (!(bx + 20 < ox || bx - 20 > ox + w || by + 20 < oy || by - 20 > oy + h)) {
+      g.save(); g.translate(bx, by); g.lineCap = 'round';
+      for (const [dx, dy, c, l] of [[1.2, 2.2, 'rgba(42,51,80,.2)', 2.6], [.4, .5, '#a07a35', 2.1], [0, 0, '#ecd08c', 1.7]]) { g.save(); g.translate(dx, dy); g.rotate(ba); g.strokeStyle = c; g.lineWidth = l; g.beginPath(); g.arc(0, 0, br, 0, tau); g.moveTo(-br, 0); g.lineTo(br, 0); g.stroke(); g.restore(); }
+      g.strokeStyle = '#4b66b4'; g.lineWidth = .6; g.beginPath(); for (let n = 0; n <= 90; n++) { const u = n / 90, a = u * tau * 3.4 + ba * (1 - u), r = 2.2 + u * (8.4 + .9 * Math.sin(T * 3.6)); g.lineTo(r * Math.cos(a), r * Math.sin(a)); } g.stroke();
+      dot(g, 0, 0, 2.3, '#f6f7fa'); dot(g, 0, 0, 1.4, '#c8213f'); g.restore();
+    }
+    g.restore();
+    calmaria(g, w, h, [244, 246, 250], .9, largo); veu(g, w, h, cota, [240, 242, 247], .86, largo, deitada);
+    if (!largo && !mini) medidor(g, w, h, cota, 'rgba(30,36,54,.15)', '#1e2436', [150, 164, 205], T);
+  }
+
+  // Dragão. Escamas de obsidiana que se erguem em onda. O fogo sobe por baixo delas.
+  const BRASA = (() => { const p = [[0, 0, 0, 0], [.22, 96, 10, 2], [.5, 226, 60, 8], [.75, 255, 138, 34], [1, 255, 194, 100]], r = new Float32Array(1025 * 3); for (let n = 0, m = 0; n < 1025; n++) { const s = n / 1024; while (m < 3 && s > p[m + 1][0]) m++; const a = p[m], b = p[m + 1], u = Math.min(1, (s - a[0]) / (b[0] - a[0])); for (let c = 0; c < 3; c++) r[n * 3 + c] = a[c + 1] + (b[c + 1] - a[c + 1]) * u; } return r; })();
+  const BRILHO = Float32Array.from({ length: 1025 }, (_, n) => { const u = n / 1024; return .16 * u + .34 * Math.pow(u, 7) + .9 * Math.pow(u, 34); });
+  function dragao(g, w, h, i, k, t, x, y, power, vida = 0, mem = {}) {
+    const largo = w > 100, cota = limit(k), T = vida + 4, [ox, oy, W, H, deitada, mini] = cena(g, w, h, largo), lar = 15.4, passo = 8.2, comp = 20;
+    const vivo = power > 0 && t > 0 && t < 2.4, forca = vivo ? Math.min(1.3, power) * suave(t / .1) * (1 - suave((t - 1) / 1.4)) : 0;
+    const L = Math.round(w * (largo ? 1.8 : 2)), C = Math.round(L * h / w), e = w / L, M = malha(mem, 'pele', L, C), D = M.d.data, chave = [ox, oy].join();
+    // Mapa fixo: que escama cada pixel mostra, para onde ela aponta ali e a distância até a fresta de cima.
+    if (mem.lugar !== chave) {
+      mem.lugar = chave; const q = mem.mapa = new Float32Array(L * C * 5), ids = new Map(), lista = mem.escamas = [], borda = u => { const a = Math.abs(u); return a >= 1 ? -1 : .44 + .56 * Math.pow(1 - Math.pow(a, 1.55), .8); };
+      for (let b = 0, n = 0; b < C; b++) for (let a = 0; a < L; a++, n += 5) {
+        const X = (a + .5) * e + ox, Y = (b + .5) * e + oy; let fresta = -1e3, j = Math.floor((Y - comp) / passo) - 1, achou = null;
+        for (; !achou; j++) {
+          const f = (j & 1) * .5, c = Math.round(X / lar - f), cx = (c + f) * lar, u = (X - cx) / (lar / 2 + .4), Yb = j * passo + comp * borda(u);
+          if (Y < Yb && Y >= j * passo - .01) achou = [j, c, cx, u, Yb]; else if (borda(u) > 0 && Yb <= Y) fresta = Math.max(fresta, Yb);
+          if (j * passo > Y + 1) break;
+        }
+        const [J, c, cx, u, Yb] = achou || [j, 0, X, 0, Y + 2], nome = J * 999 + c, cy = J * passo + comp * .6; let id = ids.get(nome); if (id === undefined) { id = lista.length / 4; ids.set(nome, id); lista.push(cx, cy, seed(nome * .37 + 5), 0); }
+        const v = (Y - J * passo) / comp, quilha = Math.exp(-u * u * 90);
+        q[n] = id; q[n + 1] = .62 * u + (u > 0 ? .34 : -.34) * (1 - Math.exp(-Math.abs(u) * 9)) * (.5 + .5 * v); q[n + 2] = (v - .62) * 1.05 + .5 * u * u; q[n + 3] = Math.max(0, Y - fresta); q[n + 4] = Math.min(1, Math.exp(-(Yb - Y) / .62) * .85 + quilha * .16);
+      }
+      mem.tons = new Float32Array(lista.length / 4 * 5);
+    }
+    const E = mem.escamas, Z = mem.tons, q = mem.mapa, eixo = deitada || largo, compr = eixo ? W : H, frente = compr * 1.25 - ((T * 34) % (compr * 1.9)), folego = .5 + .5 * Math.sin(T * .9);
+    for (let n = 0, m = 0; n < E.length; n += 4, m += 5) {
+      const cx = E[n], cy = E[n + 1], r = E[n + 2], s = eixo ? cx : cy, o = eixo ? cy : cx, ds = s - frente; let sobe = Math.exp(-ds * ds / 900), onda = sn(s * .058 - T * 1.15 + .7 * sn(o * .07 + T * .41) + r * .5);
+      if (forca) { const z = Math.hypot(cx - ox - x * w, cy - oy - y * h) - t * 62, borda = largo ? 1 : suave(Math.min(cx - ox + (deitada ? 0 : 40), ox + w - cx + (deitada ? 0 : 40), cy - oy + (deitada ? 40 : 0), oy + h - cy + (deitada ? 40 : 0)) / 20), f = forca * borda * Math.exp(-z * z / 160); sobe += f * .8; onda += f; }
+      const quente = largo ? limit((cota * w - cx) / 9 + .5) : 1;
+      Z[m] = -.42 + .5 * onda + (r - .5) * .16; Z[m + 1] = -.5 + .34 * sn(s * .041 + T * .72 + 1.3) - .3 * sobe; Z[m + 2] = (.24 + .16 * folego * (.6 + r) + .85 * sobe) * quente; Z[m + 3] = (.84 + .3 * r) * (.42 + .58 * quente); Z[m + 4] = 1.1 + 1.5 * sobe;
+    }
+    for (let n = 0, m = 0, b = L * C; b > 0; b--, n += 4, m += 5) {
+      const z = q[m] * 5, nx = q[m + 1], ny = q[m + 2], f = q[m + 3], lx = Z[z], ly = Z[z + 1], dx = nx - lx, dy = ny - ly, u = 1 - (dx * dx + dy * dy) * .82, br = u > 0 ? BRILHO[u * 1024 | 0] : 0, som = f < 5 ? .22 + .78 * f / 5 : 1, S = (br * som + q[m + 4] * .3) * Z[z + 3];
+      let fg = Z[z + 2] * cai(f / Z[z + 4]); fg = (fg > 1 ? 1 : fg) * 1024 | 0; fg *= 3;
+      D[n] = 11 + 214 * S + BRASA[fg]; D[n + 1] = 11 + 218 * S + BRASA[fg + 1]; D[n + 2] = 14 + 232 * S + BRASA[fg + 2]; D[n + 3] = 255;
+    }
+    M.p.putImageData(M.d, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'low'; g.drawImage(M.q, 0, 0, w, h);
+    calmaria(g, w, h, [9, 9, 12], .6, largo); veu(g, w, h, cota, [9, 9, 12], largo ? .4 : .66, largo, deitada);
+    if (!largo && !mini) medidor(g, w, h, cota, 'rgba(255,255,255,.24)', '#ffffff', [255, 150, 70], T);
+  }
+
+  const renderers={aquario,ima,duna,aurora,soda,origami,giro,jardim,arcade,vitral,neve,vinil,lava,pisca,enfeite,quasar,foguete,donut,holograma,chip,escudo,neon,prisma,nanquim,voo,perola,marmore,seda,cromo,orbita,tempestade,nevoa,calibre,dragao};
+  // Temas vivos: além do gesto, têm um movimento lento que não para. São 16 quadros por segundo em repouso e
+  // 36 com o cartão aberto. Tudo para com jogo em tela cheia, com a pílula escondida ou com menos movimento no Windows.
+  const vivos=new Set(['nanquim','voo','perola','marmore','seda','cromo','orbita','tempestade','nevoa','calibre','dragao']);
+  const calmo=matchMedia('(prefers-reduced-motion: reduce)');
+  const donos=new WeakMap();
+  // O relógio congela na pausa e depois continua do mesmo ponto, sem salto.
+  let espera=0,volta=0,pausa=0,atraso=0;
+  const vida=()=>((pausa||performance.now())-atraso)/1000;
+  function agenda(ms){
+    clearTimeout(espera);
+    const n=++volta;
+    if(!pausa)espera=setTimeout(()=>requestAnimationFrame(()=>{if(n===volta)respira()}),ms);
+  }
+  function respira(){
+    let ms=0;
+    if(!calmo.matches)for(const node of document.querySelectorAll('canvas.li-water')){
+      const m=donos.get(node);
+      // O cartão reaproveita a tela quando só o visual muda. O dono anterior não pinta mais nela.
+      if(!m||m.theme!==document.documentElement.dataset.art)continue;
+      const visivel=node.checkVisibility({opacityProperty:true,visibilityProperty:true});
+      ms=visivel&&m.wide?26:ms||50;
+      // Durante o gesto, quem desenha é o painel, em todos os quadros.
+      if(visivel&&!m.hits.length)m.draw(0,true);
+    }
+    if(ms)agenda(ms);
+  }
+  calmo.addEventListener('change',()=>agenda(50));
+  window.ponte?.ouvir('pausa',cheia=>{
+    if(!!pausa===!!cheia)return;
+    const agora=performance.now();
+    if(cheia)pausa=agora;else{atraso+=agora-pausa;pausa=0}
+    agenda(50);
+  });
+  // Nos demais temas, um fundo estático por indicador. Só há novos quadros durante um gesto.
   class Material{
     constructor(node,i,p,wide,theme,pixels){
       this.node=node;this.i=i;this.p=p;this.wide=wide;this.theme=theme;
-      this.hits=[];this.duration=2400;
+      this.hits=[];this.duration=2400;this.vivo=vivos.has(theme);this.mem={};
       this.w=wide?234:node.parentElement.offsetWidth||60;
       this.h=wide?74:node.parentElement.offsetHeight||66;
       node.width=this.w*pixels;node.height=this.h*pixels;
       this.g=node.getContext('2d');
       this.g.scale(pixels,pixels);
       this.draw(0,true);
-      this.still=this.copy();
+      if(this.vivo){donos.set(node,this);agenda(26)}
+      else this.still=this.copy();
     }
     copy(reuse){
       const result=reuse||this.node.cloneNode(false);
@@ -3204,7 +4033,8 @@ const liThemes=(()=>{
       const t=hit?(now-hit.t)/1000:0;
       if(t<0||(t===0&&this.blend))return;
       g.save();g.clearRect(0,0,this.w,this.h);
-      renderers[this.theme](g,this.w,this.h,this.i,this.p,t,hit?.x??.5,hit?.y??.5,hit?.amp??0);
+      renderers[this.theme](g,this.w,this.h,this.i,this.p,t,hit?.x??.5,hit?.y??.5,hit?.amp??0,
+        this.vivo&&!calmo.matches?vida():0,this.mem);
       g.restore();
       if(this.blend){
         const f=limit(t/.14);

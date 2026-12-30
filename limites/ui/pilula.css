@@ -43,11 +43,7 @@ html.painel #card.show{
 }
 .c-link:is(:hover,:focus-visible){background:#0f7b6c17;outline:none}
 .c-link svg{width:13px;height:13px}
-.li-themes button{
-  color:var(--g-ink-2);background:#79819a15;border:1px solid var(--g-line);cursor:pointer;
-  font:600 12.25px/1.3 "Segoe UI Variable Text","Segoe UI",sans-serif;
-}
-.li-themes button[aria-pressed=true]{background:#141416;color:#fff;border-color:#141416}
+.li-themes button{cursor:pointer}
 .li-themes button:is(:hover,:focus-visible){outline:2px solid #0f7b6c;outline-offset:1px}
 .li-size-label{display:block;font-size:12px;font-weight:600;color:var(--g-ink-2)}
 .c-scale{display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--g-ink-3)}

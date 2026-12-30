@@ -1,22 +1,27 @@
-/* Os 26 visuais. As classes "painel claro" ficam sempre no html e só dão peso às regras. */
+/* Os 37 visuais. As classes "painel claro" ficam sempre no html e só dão peso às regras. */
 /* Grade de escolha no menu da pílula e nos ajustes. */
 .li-themes,#theme-modes{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
 }
-.li-themes{margin:6px 0 9px;gap:3px 6px}
 .li-themes button,#theme-modes .mode{
   display:flex;align-items:center;text-align:left;justify-content:flex-start;
   min-width:0;border-radius:10px;gap:7px;
 }
-.li-themes button{height:24px;padding:2px 6px;gap:7px;border-radius:8px;white-space:nowrap;font-size:12.25px;letter-spacing:-.14px}
-/* Com 26 temas, as linhas ficam mais baixas. Em cima e embaixo, o menu ganha a terceira coluna. */
-html:is(.edge-top,.edge-bottom) #card:has(>.li-themes){width:372px;max-width:372px}
-html:is(.edge-top,.edge-bottom) .li-themes{grid-template-columns:repeat(3,minmax(0,1fr))}
+.li-themes{position:relative;grid-template-columns:repeat(6,minmax(0,1fr));margin:9px 0 12px;gap:4px 3px}
+/* Galeria de miniaturas. O nome do tema em uso, ou do que está sob o mouse, aparece na linha do título. */
+.li-themes button{position:static;flex:none;height:38px;padding:0;justify-content:center;border:0;border-radius:10px;background:none}
+.li-name{
+  position:absolute;left:var(--titulo,0);bottom:calc(100% + 9px);opacity:0;pointer-events:none;white-space:nowrap;
+  font:600 13px/18px "Segoe UI Variable Text","Segoe UI",sans-serif;letter-spacing:-.1px;color:var(--g-ink-2);
+}
+.li-themes button[aria-pressed=true]{background:#0f7b6c1c;box-shadow:inset 0 0 0 2px #0f7b6c}
+.li-themes button:is(:hover,:focus-visible,[aria-pressed=true]) .li-name{opacity:1}
+.li-themes:has(button:hover) button:not(:hover) .li-name{opacity:0}
+.li-themes:not(:has(button:hover)):has(button:focus-visible) button:not(:focus-visible) .li-name{opacity:0}
 .li-swatch{
   flex:none;display:block;width:19px;height:21px;border-radius:6px;
   box-shadow:inset 0 0 0 1px #17223722,0 1px 2px #0615351c;
 }
-.li-themes .li-swatch{width:17px;height:18px;border-radius:5px}
 [data-theme="mare"]>.li-swatch{background:radial-gradient(ellipse at 15% 25%,#eaf4ff 34%,transparent 36%),linear-gradient(160deg,#eff5ff 45%,#68a8fc 46%,#3282df)}
 [data-theme="luar"]>.li-swatch{border-radius:50%;background:radial-gradient(ellipse at 76% 28%,#191a31 43%,transparent 45%),linear-gradient(150deg,#f9efff,#a799f9)}
 [data-theme="aquario"]>.li-swatch{background:radial-gradient(ellipse 21% 10% at 61% 68%,#ff8232 85%,white 95%,transparent),linear-gradient(170deg,#f4fcff 26%,#8ce1ff 29%,#1e81c4 85%,#165bb5)}
@@ -28,15 +33,20 @@ html:is(.edge-top,.edge-bottom) .li-themes{grid-template-columns:repeat(3,minmax
 
 /* As miniaturas usam uma amostra dos desenhos originais e ficam em cache. */
 .li-swatch img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
-.li-themes button:is(:hover,:focus-visible){background-color:#0f7b6c14}
-.li-themes button[aria-pressed=true]:is(:hover,:focus-visible){background-color:#1f1f22}
-:is([data-theme=giro],[data-theme=vinil],[data-theme=enfeite],[data-theme=quasar],[data-theme=donut])>.li-swatch{border-radius:50%;width:18px;height:18px}
+:is([data-theme=giro],[data-theme=vinil],[data-theme=enfeite],[data-theme=quasar],[data-theme=donut],[data-theme=perola])>.li-swatch{border-radius:50%}
 [data-theme=holograma]>.li-swatch{border-radius:0;box-shadow:none;clip-path:polygon(23% 0,100% 0,100% 77%,77% 100%,0 100%,0 23%)}
 [data-theme=chip]>.li-swatch{border-radius:3px}
 [data-theme=escudo]>.li-swatch{width:20px;height:auto;margin:0 -1px;aspect-ratio:78/68;border-radius:0;box-shadow:none;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
 [data-theme=jardim]>.li-swatch{border-radius:10px 10px 5px 5px}
 [data-theme=arcade]>.li-swatch{border-radius:3px}
 [data-theme=origami]>.li-swatch{border-radius:3px 9px 3px 3px}
+.li-themes .li-swatch{width:29px;height:31px;border-radius:8px}
+.li-themes :is([data-theme=luar],[data-theme=aurora],[data-theme=giro],[data-theme=vinil],[data-theme=enfeite],[data-theme=quasar],[data-theme=donut],[data-theme=perola])>.li-swatch{width:30px;height:30px;border-radius:50%}
+.li-themes [data-theme=escudo]>.li-swatch{width:31px}
+.li-themes :is([data-theme=voo],[data-theme=marmore])>.li-swatch{width:25px;height:28px}
+[data-theme=nanquim]>.li-swatch{background:linear-gradient(160deg,#fff,#f5f2ea)}
+[data-theme=voo]>.li-swatch{border-radius:36%;box-shadow:0 0 0 1.5px #e3e8f0,0 0 0 2.2px #8592ab59}
+[data-theme=marmore]>.li-swatch{border-radius:3px;box-shadow:0 0 0 1.5px #c79a45}
 
 /* Geometria da galeria. As células mantêm o tamanho nas quatro bordas. */
 html.painel.claro[data-art] #pill{
@@ -221,24 +231,24 @@ html.claro:is([data-art=ima],[data-art=aurora]) .li-flag:not(.warn)::before{back
 }
 
 /* Medidas comuns aos temas seguintes, com os mesmos dados e a mesma área de toque. */
-html.claro:is([data-art=origami],[data-art=giro],[data-art=jardim],[data-art=vitral],[data-art=neve],[data-art=vinil],[data-art=lava],[data-art=pisca],[data-art=enfeite],[data-art=quasar],[data-art=foguete],[data-art=donut],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon],[data-art=prisma]) #pill .li-top{min-width:max-content;column-gap:3px}
-html.claro[data-art]:is([data-art=origami],[data-art=giro],[data-art=jardim],[data-art=arcade],[data-art=vitral],[data-art=neve],[data-art=vinil],[data-art=lava],[data-art=pisca],[data-art=enfeite],[data-art=quasar],[data-art=foguete],[data-art=donut],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon],[data-art=prisma]) #pill .li-unit{
+html.claro:is([data-art=origami],[data-art=giro],[data-art=jardim],[data-art=vitral],[data-art=neve],[data-art=vinil],[data-art=lava],[data-art=pisca],[data-art=enfeite],[data-art=quasar],[data-art=foguete],[data-art=donut],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon],[data-art=prisma],[data-art=nanquim],[data-art=voo],[data-art=perola],[data-art=marmore],[data-art=seda],[data-art=cromo],[data-art=orbita],[data-art=tempestade],[data-art=nevoa],[data-art=calibre],[data-art=dragao]) #pill .li-top{min-width:max-content;column-gap:3px}
+html.claro[data-art]:is([data-art=origami],[data-art=giro],[data-art=jardim],[data-art=arcade],[data-art=vitral],[data-art=neve],[data-art=vinil],[data-art=lava],[data-art=pisca],[data-art=enfeite],[data-art=quasar],[data-art=foguete],[data-art=donut],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon],[data-art=prisma],[data-art=nanquim],[data-art=voo],[data-art=perola],[data-art=marmore],[data-art=seda],[data-art=cromo],[data-art=orbita],[data-art=tempestade],[data-art=nevoa],[data-art=calibre],[data-art=dragao]) #pill .li-unit{
   width:var(--art-w,64px);height:var(--art-h,68px);
   gap:var(--art-gap,4px);padding:0 0 var(--art-offset,4px);border-radius:var(--art-radius,14px);
 }
-html.claro[data-art]:is([data-art=giro],[data-art=arcade],[data-art=neve],[data-art=vinil],[data-art=lava],[data-art=pisca],[data-art=enfeite],[data-art=quasar],[data-art=foguete],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon]) #pill .li-unit:not(.warn){
+html.claro[data-art]:is([data-art=giro],[data-art=arcade],[data-art=neve],[data-art=vinil],[data-art=lava],[data-art=pisca],[data-art=enfeite],[data-art=quasar],[data-art=foguete],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon],[data-art=cromo],[data-art=orbita],[data-art=tempestade],[data-art=dragao]) #pill .li-unit:not(.warn){
   color:#fff;text-shadow:0 1px 2.3px #040614,0 0 4px #040819dd;
 }
-html.claro:is([data-art=giro],[data-art=arcade],[data-art=neve],[data-art=vinil],[data-art=lava],[data-art=pisca],[data-art=enfeite],[data-art=quasar],[data-art=foguete],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon]) #card.li-detail{
+html.claro:is([data-art=giro],[data-art=arcade],[data-art=neve],[data-art=vinil],[data-art=lava],[data-art=pisca],[data-art=enfeite],[data-art=quasar],[data-art=foguete],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon],[data-art=cromo],[data-art=orbita],[data-art=tempestade],[data-art=dragao]) #card.li-detail{
   --li-body:#d7e2ee;--li-muted:#b9c8d9;--li-line:#a6bad531;--li-rail:#b7d0ee38;
   --li-ink:#ffffff;--li-warn:#ffd294;--li-brand:#c0d3ff;--g-ink:#f3f3fb;
   --g-ink-2:#ddddeb;--g-ink-3:#bcbdd1;--g-line:#ffffff24;
   background:var(--art-card,linear-gradient(142deg,#212638,#0e111a 94%));border-color:#ffffff25;
 }
-html.claro:is([data-art=giro],[data-art=arcade],[data-art=neve],[data-art=vinil],[data-art=lava],[data-art=pisca],[data-art=enfeite],[data-art=quasar],[data-art=foguete],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon]) .li-tank :is(.li-value,.li-label){
+html.claro:is([data-art=giro],[data-art=arcade],[data-art=neve],[data-art=vinil],[data-art=lava],[data-art=pisca],[data-art=enfeite],[data-art=quasar],[data-art=foguete],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon],[data-art=cromo],[data-art=orbita],[data-art=tempestade],[data-art=dragao]) .li-tank :is(.li-value,.li-label){
   color:#fff;text-shadow:0 1px 3px #06091a,0 0 5px #040719f0;
 }
-html.claro:is([data-art=giro],[data-art=arcade],[data-art=neve],[data-art=vinil],[data-art=lava],[data-art=pisca],[data-art=enfeite],[data-art=quasar],[data-art=foguete],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon]) .li-flag:not(.warn)::before{background:#63f1b8}
+html.claro:is([data-art=giro],[data-art=arcade],[data-art=neve],[data-art=vinil],[data-art=lava],[data-art=pisca],[data-art=enfeite],[data-art=quasar],[data-art=foguete],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon],[data-art=cromo],[data-art=orbita],[data-art=tempestade],[data-art=dragao]) .li-flag:not(.warn)::before{background:#63f1b8}
 
 /* Origami. Estojo de papel cru, com uma ponta dobrada em cada folha. */
 html.painel.claro[data-art=origami] #pill{
@@ -490,10 +500,108 @@ html.painel.claro[data-art=prisma] #pill{
 html.claro[data-art=prisma] #pill .li-top{width:38px}
 html.claro[data-art=prisma] #pill .li-brand{width:14px;height:14px}
 html.claro[data-art=prisma] #pill .li-value{font-size:24px}
+/* Daqui em diante, os visuais que se movem sozinhos, mesmo sem o ponteiro. */
+/* Nanquim. Uma tira de papel branco com três círculos de pincel. */
+html.painel.claro[data-art=nanquim] #pill{
+  --art-w:76px;--art-h:76px;--art-radius:0px;--art-offset:2px;--art-gap:1px;
+  padding:3px 2px;gap:0;border-radius:18px;background:linear-gradient(160deg,#fff,#faf8f3);
+  box-shadow:0 0 0 .7px #1414181f,inset 0 0 0 1px #fff,0 2px 4px #14141a1c,0 14px 24px -8px #14141a4a;
+}
+html.claro[data-art=nanquim] #pill .li-unit{color:#111115}
+html.claro[data-art=nanquim] #pill .li-top{width:35px}
+html.claro[data-art=nanquim] #pill .li-brand{width:12.5px;height:12.5px}
+html.claro[data-art=nanquim] #pill .li-days{font-size:10.4px;line-height:12px}
+html.claro[data-art=nanquim] #pill .li-value{font:700 23px/1 Cambria,Georgia,serif;letter-spacing:-1px}
+html.claro[data-art=nanquim] #pill .li-unit .li-value.three{font-size:19px}
+html.claro[data-art=nanquim] #pill .li-unit .li-value.long{font-size:15px}
+html.claro[data-art=nanquim] .li-tank :is(.li-value,.li-label){color:#111115}
+html.claro[data-art=nanquim] .li-tank .li-value{font-family:Cambria,Georgia,serif}
+/* Voo. Parede clara de cabine com três janelas. */
+html.painel.claro[data-art=voo] #pill{
+  --art-w:70px;--art-h:78px;--art-radius:28px;--art-offset:0px;--art-gap:4px;
+  padding:5px;gap:5px;border-radius:32px;background:linear-gradient(100deg,#eef1f6,#fff 35%,#f6f8fb 70%,#e9edf3);
+  box-shadow:0 0 0 .7px #3a496329,inset 0 0 0 1px #fff,0 3px 5px #25345522,0 14px 24px -7px #24345a52;
+}
+html.claro[data-art=voo] #pill .li-unit:not(.warn){padding-top:4px}
+html.claro[data-art=voo] #pill .li-unit{color:#142448;text-shadow:0 0 3px #fffc,0 0 7px #fff9}
+html.claro[data-art=voo] #pill .li-top{width:39px}
+html.claro[data-art=voo] #pill .li-brand{width:14px;height:14px}
+html.claro[data-art=voo] #pill .li-value{font-size:24px}
+html.claro[data-art=voo] .li-tank :is(.li-value,.li-label){color:#142448;text-shadow:0 0 3px #fffc,0 0 8px #fffc}
+/* Pérola. Três esferas soltas, com sombra da própria cor. */
+html.painel.claro[data-art=perola] #pill{
+  --art-w:78px;--art-h:78px;--art-radius:50%;--art-offset:0px;--art-gap:2px;
+  padding:0;gap:1px;border-radius:39px;background:transparent;
+}
+html.claro[data-art=perola] #pill .li-unit{box-shadow:0 7px 12px -6px var(--brilho),0 2px 3px -1px #28305a1f}
+html.claro[data-art=perola] #pill [data-p=claude]{color:#2e211c;--brilho:#7a62588c}
+html.claro[data-art=perola] #pill [data-p=codex]{color:#14161d;--brilho:#0c0e16a6}
+html.claro[data-art=perola] #pill [data-p=codex]:not(.warn){color:#fff}
+html.claro[data-art=perola] #pill [data-p=antigravity]{color:#172026;--brilho:#4957608c}
+html.claro[data-art=perola] #pill .li-top{width:39px}
+html.claro[data-art=perola] #pill .li-brand{width:14px;height:14px}
+html.claro[data-art=perola] #pill .li-value{font-size:25px;text-shadow:0 0 4px #fff8}
+html.claro[data-art=perola] #pill [data-p=codex]:not(.warn) :is(.li-value,.li-top){text-shadow:0 0 3px #11131bcc,0 1px 5px #11131b99}
+html.claro[data-art=perola] .li-tank :is(.li-value,.li-label){color:#1b1c22}
+/* Mármore. Placa polida com filete dourado e texto que inverte na divisa. */
+html.painel.claro[data-art=marmore] #pill{
+  --art-w:70px;--art-h:74px;--art-radius:3px;--art-offset:0px;--art-gap:4px;
+  padding:3px;gap:3px;border-radius:6px;background:linear-gradient(130deg,#f7e2ab,#b98a3a 30%,#f3dc9f 52%,#a87727 78%,#edd391);
+  box-shadow:0 0 0 .6px #6b4a1566,0 3px 5px #2a200f2b,0 14px 24px -7px #2a200f5c;
+}
+html.claro[data-art=marmore] #pill .li-unit{isolation:isolate}
+html.claro[data-art=marmore] #pill .li-unit:not(.warn) :is(.li-top,.li-value){color:#fff;mix-blend-mode:difference}
+html.claro[data-art=marmore] #pill .li-top{width:38px}
+html.claro[data-art=marmore] #pill .li-brand{width:14px;height:14px}
+html.claro[data-art=marmore] #pill .li-value{font:700 25px/1 Cambria,Georgia,serif;letter-spacing:-1px}
+html.claro[data-art=marmore] .li-tank{isolation:isolate}
+html.claro[data-art=marmore] .li-tank :is(.li-value,.li-label){color:#fff;text-shadow:none;mix-blend-mode:difference}
+html.claro[data-art=marmore] .li-tank .li-value{font-family:Cambria,Georgia,serif}
+/* Seda. Uma faixa só de cetim, sem moldura entre as células. */
+html.painel.claro[data-art=seda] #pill{
+  --art-w:72px;--art-h:76px;--art-radius:0px;--art-offset:11px;--art-gap:3px;
+  padding:0;gap:0;border-radius:30px;overflow:hidden;background:#fff;
+  box-shadow:0 0 0 .7px #3a2f5524,0 3px 5px #2a24451f,0 15px 25px -7px #2e275057;
+}
+html.claro[data-art=seda] #pill .li-unit{color:#1c1533;text-shadow:0 0 4px #ffffffb0}
+html.claro[data-art=seda] #pill .li-top{width:39px}
+html.claro[data-art=seda] #pill .li-brand{width:14px;height:14px}
+html.claro[data-art=seda] #pill .li-value{font-size:25px}
+html.claro[data-art=seda] .li-tank :is(.li-value,.li-label){color:#1c1533;text-shadow:0 0 4px #ffffffc0}
+/* Cromo. Metal líquido em uma cápsula preta. */
+html.painel.claro[data-art=cromo] #pill{
+  --art-w:72px;--art-h:76px;--art-radius:0px;--art-offset:11px;--art-gap:3px;
+  padding:0;gap:0;border-radius:30px;overflow:hidden;background:#0c0c0f;
+  box-shadow:0 0 0 .8px #000000c0,0 3px 6px #0000003d,0 15px 25px -7px #0c0c1870;
+}
+html.claro[data-art=cromo] #pill .li-unit:not(.warn){color:#fff;text-shadow:0 0 3px #000c,0 0 8px #000a}
+html.claro[data-art=cromo] #pill .li-top{width:39px}
+html.claro[data-art=cromo] #pill .li-brand{width:14px;height:14px}
+html.claro[data-art=cromo] #pill .li-value{font-size:25px}
+html.claro[data-art=cromo] .li-tank :is(.li-value,.li-label){color:#fff;text-shadow:0 0 3px #000c,0 0 8px #000a}
+/* Cenas: Órbita, Tempestade e Dragão em cápsula escura, Névoa e Calibre em cápsula clara. */
+html.painel.claro:is([data-art=orbita],[data-art=tempestade],[data-art=dragao],[data-art=nevoa],[data-art=calibre]) #pill{
+  --art-w:72px;--art-h:76px;--art-radius:0px;--art-offset:11px;--art-gap:3px;
+  padding:0;gap:0;border-radius:30px;overflow:hidden;background:#0b0c11;
+  box-shadow:0 0 0 .8px #000000c0,0 3px 6px #0000003d,0 15px 25px -7px #0c0c1870;
+}
+html.painel.claro:is([data-art=nevoa],[data-art=calibre]) #pill{
+  background:#f4f4f2;box-shadow:0 0 0 .7px #2a2f3a2e,0 3px 5px #20243018,0 15px 25px -7px #252a3a4d;
+}
+html.claro:is([data-art=orbita],[data-art=tempestade],[data-art=dragao],[data-art=nevoa],[data-art=calibre]) #pill .li-top{width:39px}
+html.claro:is([data-art=orbita],[data-art=tempestade],[data-art=dragao],[data-art=nevoa],[data-art=calibre]) #pill .li-brand{width:14px;height:14px}
+html.claro:is([data-art=orbita],[data-art=tempestade],[data-art=dragao],[data-art=nevoa],[data-art=calibre]) #pill .li-value{font-size:25px}
+html.claro:is([data-art=orbita],[data-art=tempestade],[data-art=dragao]) #pill .li-unit:not(.warn){color:#fff;text-shadow:0 0 3px #000c,0 0 8px #000a}
+html.claro:is([data-art=orbita],[data-art=tempestade],[data-art=dragao]) .li-tank :is(.li-value,.li-label){color:#fff;text-shadow:0 0 3px #000c,0 0 8px #000a}
+html.claro:is([data-art=nevoa],[data-art=calibre]) #pill .li-unit:not(.warn){color:#181a20;text-shadow:0 0 4px #ffffffd0}
+html.claro:is([data-art=nevoa],[data-art=calibre]) .li-tank :is(.li-value,.li-label){color:#181a20;text-shadow:0 0 4px #ffffffd0}
 html.claro[data-art] #pill .li-unit.warn{--art-offset:0px;--art-gap:4px}
-html.claro:is([data-art=giro],[data-art=vinil],[data-art=enfeite],[data-art=quasar],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon]) #pill .li-unit.warn{background:#29222b;color:#ffe5ad}
+html.claro:is([data-art=giro],[data-art=vinil],[data-art=enfeite],[data-art=quasar],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon],[data-art=cromo],[data-art=orbita],[data-art=tempestade],[data-art=dragao]) #pill .li-unit.warn{background:#29222b;color:#ffe5ad}
 /* Aviso e créditos seguem o contorno da bola, que não ocupa a célula inteira. */
 html.claro[data-art=enfeite] #pill .li-unit.warn{height:72px;border-radius:50%;margin:4px 0}
 html.claro[data-art=enfeite] #pill .li-cr-face{inset:12px 2px 0;border-radius:50%}
 /* O hexágono recorta também o aviso e os créditos. */
 html.claro[data-art=escudo] #pill :is(.li-unit.warn,.li-cr-face){clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+/* Aviso e créditos seguem a tira de papel do Nanquim. */
+html.claro[data-art=nanquim] #pill .li-unit.warn{height:70px;margin:3px 2px;border-radius:14px;background:#fdf1d3}
+html.claro[data-art=nanquim] #pill .li-cr-face{inset:3px 2px;border-radius:14px}
