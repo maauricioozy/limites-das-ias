@@ -17,7 +17,7 @@ A small panel on the edge of the Windows screen that shows how much is left on C
 **[Download](https://github.com/maauricioozy/limites-das-ias/releases/latest/download/limites-das-ias.zip)** · **[Install](#install)** · **[How to use](#how-to-use)** · **[Português](README.md)**
 
 <p align="center">
-  <img src="docs/demo.gif" alt="The pointer moves over the pill and a card with the details opens beside it. The look changes from Tide to Web, Night Watch, Forge, Trident and Arcane.">
+  <img src="docs/demo.gif" alt="The pointer previews Snow, Beacon and Warp. Only Warp is clicked and saved.">
 </p>
 
 Based on [Codenotch](https://github.com/vinzdg/codenotch), by Vinz, for the Mac, and on [codenotch-windows](https://github.com/Im-Midi/codenotch-windows), by Im-Midi. See the [credits](#license-and-credits).
@@ -49,12 +49,14 @@ When 20% or less is left, in the week or in the 5-hour window, the tool gets a w
 
 ![On the left, Claude at 12% with the "Running low" warning. On the right, Claude asks you to sign in, Codex is paused and Antigravity is offline.](docs/telas/avisos.png)
 
-### Changes with a right-click
+### Preview before choosing
 
-Right-click the pill to change the look and the size. To move it, drag it: it sticks to any edge of any monitor.
+Right-click the pill. Hover over any thumbnail to preview that look with your numbers. Move off the grid to return to the one marked with a check. **Click a thumbnail to save it.**
+
+Use the slider below the thumbnails to change the size. Drag the pill to any edge of any monitor to move it.
 
 <p align="center">
-  <img src="docs/telas/menu.png" width="420" alt="Menu open beside the pill, with the 63 looks as thumbnails, the name of the one in use and the size control.">
+  <img src="docs/telas/menu.png" width="420" alt="Lumina is shown on the pill while Night Watch stays checked in the menu.">
 </p>
 
 ### Also sits by the clock

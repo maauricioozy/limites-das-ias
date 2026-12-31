@@ -2,6 +2,12 @@
 
 As versões seguem o formato `maior.menor.correção`.
 
+## 1.4.0
+
+- Clique com o botão direito na pílula e passe o mouse pelas miniaturas para ver cada visual com seus próprios números.
+- A marca de seleção fica no visual em uso. Saia da grade para voltar a ele ou clique em uma miniatura para salvar.
+- A grade permanece no mesmo lugar enquanto você compara os 63 visuais, em qualquer borda da tela.
+
 ## 1.3.0
 
 - Chegaram Teia, Vigília, Forja, Tridente e Arcano. Agora são 63 visuais, 37 com movimento contínuo.

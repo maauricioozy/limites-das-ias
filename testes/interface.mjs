@@ -111,8 +111,53 @@ test('o menu mostra o nome do visual em uso e do que está sob o ponteiro, sem c
     assert.deepEqual(await page.js(shown),[lang==='pt'?'Órbita':'Orbit']);
     await page.over('.li-themes [data-theme=vitral]');
     assert.deepEqual(await page.js(shown),[lang==='pt'?'Vitral':'Stained glass']);
-    const [title,names,button]=await page.js("(()=>{const r=e=>{const {left,right}=e.getBoundingClientRect();return [left,right]};return [r(document.querySelector('.c-title')),[...document.querySelectorAll('.li-name')].map(n=>[n.textContent,...r(n)]),r(document.querySelector('.c-link'))]})()");
-    for(const [name,left,right] of names)assert.ok(left>=title[1]+4&&right<=button[0],name+' não cabe entre o título e os ajustes');
+    const fits=await page.js(`(()=>{
+      const [name,title,link]=['.li-name','.c-title','.c-link'].map(s=>document.querySelector(s).getBoundingClientRect());
+      return name.right+4<=title.left&&title.right+4<=link.left&&document.querySelector('#card').scrollHeight<=document.querySelector('#card').clientHeight+1;
+    })()`);
+    assert.equal(fits,true,lang+' '+edge+' espaço para nome, prévia e ajustes');
+    assert.equal(await page.js("liTheme"),'vitral');
+    assert.equal(await page.js("document.querySelector('.li-themes [aria-pressed=true]').dataset.theme"),'orbita');
+    assert.equal(await page.text('.c-title'),lang==='pt'?'Prévia':'Preview');
+    assert.deepEqual(await page.calls('set_option'),[]);
+    await page.over('#size');
+    assert.equal(await page.js("liTheme"),'orbita');
+    assert.deepEqual(await page.js(shown),[lang==='pt'?'Órbita':'Orbit']);
+    await finish(page);
+  }
+});
+
+test('prévia não grava nem desloca a grade, inclusive entre leituras e ao sair',async()=>{
+  for(const lang of ['pt','en']){
+    const page=await open('pilula',{edge:'top',options:{lang,theme:'lumina',scale:1}});
+    await page.click(CLAUDE,'right');
+    const tile=id=>'.li-themes [data-theme='+id+']';
+    const anchor=await page.at(tile('voo'));
+    for(const id of data.themes){
+      await page.over(tile(id));
+      const state=await page.js(`(()=>{
+        palco.emit('state',palco.state());
+        const [name,title,link,hint]=['.li-name','.c-title','.c-link','.li-hint'].map(s=>document.querySelector(s));
+        return [liTheme,name.textContent===liThemes.nameOf(liTheme,liLang),document.querySelector('[aria-pressed=true]').dataset.theme,
+          name.getBoundingClientRect().right+4<=title.getBoundingClientRect().left&&title.getBoundingClientRect().right+4<=link.getBoundingClientRect().left,
+          hint.scrollWidth<=hint.clientWidth+1,document.querySelector('#card').scrollHeight<=document.querySelector('#card').clientHeight+1];
+      })()`);
+      assert.deepEqual(state,[id,true,'lumina',true,true,true],lang+' '+id);
+      assert.deepEqual(await page.at(tile('voo')),anchor);
+    }
+    await page.js("dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))");
+    assert.equal(await page.js('liTheme'),'lumina');
+    await page.over(tile('voo'));
+    await page.js("palco.emit('pointer_left')");
+    assert.equal(await page.js('liTheme'),'lumina');
+    assert.deepEqual(await page.calls('set_option'),[]);
+    await page.click(CLAUDE,'right');
+    await page.over(tile('luar'));
+    await page.click(tile('luar'));
+    await page.over(tile('arcano'));
+    await page.over('#size');
+    assert.equal(await page.js('liTheme'),'luar');
+    assert.deepEqual(await page.calls('set_option'),[{name:'theme',value:'luar'}]);
     await finish(page);
   }
 });
@@ -315,6 +360,7 @@ test('o menu muda o tamanho, abre os ajustes e avisa quando não dá para salvar
   await page.js("document.querySelector('.li-themes [data-theme=neon]').click()");
   await page.wait(50);
   assert.match(await page.text('#notice.show'),/Não foi possível salvar/);
+  assert.equal(await page.js('liTheme===options.theme'),true);
   await page.click('.c-link');
   assert.equal((await page.calls('open_settings')).length,1);
   assert.equal(await page.text('#card.show'),'');

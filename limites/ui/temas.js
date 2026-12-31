@@ -97,12 +97,77 @@ const liThemes=(()=>{
     if(id){swatch(id);setTimeout(aquece,60)}
   }
   setTimeout(aquece,2500);
+  // A prévia só muda o desenho desta janela. Só o clique pede para gravar.
+  function picker(card,paint,save,failed){
+    let saved='mare', preview=null, timer=0, grid, labels;
+    const current=()=>preview?.dataset.theme||saved;
+    function describe(){
+      if(!grid?.isConnected)return;
+      const b=preview||grid.querySelector('[aria-pressed=true]');
+      const head=card.querySelector('.li-picker'), hint=card.querySelector('.li-hint');
+      head.classList.toggle('preview',!!preview);
+      head.querySelector('.c-title').textContent=preview?labels.preview:labels.title;
+      head.querySelector('.li-name').textContent=b.getAttribute('aria-label');
+      hint.firstElementChild.textContent=preview?b.dataset.note:labels.hint;
+      hint.lastElementChild.textContent=preview?labels.apply:'';
+    }
+    function show(b,redraw=true){
+      clearTimeout(timer);
+      if(b?.dataset.theme===saved)b=null;
+      if(b===preview)return;
+      preview?.removeAttribute('data-preview');
+      preview=b;
+      preview?.setAttribute('data-preview','');
+      describe();
+      if(redraw)paint(current());
+    }
+    function cancel(){show(null)}
+    function select(id){
+      const next=known(id)?id:'mare';
+      if(next!==saved){
+        show(null,false);
+        saved=next;
+      }
+    }
+    function mount(el,text){
+      labels=text;
+      if(el!==grid){
+        show(null,false);
+        grid=el;
+        grid.addEventListener('pointerover',e=>{
+          if(e.pointerType==='touch')return;
+          const b=e.target.closest('button');
+          if(b?.contains(e.relatedTarget))return;
+          clearTimeout(timer);
+          // Não desenha todos os temas no caminho até a miniatura.
+          timer=setTimeout(()=>{if(grid===el&&el.isConnected&&card.classList.contains('show'))show(b)},80);
+        });
+        grid.addEventListener('pointerleave',cancel);
+        grid.addEventListener('pointercancel',cancel);
+        grid.addEventListener('focusin',e=>{if(e.target.matches('button:focus-visible'))show(e.target)});
+        grid.addEventListener('focusout',e=>{if(!el.contains(e.relatedTarget))cancel()});
+        grid.addEventListener('click',e=>{
+          clearTimeout(timer);
+          const b=e.target.closest('button');
+          if(!b||b.dataset.theme===saved){cancel();return}
+          show(b);
+          save(b.dataset.theme).catch(()=>{if(b===preview)cancel();failed()});
+        });
+      }
+      for(const b of grid.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.theme===saved));
+      describe();
+    }
+    window.addEventListener('keydown',e=>{if(e.key==='Escape')cancel()});
+    window.addEventListener('blur',cancel);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()});
+    return {mount,select,current,cancel};
+  }
   const nameOf=(id,lang)=>(list.find(row=>row[0]===id)||list[0])[lang==='pt'?1:3];
   function options(lang,full=false){
     return list.map(row=>{
       const [name,note]=lang==='pt'?[row[1],row[2]]:[row[3],row[4]];
-      const text=full?'<span>'+name+'<span class="mode-sub">'+note+'</span></span>':'<span class="li-name">'+name+'</span>';
-      return '<button type="button" data-theme="'+row[0]+'" aria-pressed="false"'+(full?' class="mode"':'')+'>'+
+      const text=full?'<span>'+name+'<span class="mode-sub">'+note+'</span></span>':'';
+      return '<button type="button" data-theme="'+row[0]+'" aria-pressed="false"'+(full?' class="mode"':' aria-label="'+name+'" data-note="'+note+'"')+'>'+
         '<i class="li-swatch" aria-hidden="true">'+swatch(row[0])+'</i>'+text+'</button>';
     }).join('');
   }
@@ -6853,5 +6918,5 @@ const colecaoHerois = (() => {
     }
     return BadgeVessel;
   }
-  return {known,custom,nameOf,options,plate,Material,badge,ids:list.map(row=>row[0])};
+  return {known,custom,nameOf,options,picker,plate,Material,badge,ids:list.map(row=>row[0])};
 })();

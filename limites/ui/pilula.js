@@ -286,28 +286,29 @@ function drawCard(){
   liTide.bind(card,p.id,v.main?v.left:0,true);
   settleCard();
 }
+const picker=liThemes.picker(card,theme=>{
+  setArt(theme);
+  drawPill();
+},value=>ask('set_option',{name:'theme',value}),()=>notice(T('error.save')));
 function drawMenu(){
   if(!card.querySelector('.li-themes')||card.dataset.lang!==liLang){
     card.className=isOpen()?'show':'';
     delete card.dataset.p;
     card.dataset.lang=liLang;
-    card.innerHTML='<div class="c-head"><span class="c-title">'+T('pill.theme')+'</span><button type="button" class="c-link">'+icon('sliders')+T('pill.settings')+'</button></div>'+
-      '<div class="li-themes" role="group" aria-label="'+T('pill.theme-group')+'">'+liThemes.options(liLang)+'</div>'+
+    card.innerHTML='<div class="c-head li-picker"><span class="c-title"></span><span class="li-name" role="status"></span><button type="button" class="c-link">'+icon('sliders')+T('pill.settings')+'</button></div>'+
+      '<div class="li-hint" id="li-hint"><span></span><b></b></div>'+
+      '<div class="li-themes" role="group" aria-describedby="li-hint" aria-label="'+T('pill.theme-group')+'">'+liThemes.options(liLang)+'</div>'+
       '<label class="li-size-label" for="size">'+T('pill.size')+'</label>'+
       '<div class="c-scale"><input id="size" type="range" min="40" max="100" step="5"><output for="size"></output></div>';
     shownHtml='';
-    // O nome do visual sob o ponteiro, ou do que está em uso, aparece ao lado do título.
-    card.querySelector('.li-themes').style.setProperty('--titulo',card.querySelector('.c-title').offsetWidth+8+'px');
     card.querySelector('.c-link').addEventListener('click',()=>{hideCard();tell('open_settings')});
-    card.querySelector('.li-themes').addEventListener('click',e=>{
-      const theme=e.target.closest('button')?.dataset.theme;
-      if(theme&&theme!==liTheme)save('theme',theme);
-    });
     const size=card.querySelector('#size');
     size.addEventListener('input',()=>resize(size.value/100));
     size.addEventListener('pointerdown',()=>{scaleDragging=true});
   }
-  for(const b of card.querySelectorAll('.li-themes button'))b.setAttribute('aria-pressed',String(b.dataset.theme===liTheme));
+  picker.mount(card.querySelector('.li-themes'),{
+    title:T('pill.theme'),preview:T('pill.preview'),hint:T('pill.hover'),apply:T('pill.choose')
+  });
   showSize();
   settleCard();
 }
@@ -323,15 +324,18 @@ function showSize(){
 function placeCard(){
   if(scaleDragging)return;
   const r=pill.getBoundingClientRect(), w=card.offsetWidth, h=card.offsetHeight;
+  // Reserva espaço para o visual mais largo e o mais alto. A grade não foge do ponteiro.
+  const zoom=options.scale/.8, side=Math.round((8+80)*zoom)+12, end=Math.round((8+88)*zoom)+6;
   const fit=(v,size,limit)=>Math.max(8,Math.min(Math.round(v),limit-size-8));
   if(across()){
     card.style.right='';
     card.style.left=fit(r.left+r.width/2-w/2,w,innerWidth)+'px';
-    card.style.top=fit(edge==='top'?r.bottom+10:r.top-h-10,h,innerHeight)+'px';
+    const top=menuOpen?(edge==='top'?end:innerHeight-end-h):edge==='top'?r.bottom+10:r.top-h-10;
+    card.style.top=fit(top,h,innerHeight)+'px';
     return;
   }
-  card.style.left=edge==='left'?Math.round(r.right+12)+'px':'';
-  card.style.right=edge==='left'?'':Math.round(innerWidth-r.left+12)+'px';
+  card.style.left=edge==='left'?(menuOpen?side:Math.round(r.right+12))+'px':'';
+  card.style.right=edge==='left'?'':(menuOpen?side:Math.round(innerWidth-r.left+12))+'px';
   card.style.top=fit(r.top+r.height/2-h/2,h,innerHeight)+'px';
 }
 function settleCard(){placeCard();requestAnimationFrame(reportHot)}  // espera o novo conteúdo ganhar tamanho
@@ -341,6 +345,7 @@ function hideCard(){
   liTide.leave();
   card.classList.remove('show');
   menuOpen=scaleDragging=false;
+  picker.cancel();
   markHover();
   reportHot();
 }
@@ -457,12 +462,16 @@ function notice(text){
 }
 const save=(name,value)=>ask('set_option',{name,value}).catch(()=>notice(T('error.save')));
 
+function setArt(theme){
+  liTheme=theme;
+  root.classList.toggle('luar',isMoon());
+  if(liThemes.custom(liTheme))root.dataset.art=liTheme;else delete root.dataset.art;
+}
 function applyOptions(next){
   const scale=scaleDragging?options.scale:next.scale;
   options={...next,scale};
-  liTheme=liThemes.known(next.theme)?next.theme:'mare';
-  root.classList.toggle('luar',isMoon());
-  if(liThemes.custom(liTheme))root.dataset.art=liTheme;else delete root.dataset.art;
+  picker.select(next.theme);
+  setArt(picker.current());
   pill.style.zoom=scale/.8;
   redraw();
 }

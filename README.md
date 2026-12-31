@@ -17,7 +17,7 @@ Um painel pequeno, na borda da tela do Windows, que mostra quanto ainda resta no
 **[Baixar](https://github.com/maauricioozy/limites-das-ias/releases/latest/download/limites-das-ias.zip)** · **[Instalar](#instalar)** · **[Como usar](#como-usar)** · **[English](README.en.md)**
 
 <p align="center">
-  <img src="docs/demo.gif" alt="O ponteiro passa pela pílula e o cartão com os detalhes abre ao lado. O visual muda de Maré para Teia, Vigília, Forja, Tridente e Arcano.">
+  <img src="docs/demo.gif" alt="O menu mostra as prévias de Neve, Farol e Dobra. Só Dobra recebe o clique e fica marcado.">
 </p>
 
 Feito a partir do [Codenotch](https://github.com/vinzdg/codenotch), de Vinz, para Mac, e do [codenotch-windows](https://github.com/Im-Midi/codenotch-windows), de Im-Midi. Veja os [créditos](#licença-e-créditos).
@@ -46,12 +46,14 @@ Quando sobram 20% ou menos, na semana ou na janela de 5 horas, a ferramenta ganh
 
 ![À esquerda, o Claude com 12% e o aviso Acabando. À direita, o Claude pede para entrar na conta, o Codex está em pausa e o Antigravity está sem internet.](docs/telas/avisos.png)
 
-### Muda com o botão direito
+### Experimente antes de escolher
 
-Clique com o botão direito na pílula para trocar o visual e o tamanho. Para mudar de lugar, arraste: ela gruda em qualquer borda, de qualquer monitor.
+Clique com o botão direito na pílula. Passe o mouse sobre uma miniatura para ver o visual com seus números. Ao sair da grade, a pílula volta ao visual marcado com ✓. **Clique na miniatura para salvar.**
+
+O controle abaixo das miniaturas ajusta o tamanho. Para mudar a pílula de lugar, arraste-a até a borda de qualquer monitor.
 
 <p align="center">
-  <img src="docs/telas/menu.png" width="420" alt="Menu aberto ao lado da pílula, com os 63 visuais em miniatura, o nome do que está em uso e o controle de tamanho.">
+  <img src="docs/telas/menu.png" width="420" alt="Prévia de Lumina na pílula. A marca em Vigília indica que ele continua selecionado.">
 </p>
 
 ### Aparece também perto do relógio

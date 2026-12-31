@@ -133,6 +133,11 @@ const PHOTOS={
     const shot=await portrait({options:{theme:'vigilia',show_sessions:false},crop:[0,0,384,520],async act(page){
       await page.app("document.querySelector('#pill [data-p=claude]').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,button:2}))");
       await page.until("window[0].document.querySelectorAll('#card.show .li-themes button').length==="+data.themes.length);
+      await page.wait(360);
+      const {x,y}=await page.spot('.li-themes [data-theme=lumina]');
+      await page.point(x,y);
+      await page.wait(300);
+      if(!await page.app("liTheme==='lumina'&&options.theme==='vigilia'"))throw Error('Confira a prévia no menu');
     }});
     const page=await openStage('<style>main{height:100%;display:flex;align-items:center;justify-content:center}</style><main>'+shot+'</main>',{width:420,height:520,dpr:2});
     save('menu.png',await page.photo());
@@ -161,49 +166,52 @@ const PHOTOS={
     }
   },
 
-  // O ponteiro passeia pela pílula enquanto o visual muda: cada cena é [visual, ferramenta sob o ponteiro, ms]
+  // Abre a galeria real, passa por três opções e só confirma a última.
   async gif(){
-    const scenes=[['mare',0,2280],['teia',2,1680],['vigilia',1,1680],['forja',2,1680],['tridente',1,1680],['arcano',2,1680],['mare',0,1800]];
-    const STEP=60, ids=['claude','codex','antigravity'];  // o GIF conta o tempo de 10 em 10 ms
-    const page=await openStage('<style>iframe{right:0;top:-80px}#marca{position:absolute;left:32px;top:28px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;color:#aab0bc}'+
-      '#marca img{border-radius:5px}#nome{position:absolute;left:32px;top:136px}strong{display:block;font:700 31px/1.15 "Segoe UI Variable Display","Segoe UI",sans-serif;letter-spacing:-.02em}'+
-      '#nome span{display:block;margin-top:8px;font-size:17px;color:#aab0bc}</style><div id="marca"><img src="'+dataUrl(readFileSync(path.join(ROOT,'docs','icone.png')))+'" width="22" height="22">Limites das IAs</div>'+
-      '<div id="nome"><strong></strong><span></span></div>'+APP+ARROW,{width:576,height:360,dpr:5/3,config:{options:{show_sessions:false}}});
-    const total=scenes.reduce((sum,[, ,ms])=>sum+ms,0), away={x:206,y:338};
-    const smooth=k=>{const t=Math.min(1,Math.max(0,k));return t*t*(3-2*t)};
-    let cells, from=0, to=0, sceneStart=0, now=0;
-    const lookup=async()=>{cells=await Promise.all(ids.map(id=>page.spot('#pill [data-p='+id+']')))};
-    // Voltinhas dentro da ferramenta, uma passagem suave para a seguinte e a entrada e a saída da cena
-    const route=t=>{
-      const k=smooth((t-sceneStart)/520), x=cells[1].x, y=cells[from].y+(cells[to].y-cells[from].y)*k;
-      const spot={x:x+27*Math.sin(t/205),y:y+17*Math.sin(t/139+.9)};
-      const near=Math.min(smooth((t-350)/700),smooth((total-1000-t)/700));
-      return {x:away.x+(spot.x-away.x)*near,y:away.y+(spot.y-away.y)*near};
-    };
-    let last='';
-    const move=async(t,ms,wiggle=0)=>{
-      const {x,y}=route(t), spot=[x+wiggle,y-wiggle*.6];
-      if(last!==String(spot))await page.point(...spot);  // ponteiro parado não manda aviso, como no Windows
-      last=String(spot);
-      await page.wait(ms);
-    };
+    const STEP=60;
+    const page=await openStage('<style>iframe{right:0;top:-28px}#marca{position:absolute;left:26px;top:32px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;color:#bec3cb}'+
+      '#marca img{border-radius:5px}#guia{position:absolute;left:26px;top:184px;width:184px}strong{display:block;font:700 27px/1.16 "Segoe UI Variable Display","Segoe UI",sans-serif;letter-spacing:-.02em}'+
+      '#guia span{display:block;margin-top:10px;font-size:16px;line-height:1.35;color:#bec3cb}</style><div id="marca"><img src="'+dataUrl(readFileSync(path.join(ROOT,'docs','icone.png')))+'" width="22" height="22">Limites das IAs</div>'+
+      '<div id="guia"><strong></strong><span></span></div>'+APP+ARROW,{width:594,height:464,dpr:1,config:{options:{show_sessions:false,theme:'mare'}}});
     const folder=mkdtempSync(path.join(tmpdir(),'limites-gif-')), frame=n=>path.join(folder,'f'+String(n).padStart(4,'0')+'.png');
-    let count=0;
+    let count=0, pointer=await page.spot('#pill [data-p=codex]');
     const cuts=[];
-    for(const [n,[theme,tool,ms]] of scenes.entries()){
-      await page.app('palco.options.theme='+JSON.stringify(theme)+";palco.emit('options',palco.options)");
-      await page.js("(()=>{const f=window[0];document.querySelector('#nome strong').textContent=f.eval('liThemes.nameOf(liTheme,\"pt\")');document.querySelector('#nome span').textContent=f.eval('liThemes.ids.indexOf(liTheme)+1')+' de '+f.eval('liThemes.ids.length')})()");
-      await page.wait(32);
-      await lookup();
-      [from,to,sceneStart]=[to,tool,now];
-      if(n)for(let i=0;i<30;i++)await move(now,16,9*Math.sin(i/2.4)*(1-i/30));  // chega ao corte já em movimento
-      else{await move(0,3000)}
-      cuts.push(count);
-      for(const end=now+ms;now<end;now+=STEP){
-        writeFileSync(frame(count++),await page.photo());
-        for(let i=1;i<=4;i++)await move(now+STEP*i/4,STEP/4);
+    const caption=(title,detail)=>page.js('document.querySelector("#guia strong").textContent='+JSON.stringify(title)+';document.querySelector("#guia span").textContent='+JSON.stringify(detail));
+    // Mantém a posição do mouse em pixels da página. Só a captura ganha resolução.
+    const clip={x:0,y:0,width:594,height:464,scale:1.5};
+    const capture=async()=>{await page.wait(STEP);writeFileSync(frame(count++),await page.photo({clip}))};
+    const hold=async n=>{for(let i=0;i<n;i++)await capture()};
+    const move=async(selector,n)=>{
+      const next=await page.spot(selector);
+      for(let i=1;i<=n;i++){
+        const t=i/n,k=t*t*(3-2*t);
+        await page.point(pointer.x*(1-k)+next.x*k,pointer.y*(1-k)+next.y*k);
+        await capture();
       }
+      pointer=next;
+    };
+    const click=async button=>{
+      for(const event of ['mousePressed','mouseReleased'])await page.mouse(event,pointer.x,pointer.y,button);
+    };
+    await page.point(pointer.x,pointer.y);
+    await page.wait(3000);
+    cuts.push(count);
+    await caption('Botão direito','Abra o menu na pílula.');
+    await hold(20);
+    await click('right');
+    await hold(14);
+    await caption('Passe o mouse','Veja a prévia com seus números.');
+    for(const id of ['neve','farol','dobra']){
+      cuts.push(count);
+      await move('.li-themes [data-theme='+id+']',10);
+      await hold(23);
+      if(!await page.app("liTheme==='"+id+"'&&options.theme==='mare'"))throw Error('Prévia de '+id);
     }
+    await caption('Um clique','A marca indica o visual salvo.');
+    await click('left');
+    await page.point(pointer.x+7,pointer.y+2);
+    await hold(38);
+    if(!await page.app("menuOpen&&isOpen()&&options.theme==='dobra'&&document.querySelector('[aria-pressed=true]').dataset.theme==='dobra'"))throw Error('Escolha ausente');
     await page.done();
     // Cada cena vira um GIF com as próprias 256 cores, e o arquivo final é a soma delas
     const parts=await Promise.all(cuts.map(async(start,n)=>{

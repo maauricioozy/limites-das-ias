@@ -2,7 +2,8 @@
 const liTexts={
   pt:{
     // pílula e cartão
-    'pill.theme':'Visual', 'pill.theme-group':'Visual do painel', 'pill.size':'Tamanho da pílula', 'pill.settings':'Ajustes',
+    'pill.preview':'Prévia', 'pill.hover':'Passe o mouse para ver na pílula', 'pill.choose':'Clique para usar',
+    'pill.theme':'Em uso', 'pill.theme-group':'Visual do painel', 'pill.size':'Tamanho da pílula', 'pill.settings':'Ajustes',
     'flag.ok':'Disponível', 'flag.low':'Acabando', 'flag.empty':'Esgotado', 'flag.none':'Sem leitura',
     'flag.credits':'Créditos', 'flag.plan-empty':'Plano esgotado',
     'aria.left':'{app}, restam {n}%', 'aria.renews':', renova em {t}', 'aria.low':', acabando',
@@ -77,7 +78,8 @@ const liTexts={
     'fail.other':'Não deu certo. O motivo está no registro, na pasta das escolhas.'
   },
   en:{
-    'pill.theme':'Look', 'pill.theme-group':'Panel look', 'pill.size':'Pill size', 'pill.settings':'Settings',
+    'pill.preview':'Preview', 'pill.hover':'Hover over a look to see it on the pill', 'pill.choose':'Click to apply',
+    'pill.theme':'In use', 'pill.theme-group':'Panel look', 'pill.size':'Pill size', 'pill.settings':'Settings',
     'flag.ok':'Available', 'flag.low':'Running low', 'flag.empty':'Used up', 'flag.none':'No reading',
     'flag.credits':'Credits', 'flag.plan-empty':'Plan used up',
     'aria.left':'{app}, {n}% left', 'aria.renews':', renews {t}', 'aria.low':', running low',
