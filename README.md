@@ -17,7 +17,7 @@ Um painel pequeno, na borda da tela do Windows, que mostra quanto ainda resta no
 **[Baixar](https://github.com/maauricioozy/limites-das-ias/releases/latest/download/limites-das-ias.zip)** · **[Instalar](#instalar)** · **[Como usar](#como-usar)** · **[English](README.en.md)**
 
 <p align="center">
-  <img src="docs/demo.gif" alt="O menu mostra as prévias de Neve, Farol e Dobra. Só Dobra recebe o clique e fica marcado.">
+  <img src="docs/demo.gif" alt="O menu abre em Natureza. Em Filmes e séries, o ponteiro passa por Lumina e Dobra e escolhe Dobra.">
 </p>
 
 Feito a partir do [Codenotch](https://github.com/vinzdg/codenotch), de Vinz, para Mac, e do [codenotch-windows](https://github.com/Im-Midi/codenotch-windows), de Im-Midi. Veja os [créditos](#licença-e-créditos).
@@ -48,12 +48,14 @@ Quando sobram 20% ou menos, na semana ou na janela de 5 horas, a ferramenta ganh
 
 ### Experimente antes de escolher
 
-Clique com o botão direito na pílula. Passe o mouse sobre uma miniatura para ver o visual com seus números. Ao sair da grade, a pílula volta ao visual marcado com ✓. **Clique na miniatura para salvar.**
+Clique com o botão direito na pílula. O menu abre na categoria do seu visual. Clique em outra, como **Animes**, **Jogos**, **Filmes e séries** ou **Super-heróis**, para ver as miniaturas. O ponto ao lado do nome indica em qual categoria está o visual salvo.
+
+Passe o mouse sobre uma miniatura para ver a prévia com seus números. Ao sair, a pílula volta ao visual marcado com ✓. **Clique na miniatura para salvar.** Para percorrer os 63 visuais de uma vez, clique em **Ver todos**. Volte pelo botão **Categorias**.
 
 O controle abaixo das miniaturas ajusta o tamanho. Para mudar a pílula de lugar, arraste-a até a borda de qualquer monitor.
 
 <p align="center">
-  <img src="docs/telas/menu.png" width="420" alt="Prévia de Lumina na pílula. A marca em Vigília indica que ele continua selecionado.">
+  <img src="docs/telas/menu.png" width="420" alt="Prévia de Lumina em Filmes e séries. O ponto em Super-heróis indica onde está o visual salvo.">
 </p>
 
 ### Aparece também perto do relógio

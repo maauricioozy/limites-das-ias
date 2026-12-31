@@ -80,9 +80,57 @@ test('as páginas abrem sem erro nos dois idiomas e nos dois temas do Windows',a
   }
 });
 
+test('categorias organizam os 63 visuais sem mudar a escolha',async()=>{
+  for(const lang of ['pt','en']){
+    const page=await open('pilula',{options:{theme:'vigilia',lang,scale:1}});
+    await page.click(CLAUDE,'right');
+    const opened=()=>page.js("document.querySelector('details[open]')?.dataset.category");
+    const group=id=>'[data-category='+id+'] summary';
+    assert.equal(await opened(),'heroes');
+    assert.equal(await page.text(group('screen')+' span'),lang==='pt'?'Filmes e séries':'Movies & TV');
+    const expected={anime:3,games:6,screen:8,heroes:5,nature:12,space:5,art:10,tech:7,objects:7};
+    const seen=[];
+    for(const [id,size] of Object.entries(expected)){
+      await page.click(group(id));
+      assert.equal(await opened(),id);
+      const result=await page.js(`(()=>{
+        const list=[...document.querySelectorAll('details[open] button')];
+        const ok=[...list,...document.querySelectorAll('summary')].every(el=>{
+          const r=el.getBoundingClientRect();
+          return r.width>25&&el.scrollWidth<=el.clientWidth+1&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+        });
+        return [ok,list.map(b=>b.dataset.theme),document.querySelectorAll('details[open]').length];
+      })()`);
+      assert.ok(result[0],id);
+      assert.equal(result[1].length,size,id);
+      assert.equal(result[2],1);
+      seen.push(...result[1]);
+    }
+    assert.deepEqual(seen.sort(),[...data.themes].sort());
+    assert.deepEqual(await page.calls('set_option'),[]);
+    await page.click(group('screen'));
+    await page.over('[data-theme=lumina]');
+    assert.equal(await page.js('liTheme'),'lumina');
+    await page.over(group('anime'));
+    assert.equal(await page.js('liTheme'),'vigilia');
+    await page.click('.li-toggle');
+    assert.deepEqual(await page.js("[...document.querySelectorAll('.li-all button')].map(b=>b.dataset.theme)"),data.themes);
+    await page.click('.li-toggle');
+    assert.equal(await opened(),'heroes');
+    await page.click(group('games'));
+    await page.click('.li-themes [data-theme=clutch]');
+    assert.deepEqual(await page.calls('set_option'),[{name:'theme',value:'clutch'}]);
+    await page.js("palco.emit('pointer_left')");
+    await page.click(CLAUDE,'right');
+    assert.equal(await opened(),'games');
+    await finish(page);
+  }
+});
+
 test('cada um dos 63 visuais mostra o número e responde ao menu',async()=>{
   const page=await open('pilula');
   await page.click(CLAUDE,'right');
+  await page.click('.li-toggle');
   assert.equal(await page.js("document.querySelectorAll('.li-themes button').length"),data.themes.length);
   for(const theme of [...data.themes.slice(1),data.themes[0]]){
     await page.js("document.querySelector('.li-themes [data-theme="+theme+"]').click()");
@@ -99,6 +147,7 @@ test('o menu mostra o nome do visual em uso e do que está sob o ponteiro, sem c
   for(const lang of ['pt','en'])for(const edge of ['right','left','top','bottom']){
     const page=await open('pilula',{edge,options:{lang,theme:'orbita'}});
     await page.click(CLAUDE,'right');
+    await page.click('.li-toggle');
     const bounds=await page.js(`(()=>{
       const menu=document.querySelector('#card.show').getBoundingClientRect(), pill=document.querySelector('#pill').getBoundingClientRect();
       const buttons=[...document.querySelectorAll('.li-themes button')];
@@ -131,6 +180,7 @@ test('prévia não grava nem desloca a grade, inclusive entre leituras e ao sair
   for(const lang of ['pt','en']){
     const page=await open('pilula',{edge:'top',options:{lang,theme:'lumina',scale:1}});
     await page.click(CLAUDE,'right');
+    await page.click('.li-toggle');
     const tile=id=>'.li-themes [data-theme='+id+']';
     const anchor=await page.at(tile('voo'));
     for(const id of data.themes){
@@ -152,6 +202,7 @@ test('prévia não grava nem desloca a grade, inclusive entre leituras e ao sair
     assert.equal(await page.js('liTheme'),'lumina');
     assert.deepEqual(await page.calls('set_option'),[]);
     await page.click(CLAUDE,'right');
+    await page.click('.li-toggle');
     await page.over(tile('luar'));
     await page.click(tile('luar'));
     await page.over(tile('arcano'));
@@ -353,6 +404,7 @@ test('clique abre a página do limite, e arrastar não conta como clique',async(
 test('o menu muda o tamanho, abre os ajustes e avisa quando não dá para salvar',async()=>{
   const page=await open('pilula');
   await page.click(CLAUDE,'right');
+  await page.click('.li-toggle');
   const before=await page.js("document.querySelector('#pill').getBoundingClientRect().height");
   await page.js("(()=>{const s=document.querySelector('#size');s.value=60;s.dispatchEvent(new Event('input'))})()");
   assert.ok(await page.js("document.querySelector('#pill').getBoundingClientRect().height")<before*.65);

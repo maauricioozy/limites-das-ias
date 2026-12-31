@@ -7,7 +7,35 @@
   display:flex;align-items:center;text-align:left;justify-content:flex-start;
   min-width:0;border-radius:10px;gap:7px;
 }
-.li-themes{grid-template-columns:repeat(7,minmax(0,1fr));margin:8px 0 9px;gap:1px}
+.li-themes{display:flex;flex-direction:column;height:314px;margin:7px 0 9px;gap:0}
+.li-set{flex:1;min-height:0;display:flex;flex-direction:column}
+.li-set[open]{flex:none}
+.li-set summary{
+  display:flex;align-items:center;gap:9px;height:100%;margin:0 -6px;padding:0 8px 0 6px;
+  list-style:none;cursor:pointer;border-radius:8px;color:var(--g-ink-2);
+  font:550 12.5px/16px "Segoe UI Variable Text","Segoe UI",sans-serif;
+}
+.li-set[open] summary{background:color-mix(in srgb,var(--picker) 9%,transparent);height:26px;color:var(--picker);font-weight:650}
+.li-set summary::-webkit-details-marker{display:none}
+.li-set summary svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.li-set summary small{margin-left:auto;font:500 11.5px/16px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.li-set summary::after{content:"";width:5px;height:5px;margin:0 3px 0 2px;transform:rotate(-45deg);border:solid currentColor;border-width:0 1.5px 1.5px 0}
+.li-set[open] summary::after{transform:rotate(45deg) translate(-1px,-1px)}
+.li-set:not([open]):has([aria-pressed=true]) summary span::after{
+  content:"";display:inline-block;width:6px;height:6px;background:var(--picker);border-radius:50%;margin:0 0 2px 7px;
+}
+.li-set summary:hover,.li-toggle:hover{background:color-mix(in srgb,var(--picker) 12%,transparent);color:var(--picker)}
+.li-set summary:focus-visible,.li-toggle:focus-visible{outline:2px solid var(--picker);outline-offset:0}
+.li-toggle{
+  margin:-3px 0 -3px auto;border:0;padding:3px 3px;cursor:pointer;color:var(--picker);
+  font:600 11.5px/15px "Segoe UI",sans-serif;border-radius:6px;background:transparent;
+}
+.li-items{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:3px 2px;padding:6px 0;
+  width:calc(var(--columns)*34px - 2px);max-width:100%;margin:auto;
+}
+.li-themes:not(.li-all) .li-items button{flex:0 0 32px;height:32px}
+.li-themes.li-all{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px}
 .li-themes button{position:relative;flex:none;height:34px;padding:0;justify-content:center;border:0;border-radius:10px;background:none}
 html #card:has(.li-themes){--picker:#076e60;padding-block:10px}
 .li-picker .li-name{order:-1;margin-right:auto;font:650 14px/18px "Segoe UI Variable Display","Segoe UI",sans-serif;color:var(--g-ink)}
@@ -44,6 +72,11 @@ html #card .li-picker.preview .c-title{color:var(--picker)}
 
 /* As miniaturas usam uma amostra dos desenhos originais e ficam em cache. */
 .li-swatch img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.li-division{
+  grid-column:1 / -1;display:flex;align-items:center;gap:8px;
+  margin:1px 0;color:var(--g-ink-2,#a9adba);font:600 11.5px/14px "Segoe UI",sans-serif;
+}
+.li-division::after{content:"";height:1px;background:currentColor;opacity:.2;flex:1}
 :is([data-theme=giro],[data-theme=vinil],[data-theme=enfeite],[data-theme=quasar],[data-theme=donut],[data-theme=perola])>.li-swatch{border-radius:50%}
 [data-theme=holograma]>.li-swatch{border-radius:0;box-shadow:none;clip-path:polygon(23% 0,100% 0,100% 77%,77% 100%,0 100%,0 23%)}
 [data-theme=chip]>.li-swatch{border-radius:3px}
@@ -734,8 +767,6 @@ html.claro[data-art=lumina] #pill .li-unit .li-value{font:700 23.5px/1 Cambria,G
 html.claro[data-art=lumina] #pill .li-unit .li-value small{font:700 11px/1 Cambria,Georgia,serif;color:#ffd77e}
 
 .li-themes button>.li-swatch{max-width:calc(100% - 2px)}
-
-
 
 /* Cinco paisagens de jogos. O painel continua a cuidar das contas e dos alertas. */
 html.painel.claro:is([data-art=clutch],[data-art=bioma],[data-art=aereo],[data-art=poente],[data-art=nordico]) #pill{

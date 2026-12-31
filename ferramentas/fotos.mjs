@@ -134,6 +134,7 @@ const PHOTOS={
       await page.app("document.querySelector('#pill [data-p=claude]').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,button:2}))");
       await page.until("window[0].document.querySelectorAll('#card.show .li-themes button').length==="+data.themes.length);
       await page.wait(360);
+      await page.app("document.querySelector('[data-category=screen] summary').click()");
       const {x,y}=await page.spot('.li-themes [data-theme=lumina]');
       await page.point(x,y);
       await page.wait(300);
@@ -166,7 +167,7 @@ const PHOTOS={
     }
   },
 
-  // Abre a galeria real, passa por três opções e só confirma a última.
+  // Abre a categoria de filmes, compara duas prévias e salva a segunda.
   async gif(){
     const STEP=60;
     const page=await openStage('<style>iframe{right:0;top:-28px}#marca{position:absolute;left:26px;top:32px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;color:#bec3cb}'+
@@ -200,8 +201,15 @@ const PHOTOS={
     await hold(20);
     await click('right');
     await hold(14);
+    await caption('Categorias','Escolha um grupo, como Filmes e séries.');
+    cuts.push(count);
+    await move('[data-category=screen] summary',12);
+    await hold(8);
+    await click('left');
+    await hold(18);
+    if(!await page.app("document.querySelector('details[open]').dataset.category==='screen'&&options.theme==='mare'"))throw Error('Categoria ausente');
     await caption('Passe o mouse','Veja a prévia com seus números.');
-    for(const id of ['neve','farol','dobra']){
+    for(const id of ['lumina','dobra']){
       cuts.push(count);
       await move('.li-themes [data-theme='+id+']',10);
       await hold(23);

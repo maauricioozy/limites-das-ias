@@ -17,7 +17,7 @@ A small panel on the edge of the Windows screen that shows how much is left on C
 **[Download](https://github.com/maauricioozy/limites-das-ias/releases/latest/download/limites-das-ias.zip)** · **[Install](#install)** · **[How to use](#how-to-use)** · **[Português](README.md)**
 
 <p align="center">
-  <img src="docs/demo.gif" alt="The pointer previews Snow, Beacon and Warp. Only Warp is clicked and saved.">
+  <img src="docs/demo.gif" alt="The menu opens in Nature. The pointer opens Movies &amp; TV, previews Lumina and Warp, then selects Warp.">
 </p>
 
 Based on [Codenotch](https://github.com/vinzdg/codenotch), by Vinz, for the Mac, and on [codenotch-windows](https://github.com/Im-Midi/codenotch-windows), by Im-Midi. See the [credits](#license-and-credits).
@@ -51,12 +51,14 @@ When 20% or less is left, in the week or in the 5-hour window, the tool gets a w
 
 ### Preview before choosing
 
-Right-click the pill. Hover over any thumbnail to preview that look with your numbers. Move off the grid to return to the one marked with a check. **Click a thumbnail to save it.**
+Right-click the pill. The menu opens to the category of your current look. Click another category, such as **Anime**, **Games**, **Movies & TV** or **Superheroes**, to see its thumbnails. A dot marks the category containing your saved look.
+
+Hover over a thumbnail to preview it with your numbers. Move away to return to the look marked with a check. **Click a thumbnail to save it.** Choose **View all** to browse all 63 looks at once. Click **Categories** to go back.
 
 Use the slider below the thumbnails to change the size. Drag the pill to any edge of any monitor to move it.
 
 <p align="center">
-  <img src="docs/telas/menu.png" width="420" alt="Lumina is shown on the pill while Night Watch stays checked in the menu.">
+  <img src="docs/telas/menu.png" width="420" alt="Lumina preview in Movies &amp; TV. The dot by Superheroes marks the category of the saved look.">
 </p>
 
 ### Also sits by the clock

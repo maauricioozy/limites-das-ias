@@ -73,6 +73,7 @@ select{flex:none;padding:6px 9px;border:1px solid var(--line);border-radius:8px;
 
 /* ---- Os 63 visuais ---- */
 #theme-modes{grid-template-columns:repeat(auto-fill,minmax(166px,1fr));gap:8px}
+#theme-modes .li-division{margin:9px 0 3px;color:var(--soft);font-size:13px}
 #theme-modes .mode{padding:8px 11px;gap:11px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shade);cursor:pointer;font-weight:600;line-height:1.25}
 #theme-modes .mode:hover{border-color:var(--off)}
 #theme-modes .mode.on{border-color:var(--accent);background:var(--chosen);box-shadow:0 0 0 1px var(--accent)}

@@ -296,7 +296,7 @@ function drawMenu(){
     delete card.dataset.p;
     card.dataset.lang=liLang;
     card.innerHTML='<div class="c-head li-picker"><span class="c-title"></span><span class="li-name" role="status"></span><button type="button" class="c-link">'+icon('sliders')+T('pill.settings')+'</button></div>'+
-      '<div class="li-hint" id="li-hint"><span></span><b></b></div>'+
+      '<div class="li-hint" id="li-hint"><span></span><b></b><button class="li-toggle" type="button"></button></div>'+
       '<div class="li-themes" role="group" aria-describedby="li-hint" aria-label="'+T('pill.theme-group')+'">'+liThemes.options(liLang)+'</div>'+
       '<label class="li-size-label" for="size">'+T('pill.size')+'</label>'+
       '<div class="c-scale"><input id="size" type="range" min="40" max="100" step="5"><output for="size"></output></div>';
@@ -307,7 +307,8 @@ function drawMenu(){
     size.addEventListener('pointerdown',()=>{scaleDragging=true});
   }
   picker.mount(card.querySelector('.li-themes'),{
-    title:T('pill.theme'),preview:T('pill.preview'),hint:T('pill.hover'),apply:T('pill.choose')
+    title:T('pill.theme'),preview:T('pill.preview'),hint:T('pill.hover'),apply:T('pill.choose'),
+    all:T('pill.all'),categories:T('pill.categories')
   });
   showSize();
   settleCard();
@@ -345,7 +346,7 @@ function hideCard(){
   liTide.leave();
   card.classList.remove('show');
   menuOpen=scaleDragging=false;
-  picker.cancel();
+  picker.close();
   markHover();
   reportHot();
 }

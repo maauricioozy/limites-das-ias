@@ -68,7 +68,29 @@ const liThemes=(()=>{
     ['tridente','Tridente','Fundo do mar','Trident','Sea currents'],
     ['arcano','Arcano','Portal de fogo','Arcane','Ring of fire']
   ];
-  const known=id=>list.some(row=>row[0]===id);
+  // Os códigos dos temas são estáveis. A ordem de "Ver todos" continua a do catálogo.
+  const categories=[
+    {key:'anime',pt:'Animes',en:'Anime',ids:'shinobi esferas corsario',
+      path:'M12 2l2.6 6.9L22 12l-7.4 2.7L12 22l-2.8-7.3L2 12l7.2-3.1z M12 10a2 2 0 1 0 .01 0'},
+    {key:'games',pt:'Jogos',en:'Games',ids:'clutch bioma aereo poente nordico arcade',
+      path:'M7 6h10q3 0 4 6l1 5a2.5 2.5 0 0 1-4 2l-3-3H9l-3 3a2.5 2.5 0 0 1-4-2l1-5q1-6 4-6z M6 11h4M8 9v4M15 12h.3M18 10h.3'},
+    {key:'screen',pt:'Filmes e séries',en:'Movies & TV',ids:'lumina dobra salto escolha avesso ambar dalgona nitro',
+      path:'M3 10h18v10H3z M3 10L2 6l18-4 1 4z M7 5l3 3M13 4l3 3'},
+    {key:'heroes',pt:'Super-heróis',en:'Superheroes',ids:'teia vigilia forja tridente arcano',
+      path:'M12 2l8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5z M13 7l-4 5h6l-4 5'},
+    {key:'nature',pt:'Natureza',en:'Nature',ids:'mare aquario duna jardim neve hanami tempestade nevoa gota farol voo aurora',
+      path:'M4 14C3 5 14 7 20 3c1 8-1 17-10 16a7 7 0 0 1-6-5z M3 21l12-11'},
+    {key:'space',pt:'Espaço',en:'Space',ids:'luar orbita eclipse quasar foguete',
+      path:'M19 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0z M5 12C-6 22 10 16 16 12 23 7 24 3 18 6'},
+    {key:'art',pt:'Arte e texturas',en:'Art & textures',ids:'origami vitral nanquim dragao ima prisma perola marmore seda cromo',
+      path:'M9 14L19 3a1.5 1.5 0 0 1 2 2L12 16M9 14c-6-1-3 5-7 6 6 2 11 0 10-4z'},
+    {key:'tech',pt:'Tecnologia',en:'Technology',ids:'chip holograma escudo neon emblema giro pulso',
+      path:'M5 5h14v14H5z M9 9h6v6H9z M9 2v3m6-3v3m4 4h3m-3 6h3M9 19v3m6-3v3M2 9h3m-3 6h3'},
+    {key:'objects',pt:'Objetos',en:'Objects',ids:'vinil calibre lava soda donut pisca enfeite',
+      path:'M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5M12 12v10M7.5 4.5l9 5'},
+  ];
+  const catalog=new Map(list.map((row,rank)=>[row[0],{row,rank}]));
+  const known=id=>catalog.has(id);
   const custom=id=>id!=='luar'&&id!=='mare'&&known(id);
   const swatches=new Map();
   const samples={origami:0,giro:0,jardim:2,arcade:1,vitral:1,neve:0,vinil:1,lava:0,pisca:0,enfeite:1,quasar:0,foguete:1,donut:0,holograma:0,chip:1,escudo:2,neon:0,prisma:1,nanquim:0,voo:1,perola:0,marmore:0,seda:1,cromo:0,orbita:1,tempestade:1,nevoa:0,calibre:0,dragao:0,eclipse:1,hanami:0,pulso:1,gota:2,farol:1,shinobi:2,esferas:2,corsario:2,nitro:2,salto:2,lumina:2,clutch:2,bioma:2,aereo:2,poente:2,nordico:2,dobra:2,avesso:2,ambar:2,dalgona:2,escolha:2,teia:2,vigilia:2,forja:2,tridente:2,arcano:2};
@@ -99,7 +121,8 @@ const liThemes=(()=>{
   setTimeout(aquece,2500);
   // A prévia só muda o desenho desta janela. Só o clique pede para gravar.
   function picker(card,paint,save,failed){
-    let saved='mare', preview=null, timer=0, grid, labels;
+    let saved='mare', preview=null, timer=0, grid, labels, sections;
+    // A grade completa e as categorias compartilham os mesmos botões e imagens.
     const current=()=>preview?.dataset.theme||saved;
     function describe(){
       if(!grid?.isConnected)return;
@@ -109,7 +132,10 @@ const liThemes=(()=>{
       head.querySelector('.c-title').textContent=preview?labels.preview:labels.title;
       head.querySelector('.li-name').textContent=b.getAttribute('aria-label');
       hint.firstElementChild.textContent=preview?b.dataset.note:labels.hint;
-      hint.lastElementChild.textContent=preview?labels.apply:'';
+      hint.querySelector('b').textContent=preview?labels.apply:'';
+      const toggle=hint.querySelector('.li-toggle');
+      toggle.hidden=!!preview;
+      toggle.textContent=grid.classList.contains('li-all')?labels.categories:labels.all;
     }
     function show(b,redraw=true){
       clearTimeout(timer);
@@ -129,13 +155,60 @@ const liThemes=(()=>{
         saved=next;
       }
     }
+    function expand(section){
+      for(const set of grid.querySelectorAll('details'))set.open=set===section;
+    }
+    function reveal(){
+      const active=grid.querySelector('[aria-pressed=true]').closest('details');
+      expand(active);
+    }
+    function mode(all){
+      cancel();
+      grid.classList.toggle('li-all',all);
+      if(all){
+        const tiles=sections.flatMap(group=>group.tiles);
+        grid.replaceChildren(...tiles.sort((a,b)=>catalog.get(a.dataset.theme).rank-catalog.get(b.dataset.theme).rank));
+      }else{
+        for(const {items,tiles} of sections)items.replaceChildren(...tiles);
+        grid.replaceChildren(...sections.map(group=>group.set));
+        reveal();
+      }
+      describe();
+    }
+    function close(){
+      cancel();
+      if(!grid?.isConnected)return;
+      if(grid.classList.contains('li-all'))mode(false);
+      else reveal();
+    }
     function mount(el,text){
       labels=text;
-      if(el!==grid){
+      const fresh=el!==grid;
+      if(fresh){
         show(null,false);
         grid=el;
+        sections=[...grid.querySelectorAll('details')].map(set=>{
+          const items=set.querySelector('.li-items');
+          return {set,items,tiles:[...items.children]};
+        });
+        const toggle=card.querySelector('.li-toggle');
+        toggle.onclick=()=>mode(!grid.classList.contains('li-all'));
+        grid.addEventListener('click',e=>{
+          const title=e.target.closest('summary');
+          if(!title)return;
+          e.preventDefault();
+          cancel();
+          expand(title.parentElement);
+        });
+        grid.addEventListener('keydown',e=>{
+          if(!e.target.matches('summary'))return;
+          const titles=[...grid.querySelectorAll('summary')], at=titles.indexOf(e.target);
+          const next={ArrowDown:(at+1)%titles.length,ArrowUp:(at+titles.length-1)%titles.length,Home:0,End:titles.length-1}[e.key];
+          if(next!==undefined){e.preventDefault();titles[next].focus()}
+        });
         grid.addEventListener('pointerover',e=>{
           if(e.pointerType==='touch')return;
+          if(e.target.closest('summary')){cancel();return}
           const b=e.target.closest('button');
           if(b?.contains(e.relatedTarget))return;
           clearTimeout(timer);
@@ -144,7 +217,10 @@ const liThemes=(()=>{
         });
         grid.addEventListener('pointerleave',cancel);
         grid.addEventListener('pointercancel',cancel);
-        grid.addEventListener('focusin',e=>{if(e.target.matches('button:focus-visible'))show(e.target)});
+        grid.addEventListener('focusin',e=>{
+          if(e.target.matches('summary'))cancel();
+          else if(e.target.matches('button:focus-visible'))show(e.target);
+        });
         grid.addEventListener('focusout',e=>{if(!el.contains(e.relatedTarget))cancel()});
         grid.addEventListener('click',e=>{
           clearTimeout(timer);
@@ -154,21 +230,36 @@ const liThemes=(()=>{
           save(b.dataset.theme).catch(()=>{if(b===preview)cancel();failed()});
         });
       }
-      for(const b of grid.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.theme===saved));
+      const changed=grid.querySelector('[aria-pressed=true]')?.dataset.theme!==saved;
+      if(fresh||changed){
+        for(const b of grid.querySelectorAll('[data-theme]'))b.setAttribute('aria-pressed',String(b.dataset.theme===saved));
+        if(!grid.classList.contains('li-all'))reveal();
+      }
       describe();
     }
     window.addEventListener('keydown',e=>{if(e.key==='Escape')cancel()});
     window.addEventListener('blur',cancel);
     document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()});
-    return {mount,select,current,cancel};
+    return {mount,select,current,cancel,close};
   }
-  const nameOf=(id,lang)=>(list.find(row=>row[0]===id)||list[0])[lang==='pt'?1:3];
+  const nameOf=(id,lang)=>(catalog.get(id)?.row||list[0])[lang==='pt'?1:3];
   function options(lang,full=false){
-    return list.map(row=>{
-      const [name,note]=lang==='pt'?[row[1],row[2]]:[row[3],row[4]];
-      const text=full?'<span>'+name+'<span class="mode-sub">'+note+'</span></span>':'';
-      return '<button type="button" data-theme="'+row[0]+'" aria-pressed="false"'+(full?' class="mode"':' aria-label="'+name+'" data-note="'+note+'"')+'>'+
-        '<i class="li-swatch" aria-hidden="true">'+swatch(row[0])+'</i>'+text+'</button>';
+    return categories.map(group=>{
+      const ids=group.ids.split(' '), label=lang==='pt'?group.pt:group.en;
+      const tiles=ids.map(id=>{
+        const {row}=catalog.get(id);
+        const [name,note]=lang==='pt'?row.slice(1):row.slice(3);
+        const info=full?'<span>'+name+'<span class="mode-sub">'+note+'</span></span>':'';
+        const attrs=full?' class="mode"':' aria-label="'+name+'" data-note="'+note+'"';
+        return '<button type="button" data-theme="'+id+'" aria-pressed="false"'+attrs+'>'+
+          '<i class="li-swatch" aria-hidden="true">'+swatch(id)+'</i>'+info+'</button>';
+      }).join('');
+      if(full)return '<span class="li-division" role="heading" aria-level="3">'+label+'</span>'+tiles;
+      const columns=ids.length>6?Math.ceil(ids.length/2):ids.length;
+      return '<details class="li-set" data-category="'+group.key+'">'+
+        '<summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+group.path+'"/></svg>'+
+        '<span>'+label+'</span><small>'+ids.length+'</small></summary>'+
+        '<div class="li-items" style="--columns:'+columns+'" role="group" aria-label="'+label+'">'+tiles+'</div></details>';
     }).join('');
   }
   // No Emblema, o símbolo fica em uma plaqueta que balança com a água.

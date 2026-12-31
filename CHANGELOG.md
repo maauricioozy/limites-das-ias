@@ -2,6 +2,12 @@
 
 As versões seguem o formato `maior.menor.correção`.
 
+## 1.5.0
+
+- Os 63 visuais agora estão em nove categorias no menu da pílula e nos ajustes. O menu abre na categoria do visual que você usa.
+- Clique em uma categoria para comparar as miniaturas. O ponto indica onde está o visual salvo. Passe o mouse para ver a prévia e clique na miniatura para escolher.
+- Use **Ver todos** para percorrer a grade completa na ordem de sempre. **Categorias** leva você de volta à sua seleção.
+
 ## 1.4.0
 
 - Clique com o botão direito na pílula e passe o mouse pelas miniaturas para ver cada visual com seus próprios números.
