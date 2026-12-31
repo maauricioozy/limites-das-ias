@@ -35,6 +35,7 @@ THEMES = (
     "shinobi", "esferas", "corsario", "nitro", "salto", "lumina",
     "clutch", "bioma", "aereo", "poente", "nordico",
     "dobra", "avesso", "ambar", "dalgona", "escolha",
+    "teia", "vigilia", "forja", "tridente", "arcano",
 )
 PROVIDER_IDS = ("claude", "codex", "antigravity")
 LANGS = ("pt", "en")

@@ -2,6 +2,12 @@
 
 As versões seguem o formato `maior.menor.correção`.
 
+## 1.3.0
+
+- Chegaram Teia, Vigília, Forja, Tridente e Arcano. Agora são 63 visuais, 37 com movimento contínuo.
+- Passe o mouse sobre a pílula para lançar uma teia, dispersar os morcegos, acelerar os reatores, erguer a pérola ou ampliar o portal.
+- O menu do botão direito mostra as 63 opções em nove fileiras de sete. A atualização mantém os 58 visuais anteriores e suas preferências.
+
 ## 1.2.0
 
 - Entraram 21 visuais. Agora você pode escolher entre 58, com 32 que se movem mesmo sem o mouse.

@@ -44,7 +44,7 @@ async function finish(page){
 }
 const CLAUDE='#pill [data-p=claude]';
 
-test('nos 58 visuais e nas quatro bordas, a pílula e o cartão aparecem inteiros',async()=>{
+test('nos 63 visuais e nas quatro bordas, a pílula e o cartão aparecem inteiros',async()=>{
   for(const edge of ['right','left','top','bottom']){
     const page=await open('pilula',{edge});
     const view=await page.js('[innerWidth,innerHeight]');
@@ -80,7 +80,7 @@ test('as páginas abrem sem erro nos dois idiomas e nos dois temas do Windows',a
   }
 });
 
-test('cada um dos 58 visuais mostra o número e responde ao menu',async()=>{
+test('cada um dos 63 visuais mostra o número e responde ao menu',async()=>{
   const page=await open('pilula');
   await page.click(CLAUDE,'right');
   assert.equal(await page.js("document.querySelectorAll('.li-themes button').length"),data.themes.length);
@@ -118,8 +118,8 @@ test('o menu mostra o nome do visual em uso e do que está sob o ponteiro, sem c
 });
 
 const pixels=page=>page.js("[...document.querySelectorAll('#pill canvas.li-water')].map(c=>c.toDataURL()).join()");
-const MOVING=['nanquim','voo','perola','marmore','seda','cromo','orbita','tempestade','nevoa','calibre','dragao','eclipse','hanami','pulso','gota','farol','shinobi','esferas','corsario','nitro','salto','lumina','clutch','bioma','aereo','poente','nordico','dobra','avesso','ambar','dalgona','escolha'];
-test('os 32 visuais vivos se movem sem o ponteiro, e os outros ficam parados',async()=>{
+const MOVING=['nanquim','voo','perola','marmore','seda','cromo','orbita','tempestade','nevoa','calibre','dragao','eclipse','hanami','pulso','gota','farol','shinobi','esferas','corsario','nitro','salto','lumina','clutch','bioma','aereo','poente','nordico','dobra','avesso','ambar','dalgona','escolha','teia','vigilia','forja','tridente','arcano'];
+test('os 37 visuais vivos se movem sem o ponteiro, e os outros ficam parados',async()=>{
   const page=await open('pilula');
   await page.mouse('mouseMoved',5,5);
   const moved=[];

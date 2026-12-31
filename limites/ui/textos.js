@@ -37,7 +37,7 @@ const liTexts={
     'demo.title':'Demonstração', 'demo.text':'Os números são inventados e nenhuma conta é lida. As escolhas feitas aqui não mudam o painel de verdade.',
     'percent.left':'restam {n}%', 'state.none':'sem leitura', 'state.absent':'não encontrado', 'state.login':'falta entrar', 'state.install':'falta instalar',
 
-    'look.lead':'São 58 visuais. A figura mostra quanto ainda resta e reage ao ponteiro. Os 32 últimos se movem mesmo sem o ponteiro.',
+    'look.lead':'São 63 visuais. A figura mostra quanto ainda resta e reage ao ponteiro. Os 37 últimos se movem mesmo sem o ponteiro.',
     'look.size':'Tamanho', 'look.size-why':'Só da pílula. O cartão não muda.',
 
     'panel.show':'Mostrar o painel na borda da tela', 'panel.show-why':'Desligado, fica só o ícone perto do relógio.',
@@ -111,7 +111,7 @@ const liTexts={
     'demo.title':'Demo', 'demo.text':'The numbers are made up and no account is read. Choices made here do not change the real panel.',
     'percent.left':'{n}% left', 'state.none':'no reading', 'state.absent':'not found', 'state.login':'sign-in needed', 'state.install':'not installed',
 
-    'look.lead':'There are 58 looks. The picture shows how much is left and reacts to the pointer. The last 32 move even when the pointer is still.',
+    'look.lead':'There are 63 looks. The picture shows how much is left and reacts to the pointer. The last 37 move even when the pointer is still.',
     'look.size':'Size', 'look.size-why':'Pill only. The card does not change.',
 
     'panel.show':'Show the panel on the screen edge', 'panel.show-why':'When off, only the icon by the clock stays.',

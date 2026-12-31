@@ -99,13 +99,13 @@ const trayIcon=(scene,mode,ids='claude,codex')=>data.scenes[scene].icons[mode+':
 const PHOTOS={
   // Todos os visuais em uma folha, com o nome de cada um. São tantas cores que, em PNG, ela pesaria quatro vezes mais
   async galeria(){
-    const shots=await pills(data.themes), rows=Array.from({length:Math.ceil(shots.length/10)},(_,i)=>shots.slice(i*10,i*10+10));
+    const shots=await pills(data.themes), rows=Array.from({length:Math.ceil(shots.length/9)},(_,i)=>shots.slice(i*9,i*9+9));
     const page=await openStage('<style>body{background:none}main{padding:20px 22px 24px;display:grid;gap:14px;position:absolute;inset:0 0 auto;background:#141416;border:1.6px solid #3d444d;border-radius:11.2px}.fila{display:flex;justify-content:center}'+
       'figure{margin:0;width:110px;display:flex;flex-direction:column;align-items:center}figure div{height:326px;display:flex;align-items:center}'+
       'figcaption{font-weight:600;font-size:14px;line-height:1;color:#d5d8df;padding-top:4px}</style><main>'+
       rows.map(row=>'<div class="fila">'+row.map(s=>'<figure><div><img src="'+s.url+'" width="'+s.width+'" height="'+s.height+'"></div><figcaption>'+s.name+'</figcaption></figure>').join('')+'</div>').join('')+'</main>',
-      {width:1152,height:360*rows.length+40,dpr:1.25});
-    save('galeria.webp',await page.photo({webp:95,transparent:true,clip:{x:0,y:0,width:1152,height:await page.js('document.querySelector("main").offsetHeight')}}));
+      {width:1040,height:360*rows.length+40,dpr:1.25});
+    save('galeria.webp',await page.photo({webp:95,transparent:true,clip:{x:0,y:0,width:1040,height:await page.js('document.querySelector("main").offsetHeight')}}));
     await page.done();
   },
 
@@ -130,7 +130,7 @@ const PHOTOS={
 
   // O menu do botão direito
   async menu(){
-    const shot=await portrait({options:{theme:'dobra',show_sessions:false},crop:[0,0,384,520],async act(page){
+    const shot=await portrait({options:{theme:'vigilia',show_sessions:false},crop:[0,0,384,520],async act(page){
       await page.app("document.querySelector('#pill [data-p=claude]').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,button:2}))");
       await page.until("window[0].document.querySelectorAll('#card.show .li-themes button').length==="+data.themes.length);
     }});
@@ -163,7 +163,7 @@ const PHOTOS={
 
   // O ponteiro passeia pela pílula enquanto o visual muda: cada cena é [visual, ferramenta sob o ponteiro, ms]
   async gif(){
-    const scenes=[['mare',0,2280],['farol',0,1500],['lumina',1,1500],['clutch',2,1500],['dobra',2,1500],['ambar',1,1380],['escolha',0,1320],['mare',0,1800]];
+    const scenes=[['mare',0,2280],['teia',2,1680],['vigilia',1,1680],['forja',2,1680],['tridente',1,1680],['arcano',2,1680],['mare',0,1800]];
     const STEP=60, ids=['claude','codex','antigravity'];  // o GIF conta o tempo de 10 em 10 ms
     const page=await openStage('<style>iframe{right:0;top:-80px}#marca{position:absolute;left:32px;top:28px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;color:#aab0bc}'+
       '#marca img{border-radius:5px}#nome{position:absolute;left:32px;top:136px}strong{display:block;font:700 31px/1.15 "Segoe UI Variable Display","Segoe UI",sans-serif;letter-spacing:-.02em}'+
