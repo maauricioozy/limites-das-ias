@@ -2,6 +2,12 @@
 
 As versões seguem o formato `maior.menor.correção`.
 
+## 1.2.0
+
+- Entraram 21 visuais. Agora você pode escolher entre 58, com 32 que se movem mesmo sem o mouse.
+- Experimente a luz do Farol sobre o mar, a mira de Clutch, o buraco negro de Dobra e a chuva de código de Escolha. Passe o ponteiro sobre a pílula para interagir.
+- O menu do botão direito mostra as 58 miniaturas sem rolagem. As preferências e os 37 visuais anteriores foram mantidos.
+
 ## 1.1.0
 
 - 11 visuais novos, que se movem o tempo todo, mesmo sem o mouse: Nanquim, Voo, Pérola, Mármore, Seda, Cromo, Órbita, Tempestade, Névoa, Calibre e Dragão. São 37 no total.

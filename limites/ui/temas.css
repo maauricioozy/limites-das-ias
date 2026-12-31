@@ -1,4 +1,4 @@
-/* Os 37 visuais. As classes "painel claro" ficam sempre no html e só dão peso às regras. */
+/* Os 58 visuais. As classes "painel claro" ficam sempre no html e só dão peso às regras. */
 /* Grade de escolha no menu da pílula e nos ajustes. */
 .li-themes,#theme-modes{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
@@ -7,9 +7,9 @@
   display:flex;align-items:center;text-align:left;justify-content:flex-start;
   min-width:0;border-radius:10px;gap:7px;
 }
-.li-themes{position:relative;grid-template-columns:repeat(6,minmax(0,1fr));margin:9px 0 12px;gap:4px 3px}
+.li-themes{position:relative;grid-template-columns:repeat(7,minmax(0,1fr));margin:9px 0 12px;gap:1px 1px}
 /* Galeria de miniaturas. O nome do tema em uso, ou do que está sob o mouse, aparece na linha do título. */
-.li-themes button{position:static;flex:none;height:38px;padding:0;justify-content:center;border:0;border-radius:10px;background:none}
+.li-themes button{position:static;flex:none;height:34px;padding:0;justify-content:center;border:0;border-radius:10px;background:none}
 .li-name{
   position:absolute;left:var(--titulo,0);bottom:calc(100% + 9px);opacity:0;pointer-events:none;white-space:nowrap;
   font:600 13px/18px "Segoe UI Variable Text","Segoe UI",sans-serif;letter-spacing:-.1px;color:var(--g-ink-2);
@@ -231,24 +231,24 @@ html.claro:is([data-art=ima],[data-art=aurora]) .li-flag:not(.warn)::before{back
 }
 
 /* Medidas comuns aos temas seguintes, com os mesmos dados e a mesma área de toque. */
-html.claro:is([data-art=origami],[data-art=giro],[data-art=jardim],[data-art=vitral],[data-art=neve],[data-art=vinil],[data-art=lava],[data-art=pisca],[data-art=enfeite],[data-art=quasar],[data-art=foguete],[data-art=donut],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon],[data-art=prisma],[data-art=nanquim],[data-art=voo],[data-art=perola],[data-art=marmore],[data-art=seda],[data-art=cromo],[data-art=orbita],[data-art=tempestade],[data-art=nevoa],[data-art=calibre],[data-art=dragao]) #pill .li-top{min-width:max-content;column-gap:3px}
-html.claro[data-art]:is([data-art=origami],[data-art=giro],[data-art=jardim],[data-art=arcade],[data-art=vitral],[data-art=neve],[data-art=vinil],[data-art=lava],[data-art=pisca],[data-art=enfeite],[data-art=quasar],[data-art=foguete],[data-art=donut],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon],[data-art=prisma],[data-art=nanquim],[data-art=voo],[data-art=perola],[data-art=marmore],[data-art=seda],[data-art=cromo],[data-art=orbita],[data-art=tempestade],[data-art=nevoa],[data-art=calibre],[data-art=dragao]) #pill .li-unit{
+html.claro:is([data-art=origami],[data-art=giro],[data-art=jardim],[data-art=vitral],[data-art=neve],[data-art=vinil],[data-art=lava],[data-art=pisca],[data-art=enfeite],[data-art=quasar],[data-art=foguete],[data-art=donut],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon],[data-art=prisma],[data-art=nanquim],[data-art=voo],[data-art=perola],[data-art=marmore],[data-art=seda],[data-art=cromo],[data-art=orbita],[data-art=tempestade],[data-art=nevoa],[data-art=calibre],[data-art=dragao],[data-art=eclipse],[data-art=hanami],[data-art=pulso],[data-art=gota],[data-art=farol],[data-art=shinobi],[data-art=esferas],[data-art=corsario],[data-art=nitro],[data-art=salto],[data-art=lumina],[data-art=clutch],[data-art=bioma],[data-art=aereo],[data-art=poente],[data-art=nordico],[data-art=dobra],[data-art=avesso],[data-art=ambar],[data-art=dalgona],[data-art=escolha]) #pill .li-top{min-width:max-content;column-gap:3px}
+html.claro[data-art]:is([data-art=origami],[data-art=giro],[data-art=jardim],[data-art=arcade],[data-art=vitral],[data-art=neve],[data-art=vinil],[data-art=lava],[data-art=pisca],[data-art=enfeite],[data-art=quasar],[data-art=foguete],[data-art=donut],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon],[data-art=prisma],[data-art=nanquim],[data-art=voo],[data-art=perola],[data-art=marmore],[data-art=seda],[data-art=cromo],[data-art=orbita],[data-art=tempestade],[data-art=nevoa],[data-art=calibre],[data-art=dragao],[data-art=eclipse],[data-art=hanami],[data-art=pulso],[data-art=gota],[data-art=farol],[data-art=shinobi],[data-art=esferas],[data-art=corsario],[data-art=nitro],[data-art=salto],[data-art=lumina],[data-art=clutch],[data-art=bioma],[data-art=aereo],[data-art=poente],[data-art=nordico],[data-art=dobra],[data-art=avesso],[data-art=ambar],[data-art=dalgona],[data-art=escolha]) #pill .li-unit{
   width:var(--art-w,64px);height:var(--art-h,68px);
   gap:var(--art-gap,4px);padding:0 0 var(--art-offset,4px);border-radius:var(--art-radius,14px);
 }
-html.claro[data-art]:is([data-art=giro],[data-art=arcade],[data-art=neve],[data-art=vinil],[data-art=lava],[data-art=pisca],[data-art=enfeite],[data-art=quasar],[data-art=foguete],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon],[data-art=cromo],[data-art=orbita],[data-art=tempestade],[data-art=dragao]) #pill .li-unit:not(.warn){
+html.claro[data-art]:is([data-art=giro],[data-art=arcade],[data-art=neve],[data-art=vinil],[data-art=lava],[data-art=pisca],[data-art=enfeite],[data-art=quasar],[data-art=foguete],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon],[data-art=cromo],[data-art=orbita],[data-art=tempestade],[data-art=dragao],[data-art=eclipse],[data-art=pulso],[data-art=farol],[data-art=esferas],[data-art=nitro],[data-art=salto],[data-art=lumina],[data-art=clutch],[data-art=aereo],[data-art=poente],[data-art=dobra],[data-art=avesso],[data-art=escolha]) #pill .li-unit:not(.warn){
   color:#fff;text-shadow:0 1px 2.3px #040614,0 0 4px #040819dd;
 }
-html.claro:is([data-art=giro],[data-art=arcade],[data-art=neve],[data-art=vinil],[data-art=lava],[data-art=pisca],[data-art=enfeite],[data-art=quasar],[data-art=foguete],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon],[data-art=cromo],[data-art=orbita],[data-art=tempestade],[data-art=dragao]) #card.li-detail{
+html.claro:is([data-art=giro],[data-art=arcade],[data-art=neve],[data-art=vinil],[data-art=lava],[data-art=pisca],[data-art=enfeite],[data-art=quasar],[data-art=foguete],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon],[data-art=cromo],[data-art=orbita],[data-art=tempestade],[data-art=dragao],[data-art=eclipse],[data-art=pulso],[data-art=farol],[data-art=esferas],[data-art=nitro],[data-art=salto],[data-art=lumina],[data-art=clutch],[data-art=aereo],[data-art=poente],[data-art=dobra],[data-art=avesso],[data-art=escolha]) #card.li-detail{
   --li-body:#d7e2ee;--li-muted:#b9c8d9;--li-line:#a6bad531;--li-rail:#b7d0ee38;
   --li-ink:#ffffff;--li-warn:#ffd294;--li-brand:#c0d3ff;--g-ink:#f3f3fb;
   --g-ink-2:#ddddeb;--g-ink-3:#bcbdd1;--g-line:#ffffff24;
   background:var(--art-card,linear-gradient(142deg,#212638,#0e111a 94%));border-color:#ffffff25;
 }
-html.claro:is([data-art=giro],[data-art=arcade],[data-art=neve],[data-art=vinil],[data-art=lava],[data-art=pisca],[data-art=enfeite],[data-art=quasar],[data-art=foguete],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon],[data-art=cromo],[data-art=orbita],[data-art=tempestade],[data-art=dragao]) .li-tank :is(.li-value,.li-label){
+html.claro:is([data-art=giro],[data-art=arcade],[data-art=neve],[data-art=vinil],[data-art=lava],[data-art=pisca],[data-art=enfeite],[data-art=quasar],[data-art=foguete],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon],[data-art=cromo],[data-art=orbita],[data-art=tempestade],[data-art=dragao],[data-art=eclipse],[data-art=pulso],[data-art=farol],[data-art=esferas],[data-art=nitro],[data-art=salto],[data-art=lumina],[data-art=clutch],[data-art=aereo],[data-art=poente],[data-art=dobra],[data-art=avesso],[data-art=escolha]) .li-tank :is(.li-value,.li-label){
   color:#fff;text-shadow:0 1px 3px #06091a,0 0 5px #040719f0;
 }
-html.claro:is([data-art=giro],[data-art=arcade],[data-art=neve],[data-art=vinil],[data-art=lava],[data-art=pisca],[data-art=enfeite],[data-art=quasar],[data-art=foguete],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon],[data-art=cromo],[data-art=orbita],[data-art=tempestade],[data-art=dragao]) .li-flag:not(.warn)::before{background:#63f1b8}
+html.claro:is([data-art=giro],[data-art=arcade],[data-art=neve],[data-art=vinil],[data-art=lava],[data-art=pisca],[data-art=enfeite],[data-art=quasar],[data-art=foguete],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon],[data-art=cromo],[data-art=orbita],[data-art=tempestade],[data-art=dragao],[data-art=eclipse],[data-art=pulso],[data-art=farol],[data-art=esferas],[data-art=nitro],[data-art=salto],[data-art=lumina],[data-art=clutch],[data-art=aereo],[data-art=poente],[data-art=dobra],[data-art=avesso],[data-art=escolha]) .li-flag:not(.warn)::before{background:#63f1b8}
 
 /* Origami. Estojo de papel cru, com uma ponta dobrada em cada folha. */
 html.painel.claro[data-art=origami] #pill{
@@ -591,12 +591,12 @@ html.painel.claro:is([data-art=nevoa],[data-art=calibre]) #pill{
 html.claro:is([data-art=orbita],[data-art=tempestade],[data-art=dragao],[data-art=nevoa],[data-art=calibre]) #pill .li-top{width:39px}
 html.claro:is([data-art=orbita],[data-art=tempestade],[data-art=dragao],[data-art=nevoa],[data-art=calibre]) #pill .li-brand{width:14px;height:14px}
 html.claro:is([data-art=orbita],[data-art=tempestade],[data-art=dragao],[data-art=nevoa],[data-art=calibre]) #pill .li-value{font-size:25px}
-html.claro:is([data-art=orbita],[data-art=tempestade],[data-art=dragao]) #pill .li-unit:not(.warn){color:#fff;text-shadow:0 0 3px #000c,0 0 8px #000a}
-html.claro:is([data-art=orbita],[data-art=tempestade],[data-art=dragao]) .li-tank :is(.li-value,.li-label){color:#fff;text-shadow:0 0 3px #000c,0 0 8px #000a}
+html.claro:is([data-art=orbita],[data-art=tempestade],[data-art=dragao],[data-art=eclipse],[data-art=pulso],[data-art=farol],[data-art=esferas],[data-art=nitro],[data-art=salto],[data-art=lumina],[data-art=clutch],[data-art=aereo],[data-art=poente],[data-art=dobra],[data-art=avesso],[data-art=escolha]) #pill .li-unit:not(.warn){color:#fff;text-shadow:0 0 3px #000c,0 0 8px #000a}
+html.claro:is([data-art=orbita],[data-art=tempestade],[data-art=dragao],[data-art=eclipse],[data-art=pulso],[data-art=farol],[data-art=esferas],[data-art=nitro],[data-art=salto],[data-art=lumina],[data-art=clutch],[data-art=aereo],[data-art=poente],[data-art=dobra],[data-art=avesso],[data-art=escolha]) .li-tank :is(.li-value,.li-label){color:#fff;text-shadow:0 0 3px #000c,0 0 8px #000a}
 html.claro:is([data-art=nevoa],[data-art=calibre]) #pill .li-unit:not(.warn){color:#181a20;text-shadow:0 0 4px #ffffffd0}
 html.claro:is([data-art=nevoa],[data-art=calibre]) .li-tank :is(.li-value,.li-label){color:#181a20;text-shadow:0 0 4px #ffffffd0}
 html.claro[data-art] #pill .li-unit.warn{--art-offset:0px;--art-gap:4px}
-html.claro:is([data-art=giro],[data-art=vinil],[data-art=enfeite],[data-art=quasar],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon],[data-art=cromo],[data-art=orbita],[data-art=tempestade],[data-art=dragao]) #pill .li-unit.warn{background:#29222b;color:#ffe5ad}
+html.claro:is([data-art=giro],[data-art=vinil],[data-art=enfeite],[data-art=quasar],[data-art=holograma],[data-art=chip],[data-art=escudo],[data-art=neon],[data-art=cromo],[data-art=orbita],[data-art=tempestade],[data-art=dragao],[data-art=eclipse],[data-art=pulso],[data-art=farol],[data-art=esferas],[data-art=nitro],[data-art=salto],[data-art=lumina],[data-art=clutch],[data-art=aereo],[data-art=poente],[data-art=dobra],[data-art=avesso],[data-art=escolha]) #pill .li-unit.warn{background:#29222b;color:#ffe5ad}
 /* Aviso e créditos seguem o contorno da bola, que não ocupa a célula inteira. */
 html.claro[data-art=enfeite] #pill .li-unit.warn{height:72px;border-radius:50%;margin:4px 0}
 html.claro[data-art=enfeite] #pill .li-cr-face{inset:12px 2px 0;border-radius:50%}
@@ -605,3 +605,219 @@ html.claro[data-art=escudo] #pill :is(.li-unit.warn,.li-cr-face){clip-path:polyg
 /* Aviso e créditos seguem a tira de papel do Nanquim. */
 html.claro[data-art=nanquim] #pill .li-unit.warn{height:70px;margin:3px 2px;border-radius:14px;background:#fdf1d3}
 html.claro[data-art=nanquim] #pill .li-cr-face{inset:3px 2px;border-radius:14px}
+
+/* Mostradores. O cartão e o menu continuam a cargo do painel. */
+html.painel.claro:is([data-art=eclipse],[data-art=hanami],[data-art=pulso],[data-art=gota],[data-art=farol]) #pill{
+  --art-w:72px;--art-h:76px;--art-gap:2px;--art-radius:0px;--art-offset:0px;
+  gap:0;padding:0;border-radius:34px;overflow:hidden;background:#090a0d;
+  box-shadow:0 0 0 .65px #04070e9c,0 3px 6px #131d3030,0 14px 24px -8px #0a11265c;
+  font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;
+}
+html.claro:is([data-art=eclipse],[data-art=hanami],[data-art=pulso],[data-art=gota],[data-art=farol]) #pill .li-unit.sobre{transform:none}
+html.claro[data-art]:is([data-art=eclipse],[data-art=hanami],[data-art=pulso],[data-art=gota],[data-art=farol]) #pill .li-unit:not(.warn){
+  text-shadow:none;transition:none
+}
+html.claro:is([data-art=eclipse],[data-art=hanami],[data-art=pulso],[data-art=gota],[data-art=farol]) #pill .li-unit .li-brand{width:14px;height:14px}
+html.claro:is([data-art=eclipse],[data-art=hanami],[data-art=pulso],[data-art=gota],[data-art=farol]) #pill .li-top{width:36px}
+html.claro:is([data-art=eclipse],[data-art=hanami],[data-art=pulso],[data-art=gota],[data-art=farol]) #pill .li-unit .li-days{
+  font-weight:660;font-size:11.4px;line-height:14px;letter-spacing:-.16px
+}
+html.claro:is([data-art=eclipse],[data-art=hanami],[data-art=pulso],[data-art=gota],[data-art=farol]) #pill .li-unit .li-value{
+  font-size:24px;line-height:1;font-weight:735;letter-spacing:-1.25px
+}
+html.claro:is([data-art=eclipse],[data-art=hanami],[data-art=pulso],[data-art=gota],[data-art=farol]) #pill .li-value small{
+  font:650 11px/1 "Segoe UI Variable","Segoe UI",sans-serif;margin-left:1px;letter-spacing:-.32px
+}
+html.claro:is([data-art=eclipse],[data-art=hanami],[data-art=pulso],[data-art=gota],[data-art=farol]) #pill .li-unit .li-value.three{font-size:20.5px}
+html.claro:is([data-art=eclipse],[data-art=hanami],[data-art=pulso],[data-art=gota],[data-art=farol]) #pill .li-unit .li-value.long{font-size:16px;letter-spacing:-.85px}
+html.claro[data-art=eclipse]{--art-card:linear-gradient(142deg,#21222b,#0c0d12)}
+html.claro[data-art=eclipse] #pill .li-unit .li-value{font-size:23.5px;letter-spacing:-1.2px}
+html.claro[data-art=eclipse] #pill .li-top{width:auto;gap:4px;justify-content:center;color:#e9edf6}
+html.claro[data-art=eclipse] #pill .li-unit .li-brand{width:13px;height:13px}
+html.claro[data-art=eclipse] #pill .li-unit .li-value.three{font-size:19.5px}
+html.painel.claro[data-art=hanami] #pill{
+  --art-offset:10px;--art-gap:3.5px;border-radius:20px 30px 20px 30px;background:#fff8ed;
+  box-shadow:0 0 0 .7px #55212130,0 2px 4px #53230b26,0 16px 24px -9px #57232263
+}
+html.claro:is([data-art=hanami],[data-art=farol]) #pill .li-unit:not(.warn){align-items:flex-start}
+html.claro:is([data-art=hanami],[data-art=farol]) #pill .li-unit :is(.li-top,.li-value){margin-left:10px}
+html.claro[data-art=hanami] #pill .li-unit:not(.warn),html.claro[data-art=hanami] .li-tank :is(.li-value,.li-label){color:#2c2020;text-shadow:none}
+html.claro[data-art=hanami] #pill .li-unit .li-top{color:#662132}
+html.claro[data-art=hanami] #pill .li-unit .li-value,html.claro[data-art=hanami] .li-tank .li-value{font:700 26px/1 Cambria,Georgia,serif;letter-spacing:-1.25px}
+html.claro[data-art=hanami] #pill .li-unit .li-value small{font-family:Cambria,Georgia,serif;font-size:13px;font-weight:700}
+html.painel.claro[data-art=pulso] #pill{
+  --art-offset:11px;--art-gap:5px;border-radius:13px;background:#191a1e;
+  box-shadow:0 0 0 .85px #171717,0 0 0 1.8px #acadae,0 3px 4px #21160c50,0 16px 23px -9px #241e1d80
+}
+html.claro[data-art=pulso]{--art-card:linear-gradient(142deg,#2c2827,#121214)}
+html.claro[data-art=pulso] #pill .li-unit .li-top{width:46px;color:#ffad52}
+html.claro[data-art=pulso] #pill .li-unit .li-days{
+  font:700 11px/14px "Segoe UI",system-ui,sans-serif;background:#ff953e;text-shadow:none;min-width:23px;padding:0 3px;
+  border-radius:3.4px;text-align:center;color:#251202;letter-spacing:.08px
+}
+html.claro[data-art=pulso] #pill .li-unit .li-value,html.claro[data-art=pulso] .li-tank .li-value{
+  color:#ffbf68;font:650 27px/1 Bahnschrift,"Segoe UI",sans-serif;letter-spacing:-.9px;text-shadow:0 0 5px #ff750844
+}
+html.claro[data-art=pulso] #pill .li-unit .li-value small{color:#ff9239;font-size:13px}
+html.painel.claro[data-art=gota] #pill{
+  border-radius:36px;background:#d6dfea;--art-gap:1.5px;
+  box-shadow:0 0 0 .8px #7482996e,0 0 0 1.5px #f8fcff,0 3px 6px #14244738,0 15px 24px -8px #14344f73
+}
+html.claro[data-art=gota] #pill .li-unit:not(.warn),html.claro[data-art=gota] .li-tank :is(.li-value,.li-label){color:#071f37;text-shadow:0 .5px .7px #ffffff85}
+html.claro[data-art=gota] #pill .li-top{width:auto;justify-content:center;gap:4px}
+html.claro[data-art=gota] #pill .li-unit .li-value{font-size:25px;font-weight:775}
+html.painel.claro[data-art=farol] #pill{
+  --art-offset:11px;--art-gap:3px;border-radius:25px;background:#0b193d;
+  box-shadow:0 0 0 .75px #16296a73,0 3px 6px #10234d38,0 15px 24px -7px #0a1c4691
+}
+html.claro[data-art=farol]{--art-card:linear-gradient(142deg,#132a50,#080e26)}
+html.claro[data-art=farol] #pill .li-unit .li-value{font-weight:680;font-size:25px;letter-spacing:-1.1px}
+html.claro[data-art=farol] #pill .li-unit .li-days{color:#ffebd0}
+html.claro:is([data-art=hanami],[data-art=farol],[data-art=pulso]) #pill .li-unit.warn{padding:0;gap:4px}
+
+
+/* Seis cenas. O painel continua a cuidar das contas e dos alertas. */
+html.painel.claro:is([data-art=shinobi],[data-art=esferas],[data-art=corsario],[data-art=nitro],[data-art=salto],[data-art=lumina],[data-art=clutch],[data-art=bioma],[data-art=aereo],[data-art=poente],[data-art=nordico],[data-art=dobra],[data-art=avesso],[data-art=ambar],[data-art=dalgona],[data-art=escolha]) #pill{
+  --art-w:72px;--art-h:76px;--art-offset:11px;--art-gap:3.5px;--art-radius:0px;
+  gap:0;padding:0;overflow:hidden;border-radius:22px;background:#131536;
+  box-shadow:0 0 0 .65px #0a122b7a,0 3px 6px #131d3027,0 13px 22px -8px #14143366;
+  font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums
+}
+html.claro:is([data-art=shinobi],[data-art=esferas],[data-art=corsario],[data-art=nitro],[data-art=salto],[data-art=lumina],[data-art=clutch],[data-art=bioma],[data-art=aereo],[data-art=poente],[data-art=nordico],[data-art=dobra],[data-art=avesso],[data-art=ambar],[data-art=dalgona],[data-art=escolha]) #pill .li-unit.sobre{transform:none}
+html.claro[data-art]:is([data-art=shinobi],[data-art=esferas],[data-art=corsario],[data-art=nitro],[data-art=salto],[data-art=lumina],[data-art=clutch],[data-art=bioma],[data-art=aereo],[data-art=poente],[data-art=nordico],[data-art=dobra],[data-art=avesso],[data-art=ambar],[data-art=dalgona],[data-art=escolha]) #pill .li-unit:not(.warn){align-items:flex-start;transition:none;text-shadow:none}
+html.claro:is([data-art=shinobi],[data-art=esferas],[data-art=corsario],[data-art=nitro],[data-art=salto],[data-art=lumina],[data-art=clutch],[data-art=bioma],[data-art=aereo],[data-art=poente],[data-art=nordico],[data-art=dobra],[data-art=avesso],[data-art=ambar],[data-art=dalgona],[data-art=escolha]) #pill .li-unit :is(.li-top,.li-value){margin-left:8.5px}
+html.claro:is([data-art=shinobi],[data-art=esferas],[data-art=corsario],[data-art=nitro],[data-art=salto],[data-art=lumina],[data-art=clutch],[data-art=bioma],[data-art=aereo],[data-art=poente],[data-art=nordico],[data-art=dobra],[data-art=avesso],[data-art=ambar],[data-art=dalgona],[data-art=escolha]) #pill .li-unit .li-top{width:33px;gap:3px}
+html.claro:is([data-art=shinobi],[data-art=esferas],[data-art=corsario],[data-art=nitro],[data-art=salto],[data-art=lumina],[data-art=clutch],[data-art=bioma],[data-art=aereo],[data-art=poente],[data-art=nordico],[data-art=dobra],[data-art=avesso],[data-art=ambar],[data-art=dalgona],[data-art=escolha]) #pill .li-unit .li-brand{width:13.5px;height:13.5px}
+html.claro:is([data-art=shinobi],[data-art=esferas],[data-art=corsario],[data-art=nitro],[data-art=salto],[data-art=lumina],[data-art=clutch],[data-art=bioma],[data-art=aereo],[data-art=poente],[data-art=nordico],[data-art=dobra],[data-art=avesso],[data-art=ambar],[data-art=dalgona],[data-art=escolha]) #pill .li-unit .li-days{font-size:11.5px;letter-spacing:-.19px;line-height:14px;font-weight:675}
+html.claro:is([data-art=shinobi],[data-art=esferas],[data-art=corsario],[data-art=nitro],[data-art=salto],[data-art=lumina],[data-art=clutch],[data-art=bioma],[data-art=aereo],[data-art=poente],[data-art=nordico],[data-art=dobra],[data-art=avesso],[data-art=ambar],[data-art=dalgona],[data-art=escolha]) #pill .li-unit .li-value{font-size:23px;line-height:1;font-weight:745;letter-spacing:-1.23px}
+html.claro:is([data-art=shinobi],[data-art=esferas],[data-art=corsario],[data-art=nitro],[data-art=salto],[data-art=lumina],[data-art=clutch],[data-art=bioma],[data-art=aereo],[data-art=poente],[data-art=nordico],[data-art=dobra],[data-art=avesso],[data-art=ambar],[data-art=dalgona],[data-art=escolha]) #pill .li-unit .li-value small{font:700 10.45px/1 "Segoe UI",system-ui,sans-serif;margin-left:1px;letter-spacing:-.31px}
+html.claro:is([data-art=shinobi],[data-art=esferas],[data-art=corsario],[data-art=nitro],[data-art=salto],[data-art=lumina],[data-art=clutch],[data-art=bioma],[data-art=aereo],[data-art=poente],[data-art=nordico],[data-art=dobra],[data-art=avesso],[data-art=ambar],[data-art=dalgona],[data-art=escolha]) #pill .li-unit .li-value.three{font-size:19.5px;letter-spacing:-1.23px}
+html.claro:is([data-art=shinobi],[data-art=esferas],[data-art=corsario],[data-art=nitro],[data-art=salto],[data-art=lumina],[data-art=clutch],[data-art=bioma],[data-art=aereo],[data-art=poente],[data-art=nordico],[data-art=dobra],[data-art=avesso],[data-art=ambar],[data-art=dalgona],[data-art=escolha]) #pill .li-unit .li-value.long{font-size:16px;letter-spacing:-.76px}
+html.claro:is([data-art=shinobi],[data-art=esferas],[data-art=corsario],[data-art=nitro],[data-art=salto],[data-art=lumina],[data-art=clutch],[data-art=bioma],[data-art=aereo],[data-art=poente],[data-art=nordico],[data-art=dobra],[data-art=avesso],[data-art=ambar],[data-art=dalgona],[data-art=escolha]) #pill .li-unit.warn{padding:0;gap:4px}
+html.claro:is([data-art=shinobi],[data-art=esferas],[data-art=corsario],[data-art=nitro],[data-art=salto],[data-art=lumina],[data-art=clutch],[data-art=bioma],[data-art=aereo],[data-art=poente],[data-art=nordico],[data-art=dobra],[data-art=avesso],[data-art=ambar],[data-art=dalgona],[data-art=escolha]) #pill .li-unit.warn :is(.li-top,.li-value){margin-left:0}
+html.claro[data-art=shinobi] #pill{background:#ffecbf;border-radius:16px 27px 16px 27px;box-shadow:0 0 0 .8px #451a065c,0 3px 6px #26120426,0 15px 25px -9px #6d30135c}
+html.claro[data-art=shinobi] #pill .li-unit:not(.warn),html.claro[data-art=shinobi] .li-tank :is(.li-value,.li-label){color:#1c1112}
+html.claro[data-art=shinobi] #pill .li-unit .li-top{color:#541f0f}
+html.claro[data-art=shinobi] #pill .li-unit .li-value{font-family:"Bahnschrift",sans-serif;font-size:24px;font-weight:770;letter-spacing:-1.37px;transform:skewX(-6deg)}
+html.claro[data-art=esferas]{--art-card:linear-gradient(146deg,#152986,#070e31)}
+html.claro[data-art=esferas] #pill{border-radius:25px}
+html.claro[data-art=esferas] #pill .li-unit .li-value{color:#fff8d7;text-shadow:0 1px 0 #071031,0 1.5px 2px #131539;font-weight:810;letter-spacing:-1.54px}
+html.claro[data-art=esferas] #pill .li-unit .li-top{color:#defcff}
+html.claro[data-art=corsario] #pill{border-radius:24px;background:#fff0ac;box-shadow:0 0 0 .72px #122d504d,0 3px 6px #14304926,0 15px 25px -9px #0f4c756c}
+html.claro[data-art=corsario] #pill .li-unit:not(.warn),html.claro[data-art=corsario] .li-tank :is(.li-label,.li-value){color:#102443}
+html.claro[data-art=corsario] #pill .li-unit .li-value{font:700 23.5px/1 Cambria,Georgia,serif;letter-spacing:-1.39px}
+html.claro[data-art=corsario] #pill .li-unit .li-value small{font-family:Cambria,Georgia,serif;font-size:11.5px}
+html.claro[data-art=nitro]{--art-card:linear-gradient(148deg,#231b48,#090718)}
+html.claro[data-art=nitro] #pill{border-radius:13px;box-shadow:0 0 0 1px #161327,0 3px 6px #0d126052,0 15px 25px -10px #4a135080}
+html.claro[data-art=nitro] #pill .li-unit .li-value{color:#effffa;font:750 23.6px/1 Bahnschrift,"Segoe UI",sans-serif;transform:skewX(-11deg);letter-spacing:-1px}
+html.claro[data-art=nitro] #pill .li-unit .li-top{color:#daff45}
+html.claro[data-art=nitro] #pill .li-unit .li-value small{color:#d5fc40;font-size:10.8px}
+html.claro[data-art=salto]{--art-card:linear-gradient(155deg,#191944,#070b17)}
+html.claro[data-art=salto] #pill{border-radius:28px}
+html.claro[data-art=salto] #pill .li-unit .li-top{color:#eeeefe}
+html.claro[data-art=salto] #pill .li-unit .li-value{font-size:23px;font-weight:730;color:white;letter-spacing:-1.15px}
+html.claro[data-art=lumina]{--art-card:linear-gradient(135deg,#361f32,#1b1120)}
+html.claro[data-art=lumina] #pill{border-radius:19px;box-shadow:0 0 0 1px #876443,0 0 0 1.85px #241626,0 11px 17px -7px #13081d73}
+html.claro[data-art=lumina] #pill .li-unit .li-top{color:#ffda90}
+html.claro[data-art=lumina] #pill .li-unit .li-value{font:700 23.5px/1 Cambria,Georgia,serif;color:#fff0bd;letter-spacing:-1.13px}
+html.claro[data-art=lumina] #pill .li-unit .li-value small{font:700 11px/1 Cambria,Georgia,serif;color:#ffd77e}
+
+.li-themes button>.li-swatch{max-width:calc(100% - 2px)}
+
+.li-themes button[data-theme=clutch]{grid-column:1}
+.li-themes button[data-theme=dobra]{grid-column:2}
+
+
+/* Cinco paisagens de jogos. O painel continua a cuidar das contas e dos alertas. */
+html.painel.claro:is([data-art=clutch],[data-art=bioma],[data-art=aereo],[data-art=poente],[data-art=nordico]) #pill{
+  --art-w:72px;--art-h:76px;--art-offset:11px;--art-gap:3.5px;--art-radius:0px;
+  gap:0;padding:0;overflow:hidden;border-radius:22px;background:#131536;
+  box-shadow:0 0 0 .65px #0a122b7a,0 3px 6px #131d3027,0 13px 22px -8px #14143366;
+  font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums
+}
+html.claro:is([data-art=clutch],[data-art=bioma],[data-art=aereo],[data-art=poente],[data-art=nordico]) #pill .li-unit.sobre{transform:none}
+html.claro[data-art]:is([data-art=clutch],[data-art=bioma],[data-art=aereo],[data-art=poente],[data-art=nordico]) #pill .li-unit:not(.warn){align-items:flex-start;transition:none;text-shadow:none}
+html.claro:is([data-art=clutch],[data-art=bioma],[data-art=aereo],[data-art=poente],[data-art=nordico]) #pill .li-unit :is(.li-top,.li-value){margin-left:8.5px}
+html.claro:is([data-art=clutch],[data-art=bioma],[data-art=aereo],[data-art=poente],[data-art=nordico]) #pill .li-unit .li-top{width:33px;gap:3px}
+html.claro:is([data-art=clutch],[data-art=bioma],[data-art=aereo],[data-art=poente],[data-art=nordico]) #pill .li-unit .li-brand{width:13.5px;height:13.5px}
+html.claro:is([data-art=clutch],[data-art=bioma],[data-art=aereo],[data-art=poente],[data-art=nordico]) #pill .li-unit .li-days{font-size:11.5px;letter-spacing:-.19px;line-height:14px;font-weight:675}
+html.claro:is([data-art=clutch],[data-art=bioma],[data-art=aereo],[data-art=poente],[data-art=nordico]) #pill .li-unit .li-value{font-size:23px;line-height:1;font-weight:745;letter-spacing:-1.23px}
+html.claro:is([data-art=clutch],[data-art=bioma],[data-art=aereo],[data-art=poente],[data-art=nordico]) #pill .li-unit .li-value small{font:700 10.45px/1 "Segoe UI",system-ui,sans-serif;margin-left:1px;letter-spacing:-.31px}
+html.claro:is([data-art=clutch],[data-art=bioma],[data-art=aereo],[data-art=poente],[data-art=nordico]) #pill .li-unit .li-value.three{font-size:19.5px;letter-spacing:-1.23px}
+html.claro:is([data-art=clutch],[data-art=bioma],[data-art=aereo],[data-art=poente],[data-art=nordico]) #pill .li-unit .li-value.long{font-size:16px;letter-spacing:-.76px}
+html.claro:is([data-art=clutch],[data-art=bioma],[data-art=aereo],[data-art=poente],[data-art=nordico]) #pill .li-unit.warn{padding:0;gap:4px}
+html.claro:is([data-art=clutch],[data-art=bioma],[data-art=aereo],[data-art=poente],[data-art=nordico]) #pill .li-unit.warn :is(.li-top,.li-value){margin-left:0}
+
+html.claro[data-art=clutch]{--art-card:linear-gradient(110deg,#202a34,#151a1d)}
+html.claro[data-art=clutch] #pill{border-radius:11px 21px 11px 21px;background:#181e24;box-shadow:0 0 0 .85px #20180e,0 10px 22px -7px #14141e78}
+html.claro[data-art=clutch] #pill .li-unit .li-top{color:#ffbc44;font-family:Bahnschrift,"Segoe UI",sans-serif}
+html.claro[data-art=clutch] #pill .li-unit .li-value{font-family:Bahnschrift,"Segoe UI",sans-serif;font-weight:760;letter-spacing:-1.14px;transform:skewX(-6deg)}
+html.claro[data-art=clutch] #pill .li-unit .li-value small{color:#ffbd53}
+html.claro[data-art=bioma] #pill{border-radius:9px;background:#a3e8ff;box-shadow:0 0 0 1.2px #2e422f,0 3px 0 #302520,0 12px 21px -8px #4459278c}
+html.claro[data-art=bioma] #pill .li-unit:not(.warn),html.claro[data-art=bioma] .li-tank :is(.li-label,.li-value){color:#102b37}
+html.claro[data-art=bioma] #pill .li-unit .li-value{font-family:"Arial Black","Segoe UI",sans-serif;font-weight:900;letter-spacing:-1.42px;text-shadow:0 1.2px #ffffffbd;font-size:21px}
+html.claro[data-art=aereo]{--art-card:linear-gradient(147deg,#0f2c71,#090e26)}
+html.claro[data-art=aereo] #pill{border-radius:24px;background:#101e4d;box-shadow:0 0 0 1px #212851,0 10px 22px -7px #00276b91}
+html.claro[data-art=aereo] #pill .li-unit .li-top{color:#a9f4ff}
+html.claro[data-art=aereo] #pill .li-unit .li-value{font-family:Bahnschrift,"Segoe UI",sans-serif;font-weight:780;transform:skewX(-10deg);text-shadow:0 1.5px 0 #0042ae}
+html.claro[data-art=poente]{--art-card:linear-gradient(132deg,#981e19,#36140e)}
+html.claro[data-art=poente] #pill{border-radius:19px;background:#a8180f;box-shadow:0 0 0 1px #361b13,0 11px 21px -9px #571e0e91}
+html.claro[data-art=poente] #pill .li-unit .li-top{color:#fff0c9}
+html.claro[data-art=poente] #pill .li-unit .li-value{color:#ffefcd;font-family:Rockwell,"Cambria",Georgia,serif;font-weight:800;text-shadow:1px 1.4px 0 #59130e;letter-spacing:-1.12px}
+html.claro[data-art=nordico] #pill{border-radius:21px 11px 21px 11px;background:#d2e9ef;box-shadow:0 0 0 .9px #2a434f,0 12px 19px -7px #23425c77}
+html.claro[data-art=nordico] #pill .li-unit:not(.warn),html.claro[data-art=nordico] .li-tank :is(.li-label,.li-value){color:#112b39}
+html.claro[data-art=nordico] #pill .li-unit .li-value{font-family:Cambria,Georgia,serif;font-weight:730;letter-spacing:-1.21px}
+html.claro[data-art=nordico] #pill .li-unit .li-top{color:#1e4053}
+
+
+/* Cinco histórias de cinema e TV. O painel continua a cuidar das contas e dos alertas. */
+html.painel.claro:is([data-art=dobra],[data-art=avesso],[data-art=ambar],[data-art=dalgona],[data-art=escolha]) #pill{
+  --art-w:72px;--art-h:76px;--art-offset:11px;--art-gap:3.5px;--art-radius:0px;
+  gap:0;padding:0;overflow:hidden;border-radius:22px;background:#131536;
+  box-shadow:0 0 0 .65px #0a122b7a,0 3px 6px #131d3027,0 13px 22px -8px #14143366;
+  font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums
+}
+html.claro:is([data-art=dobra],[data-art=avesso],[data-art=ambar],[data-art=dalgona],[data-art=escolha]) #pill .li-unit.sobre{transform:none}
+html.claro[data-art]:is([data-art=dobra],[data-art=avesso],[data-art=ambar],[data-art=dalgona],[data-art=escolha]) #pill .li-unit:not(.warn){align-items:flex-start;transition:none;text-shadow:none}
+html.claro:is([data-art=dobra],[data-art=avesso],[data-art=ambar],[data-art=dalgona],[data-art=escolha]) #pill .li-unit :is(.li-top,.li-value){margin-left:8.5px}
+html.claro:is([data-art=dobra],[data-art=avesso],[data-art=ambar],[data-art=dalgona],[data-art=escolha]) #pill .li-unit .li-top{width:33px;gap:3px}
+html.claro:is([data-art=dobra],[data-art=avesso],[data-art=ambar],[data-art=dalgona],[data-art=escolha]) #pill .li-unit .li-brand{width:13.5px;height:13.5px}
+html.claro:is([data-art=dobra],[data-art=avesso],[data-art=ambar],[data-art=dalgona],[data-art=escolha]) #pill .li-unit .li-days{font-size:11.5px;letter-spacing:-.19px;line-height:14px;font-weight:675}
+html.claro:is([data-art=dobra],[data-art=avesso],[data-art=ambar],[data-art=dalgona],[data-art=escolha]) #pill .li-unit .li-value{font-size:23px;line-height:1;font-weight:745;letter-spacing:-1.23px}
+html.claro:is([data-art=dobra],[data-art=avesso],[data-art=ambar],[data-art=dalgona],[data-art=escolha]) #pill .li-unit .li-value small{font:700 10.45px/1 "Segoe UI",system-ui,sans-serif;margin-left:1px;letter-spacing:-.31px}
+html.claro:is([data-art=dobra],[data-art=avesso],[data-art=ambar],[data-art=dalgona],[data-art=escolha]) #pill .li-unit .li-value.three{font-size:19.5px;letter-spacing:-1.23px}
+html.claro:is([data-art=dobra],[data-art=avesso],[data-art=ambar],[data-art=dalgona],[data-art=escolha]) #pill .li-unit .li-value.long{font-size:16px;letter-spacing:-.76px}
+html.claro:is([data-art=dobra],[data-art=avesso],[data-art=ambar],[data-art=dalgona],[data-art=escolha]) #pill .li-unit.warn{padding:0;gap:4px}
+html.claro:is([data-art=dobra],[data-art=avesso],[data-art=ambar],[data-art=dalgona],[data-art=escolha]) #pill .li-unit.warn :is(.li-top,.li-value){margin-left:0}
+html.claro[data-art=dobra]{--art-card:linear-gradient(135deg,#1b3047,#0a1520)}
+html.claro[data-art=dobra] #pill{border-radius:24px;background:#0a1724;box-shadow:0 0 0 .8px #071423,0 10px 19px -7px #1931478c}
+html.claro[data-art=dobra] #pill .li-unit .li-top{color:#e5f2ff}
+html.claro[data-art=dobra] #pill .li-unit .li-value{font-family:"Segoe UI Variable Display","Segoe UI",sans-serif;font-size:22.6px;font-weight:625;color:#fff8ed;letter-spacing:-1.12px}
+html.claro[data-art=dobra] #pill .li-value small{color:#ffca85}
+html.claro[data-art=avesso]{--art-card:linear-gradient(138deg,#291025,#100d21)}
+html.claro[data-art=avesso] #pill{border-radius:17px;background:#160d22;box-shadow:0 0 0 1px #180212,0 11px 22px -7px #61001d7d}
+html.claro[data-art=avesso] #pill .li-unit .li-top{color:#ffb49f}
+html.claro[data-art=avesso] #pill .li-unit .li-value{color:#ffe2c5;text-shadow:0 1px 0 #d1000f,0 0 6px #ff1019;font:800 23px/1 Cambria,Georgia,serif;letter-spacing:-1.25px}
+html.claro[data-art=avesso] #pill .li-unit .li-value small{color:#ffb391}
+html.claro[data-art=ambar] #pill{border-radius:21px;box-shadow:0 0 0 1.1px #3c3611,0 11px 19px -8px #5d480883;background:#ffe991}
+html.claro[data-art=ambar] #pill .li-unit:not(.warn),html.claro[data-art=ambar] .li-tank :is(.li-label,.li-value){color:#0f2a1b}
+html.claro[data-art=ambar] #pill .li-unit .li-value{font:900 21.5px/1 "Arial Black","Segoe UI",sans-serif;letter-spacing:-1.7px;text-shadow:0 1px #fff0b3}
+html.claro[data-art=dalgona] #pill{border-radius:12px 24px 12px 24px;box-shadow:0 0 0 1px #3f2134,0 2px 0 #992352,0 10px 18px -6px #57193459;background:#ffa7d8}
+html.claro[data-art=dalgona] #pill .li-unit:not(.warn),html.claro[data-art=dalgona] .li-tank :is(.li-label,.li-value){color:#21152c}
+html.claro[data-art=dalgona] #pill .li-unit .li-value{font:800 22.5px/1 "Trebuchet MS","Segoe UI",sans-serif;letter-spacing:-1.1px}
+html.claro[data-art=escolha]{--art-card:linear-gradient(125deg,#07271d,#02110e)}
+html.claro[data-art=escolha] #pill{border-radius:14px;background:#00170d;box-shadow:0 0 0 .86px #041b16,0 11px 22px -9px #0750378c}
+html.claro[data-art=escolha] #pill .li-unit .li-top{color:#72ffab}
+html.claro[data-art=escolha] #pill .li-unit .li-value{font:700 23.7px/1 Consolas,monospace;color:#edfff3;text-shadow:0 0 3px #09833d;letter-spacing:-1.5px}
+html.claro[data-art=escolha] #pill .li-unit .li-value small{font:700 12px/1 Consolas,monospace;color:#8affb7}
+
+/* Reserve a coluna da ilustração ao passar de dois para três dígitos. */
+html.claro:is([data-art=dobra],[data-art=avesso],[data-art=ambar],[data-art=dalgona],[data-art=escolha]) #pill .li-unit:not(.warn) .li-value{margin-left:7.75px;transform-origin:left center}
+html.claro[data-art=dobra] #pill .li-unit:not(.warn) .li-value.three{transform:scaleX(0.85)}
+html.claro[data-art=avesso] #pill .li-unit:not(.warn) .li-value.three{transform:scaleX(0.79)}
+html.claro[data-art=ambar] #pill .li-unit:not(.warn) .li-value.three{transform:scaleX(0.74)}
+html.claro[data-art=dalgona] #pill .li-unit:not(.warn) .li-value.three{transform:scaleX(0.82)}
+html.claro[data-art=escolha] #pill .li-unit:not(.warn) .li-value.three{transform:scaleX(0.91)}
+html.claro:is([data-art=dobra],[data-art=avesso],[data-art=ambar],[data-art=dalgona],[data-art=escolha]) #pill .li-unit:not(.warn) .li-value.long{transform:scaleX(.82)}
+html.claro[data-art=ambar] #pill .li-unit:not(.warn) .li-value:not(.three,.long){transform:scaleX(.945)}
+html.claro[data-art=avesso] #pill .li-unit:not(.warn) .li-value:not(.three,.long){transform:scaleX(.965)}

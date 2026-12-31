@@ -71,7 +71,7 @@ select{flex:none;padding:6px 9px;border:1px solid var(--line);border-radius:8px;
 .size input::-webkit-slider-thumb{appearance:none;width:17px;height:17px;border-radius:50%;background:var(--on);border:3px solid var(--card);box-shadow:0 0 0 1px var(--off);cursor:pointer}
 .size output{min-width:38px;text-align:right;font-variant-numeric:tabular-nums;color:var(--soft)}
 
-/* ---- Os 37 visuais ---- */
+/* ---- Os 58 visuais ---- */
 #theme-modes{grid-template-columns:repeat(auto-fill,minmax(166px,1fr));gap:8px}
 #theme-modes .mode{padding:8px 11px;gap:11px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shade);cursor:pointer;font-weight:600;line-height:1.25}
 #theme-modes .mode:hover{border-color:var(--off)}

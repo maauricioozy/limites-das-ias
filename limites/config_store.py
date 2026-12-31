@@ -31,6 +31,10 @@ THEMES = (
     "holograma", "chip", "escudo", "neon", "prisma",
     "nanquim", "voo", "perola", "marmore", "seda", "cromo",
     "orbita", "tempestade", "nevoa", "calibre", "dragao",
+    "eclipse", "hanami", "pulso", "gota", "farol",
+    "shinobi", "esferas", "corsario", "nitro", "salto", "lumina",
+    "clutch", "bioma", "aereo", "poente", "nordico",
+    "dobra", "avesso", "ambar", "dalgona", "escolha",
 )
 PROVIDER_IDS = ("claude", "codex", "antigravity")
 LANGS = ("pt", "en")

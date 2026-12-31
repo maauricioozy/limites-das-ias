@@ -44,7 +44,7 @@ async function finish(page){
 }
 const CLAUDE='#pill [data-p=claude]';
 
-test('nos 37 visuais e nas quatro bordas, a pílula e o cartão aparecem inteiros',async()=>{
+test('nos 58 visuais e nas quatro bordas, a pílula e o cartão aparecem inteiros',async()=>{
   for(const edge of ['right','left','top','bottom']){
     const page=await open('pilula',{edge});
     const view=await page.js('[innerWidth,innerHeight]');
@@ -80,7 +80,7 @@ test('as páginas abrem sem erro nos dois idiomas e nos dois temas do Windows',a
   }
 });
 
-test('cada um dos 37 visuais mostra o número e responde ao menu',async()=>{
+test('cada um dos 58 visuais mostra o número e responde ao menu',async()=>{
   const page=await open('pilula');
   await page.click(CLAUDE,'right');
   assert.equal(await page.js("document.querySelectorAll('.li-themes button').length"),data.themes.length);
@@ -96,9 +96,17 @@ test('cada um dos 37 visuais mostra o número e responde ao menu',async()=>{
 });
 
 test('o menu mostra o nome do visual em uso e do que está sob o ponteiro, sem cobrir o botão dos ajustes',async()=>{
-  for(const lang of ['pt','en'])for(const edge of ['right','top']){
+  for(const lang of ['pt','en'])for(const edge of ['right','left','top','bottom']){
     const page=await open('pilula',{edge,options:{lang,theme:'orbita'}});
     await page.click(CLAUDE,'right');
+    const bounds=await page.js(`(()=>{
+      const menu=document.querySelector('#card.show').getBoundingClientRect(), pill=document.querySelector('#pill').getBoundingClientRect();
+      const buttons=[...document.querySelectorAll('.li-themes button')];
+      return [menu.left>=0&&menu.top>=0&&menu.right<=innerWidth&&menu.bottom<=innerHeight,
+        menu.right<=pill.left||menu.left>=pill.right||menu.bottom<=pill.top||menu.top>=pill.bottom,
+        buttons.filter(b=>{const r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))}).length];
+    })()`);
+    assert.deepEqual(bounds,[true,true,data.themes.length],lang+' '+edge+': menu cortado, sobre a pílula ou com botões inacessíveis');
     const shown="[...document.querySelectorAll('.li-name')].filter(n=>getComputedStyle(n).opacity==='1').map(n=>n.textContent)";
     assert.deepEqual(await page.js(shown),[lang==='pt'?'Órbita':'Orbit']);
     await page.over('.li-themes [data-theme=vitral]');
@@ -110,8 +118,8 @@ test('o menu mostra o nome do visual em uso e do que está sob o ponteiro, sem c
 });
 
 const pixels=page=>page.js("[...document.querySelectorAll('#pill canvas.li-water')].map(c=>c.toDataURL()).join()");
-const MOVING=['nanquim','voo','perola','marmore','seda','cromo','orbita','tempestade','nevoa','calibre','dragao'];
-test('os onze visuais vivos se movem sem o ponteiro, e os outros ficam parados',async()=>{
+const MOVING=['nanquim','voo','perola','marmore','seda','cromo','orbita','tempestade','nevoa','calibre','dragao','eclipse','hanami','pulso','gota','farol','shinobi','esferas','corsario','nitro','salto','lumina','clutch','bioma','aereo','poente','nordico','dobra','avesso','ambar','dalgona','escolha'];
+test('os 32 visuais vivos se movem sem o ponteiro, e os outros ficam parados',async()=>{
   const page=await open('pilula');
   await page.mouse('mouseMoved',5,5);
   const moved=[];

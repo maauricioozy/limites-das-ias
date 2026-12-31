@@ -17,7 +17,7 @@ A small panel on the edge of the Windows screen that shows how much is left on C
 **[Download](https://github.com/maauricioozy/limites-das-ias/releases/latest/download/limites-das-ias.zip)** · **[Install](#install)** · **[How to use](#how-to-use)** · **[Português](README.md)**
 
 <p align="center">
-  <img src="docs/demo.gif" alt="The pointer moves over the pill and a card with the details opens beside it. The look changes from Tide to Orbit, Origami, Storm, Caliber and Dragon.">
+  <img src="docs/demo.gif" alt="The pointer moves over the pill and a card with the details opens beside it. The look changes from Tide to Beacon, Lumina, Clutch, Warp, Amber and Choice.">
 </p>
 
 Based on [Codenotch](https://github.com/vinzdg/codenotch), by Vinz, for the Mac, and on [codenotch-windows](https://github.com/Im-Midi/codenotch-windows), by Im-Midi. See the [credits](#license-and-credits).
@@ -33,13 +33,15 @@ The big number is how much is **left**. Next to the symbol you see the time unti
 
 ![Windows screen with the pill on the right edge. The pointer is on Claude, at 72%, and the card beside it shows the weekly limit, the 5-hour window and three running conversations.](docs/telas/cartao.png)
 
-### Comes with 37 looks
+### Comes with 58 looks
 
 In each one the picture follows the number: the water in Tide goes down, the ring in Vinyl gets shorter, the rocket sits closer to its pad. All of them react to the mouse, except Moonlight, which only grows a little.
 
-The last 11 never stop moving, even without the mouse: the sun rises in Orbit, lightning runs inside the Storm, the gears turn in Caliber. The motion stops while a game or a video fills the screen. If you turned off animation effects in Windows, they stay still.
+The last 32 move even when the pointer is still. In Beacon, a beam of light sweeps across the sea. In Warp, a space station spins and light bends around a black hole. Move the pointer over Choice to ripple the falling code.
 
-![The 37 looks side by side, each with its name in Portuguese: Tide, Moonlight, Aquarium, Magnet, Dune, Aurora, Soda, Badge, Origami, Gauge, Garden, Arcade, Stained glass, Snow, Vinyl, Lava, Fairy lights, Ornament, Quasar, Rocket, Donut, Hologram, Chip, Shield, Neon, Prism, Ink, Flight, Pearl, Marble, Silk, Chrome, Orbit, Storm, Mist, Caliber and Dragon.](docs/telas/galeria.webp)
+Motion pauses while a game or video fills the screen and respects your Windows animation settings.
+
+![Gallery of all 58 looks with Portuguese labels. The last rows include Beacon, Lumina, Clutch, Warp, Other Side, Amber, Dalgona and Choice.](docs/telas/galeria.webp)
 
 ### Warns you before it runs out
 
@@ -52,7 +54,7 @@ When 20% or less is left, in the week or in the 5-hour window, the tool gets a w
 Right-click the pill to change the look and the size. To move it, drag it: it sticks to any edge of any monitor.
 
 <p align="center">
-  <img src="docs/telas/menu.png" width="420" alt="Menu open beside the pill, with the 37 looks as thumbnails, the name of the one in use and the size control.">
+  <img src="docs/telas/menu.png" width="420" alt="Menu open beside the pill, with the 58 looks as thumbnails, the name of the one in use and the size control.">
 </p>
 
 ### Also sits by the clock
@@ -213,7 +215,7 @@ limites.pyw       opens the panel
 limites/          the program
   app.py          windows, icon by the clock and the link between the parts
   providers.py    asks the three programs for the numbers
-  ui/             the two pages, the 37 looks and the texts
+  ui/             the two pages, the 58 looks and the texts
 instalador/       install and uninstall
 testes/           tests of the program, the screens and the installer
 ferramentas/      photos, GIF and icon

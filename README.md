@@ -17,7 +17,7 @@ Um painel pequeno, na borda da tela do Windows, que mostra quanto ainda resta no
 **[Baixar](https://github.com/maauricioozy/limites-das-ias/releases/latest/download/limites-das-ias.zip)** · **[Instalar](#instalar)** · **[Como usar](#como-usar)** · **[English](README.en.md)**
 
 <p align="center">
-  <img src="docs/demo.gif" alt="O ponteiro passa pela pílula e o cartão com os detalhes abre ao lado. O visual muda de Maré para Órbita, Origami, Tempestade, Calibre e Dragão.">
+  <img src="docs/demo.gif" alt="O ponteiro passa pela pílula e o cartão com os detalhes abre ao lado. O visual muda de Maré para Farol, Lumina, Clutch, Dobra, Âmbar e Escolha.">
 </p>
 
 Feito a partir do [Codenotch](https://github.com/vinzdg/codenotch), de Vinz, para Mac, e do [codenotch-windows](https://github.com/Im-Midi/codenotch-windows), de Im-Midi. Veja os [créditos](#licença-e-créditos).
@@ -30,13 +30,15 @@ O número grande é quanto **resta**. Ao lado do símbolo aparece o tempo até r
 
 ![Tela do Windows com a pílula na borda direita. O ponteiro está sobre o Claude, com 72%, e o cartão ao lado mostra o limite semanal, a janela de 5 horas e três conversas em andamento.](docs/telas/cartao.png)
 
-### Tem 37 visuais
+### Tem 58 visuais
 
 Em cada um, a figura acompanha o número: a água do Maré baixa, o anel do Vinil encurta, o foguete fica mais perto da base. Todos reagem ao mouse, menos o Luar, que só cresce um pouco.
 
-Os 11 últimos se movem o tempo todo, mesmo sem o mouse: o sol nasce na Órbita, o raio corre por dentro da Tempestade, as engrenagens do Calibre giram. O movimento para enquanto um jogo ou vídeo ocupa a tela inteira. Se você desligou os efeitos de animação do Windows, eles ficam parados.
+Os 32 últimos se movem mesmo com o mouse parado. No Farol, o facho de luz varre o mar. Em Dobra, a estação espacial gira e a luz se curva em volta do buraco negro. Passe o ponteiro sobre Escolha e a chuva de código se abre.
 
-![Os 37 visuais lado a lado, cada um com o nome: Maré, Luar, Aquário, Ímã, Duna, Aurora, Soda, Emblema, Origami, Giro, Jardim, Arcade, Vitral, Neve, Vinil, Lava, Pisca-pisca, Enfeite, Quasar, Foguete, Donut, Holograma, Chip, Escudo, Neon, Prisma, Nanquim, Voo, Pérola, Mármore, Seda, Cromo, Órbita, Tempestade, Névoa, Calibre e Dragão.](docs/telas/galeria.webp)
+A animação pausa enquanto um jogo ou vídeo ocupa a tela inteira e respeita os efeitos de animação do Windows.
+
+![Galeria dos 58 visuais com seus nomes. As últimas fileiras incluem Farol, Lumina, Clutch, Dobra, Avesso, Âmbar, Dalgona e Escolha.](docs/telas/galeria.webp)
 
 ### Avisa antes de acabar
 
@@ -49,7 +51,7 @@ Quando sobram 20% ou menos, na semana ou na janela de 5 horas, a ferramenta ganh
 Clique com o botão direito na pílula para trocar o visual e o tamanho. Para mudar de lugar, arraste: ela gruda em qualquer borda, de qualquer monitor.
 
 <p align="center">
-  <img src="docs/telas/menu.png" width="420" alt="Menu aberto ao lado da pílula, com os 37 visuais em miniatura, o nome do que está em uso e o controle de tamanho.">
+  <img src="docs/telas/menu.png" width="420" alt="Menu aberto ao lado da pílula, com os 58 visuais em miniatura, o nome do que está em uso e o controle de tamanho.">
 </p>
 
 ### Aparece também perto do relógio
@@ -207,7 +209,7 @@ limites.pyw       abre o painel
 limites/          o programa
   app.py          janelas, ícone perto do relógio e ligação entre as partes
   providers.py    pergunta o saldo aos três programas
-  ui/             as duas páginas, os 37 visuais e os textos
+  ui/             as duas páginas, os 58 visuais e os textos
 instalador/       instalar e desinstalar
 testes/           testes do programa, das telas e do instalador
 ferramentas/      fotos, GIF e ícone
